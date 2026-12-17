@@ -513,6 +513,111 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
  .post-zones{gap:3px;padding:4px}
  .dining-table{border-radius:24px;padding:9px}
 }
+/* Real-world props stay inside the mission stage, separate from game selection. */
+.story-stage [data-drag]:not([data-move="cut"]),
+.story-stage :is([data-move="chairBack"],[data-move="serveBack"],[data-move="bookBack"],[data-move="sellBack"]){
+  background:transparent;border-color:transparent;box-shadow:none;padding:2px;min-width:44px;min-height:44px;
+}
+.story-stage button:focus-visible{outline:3px solid #265739;outline-offset:-3px}
+.story-stage [data-drag]:active{cursor:grabbing}
+.mission-drag-ghost{background:transparent;box-shadow:none;filter:drop-shadow(0 4px 4px #30201860)}
+.orchard-trees{
+  background:radial-gradient(ellipse at 18% 66%,#87a774 0 49%,transparent 50%),
+    radial-gradient(ellipse at 78% 68%,#a5bd80 0 45%,transparent 46%),linear-gradient(#c7e7ed 50%,#b8cb8a 50%);
+}
+.orchard-trees .orchard-plot{grid-template-rows:auto auto auto;gap:4px;align-content:start}
+.orchard-trees .orchard-canopy{width:min(100%,255px);height:clamp(172px,30vw,245px);min-height:0;padding:0;background:none;box-shadow:none}
+.orchard-tree{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(2px 4px 2px #47644857)}
+.tree-crown{fill:#679355;stroke:#557953;stroke-width:1}
+.orchard-apple .tree-crown{fill:#488247;stroke:#345f37}
+.tree-bark,.tree-grain{fill:none;stroke:#725239;stroke-width:7;stroke-linecap:round}
+.tree-grain{stroke:#b48b5b;stroke-width:1.4;stroke-dasharray:6 1 5 2;transform:translateX(1px)}
+.tree-leaf{fill:#bad08a;stroke:#496b3c;stroke-width:.5}
+.orchard-apple .tree-leaf{fill:#8dbd67}
+.orchard-canopy [data-fruit]{filter:drop-shadow(0 2px 2px #293b3177)}
+.orchard-canopy [data-fruit]:focus-visible{outline-color:#fff3bc}
+.orchard-trees .story-crate{max-width:255px;border:3px solid #806043;box-shadow:0 5px #775436,1px 8px 7px #4a472b55}
+.story-crate .story-stock,.book-box .story-stock{
+  background:repeating-linear-gradient(0deg,#b68c5e 0 12px,#9f764d 12px 14px);padding:5px;
+  border:3px inset #be9669;border-radius:4px;box-shadow:inset 0 5px 7px #50352263;
+}
+.postal-belt .post-desk{animation:none;background:repeating-linear-gradient(90deg,#576564 0 3px,#9aaba6 5px,#667571 13px 18px,#434c49 19px 23px)}
+.postal-belt .post-parcel{animation:none;background:repeating-linear-gradient(0deg,#0000 0 4px,#935e3423 5px 6px),linear-gradient(150deg,#f3d4a1,#c49a67)}
+.parcel-tape{background:linear-gradient(90deg,#f6ddaa88,#f6ddaaab 50%,#9e77324b)}
+.parcel-handle{display:block;width:35px;height:24px;background:linear-gradient(90deg,#bf8f55 45%,#e9c995 45% 65%,#bf8f55 66%);border:1px solid #795737;box-shadow:2px 3px #8a6342}
+.post-parcel label{display:grid;gap:2px;background:#fffcf0;border:1px dashed #947655;padding:5px;max-width:100%}
+.post-parcel input,.stock-field input{width:4.4em;justify-self:center}
+.post-zone{border:4px inset #bfa77e;background:linear-gradient(#ad9572,#f1dfb8)}
+.market-list{max-width:28rem;margin:8px auto;padding:6px 18px;background:repeating-linear-gradient(#fffdf1 0 24px,#e7ddc8 24px 25px);border-top:3px solid #8e7453;box-shadow:1px 3px 5px #5d453c32}
+.market-list span{display:block}
+.story-add .shopping-cart{padding-top:13px;margin-block:14px 22px;background:repeating-linear-gradient(90deg,#0000 0 15px,#60766b42 15px 18px),repeating-linear-gradient(#e3eee5 0 16px,#c0d0c6 16px 18px);border:4px solid #527164;border-radius:8px 12px 28px 28px}
+.shopping-cart::before{content:"";position:absolute;inset-inline-end:-5px;top:-13px;width:34px;height:13px;border:5px solid #527164;border-block-end:0;border-radius:7px 7px 0 0}
+.shopping-cart::after{left:18%;width:64%;height:15px;border-radius:0;background:radial-gradient(circle at 8px 7px,#576862 0 3px,#27342e 4px 7px,transparent 8px),radial-gradient(circle at calc(100% - 8px) 7px,#576862 0 3px,#27342e 4px 7px,transparent 8px);box-shadow:none}
+.story-add .cart-at-register,.story-add .scanner-display{animation:none}
+.cash-desk{box-shadow:inset 0 5px #9f7956,0 5px #8b694d}
+.canteen-bin{border:4px solid #956b49;border-bottom-width:9px;box-shadow:inset 0 6px 8px #6849275c}
+.canteen-food{display:inline-block;width:30px;height:24px;filter:drop-shadow(0 2px 2px #5d392b55)}
+.food-sandwich{clip-path:polygon(4% 11%,96% 11%,96% 90%);background:linear-gradient(#f2c784 0 40%,#5e8747 41% 52%,#ad563c 53% 59%,#e8ad63 60%)}
+.food-cookie{width:25px;border-radius:50%;background:radial-gradient(circle at 24% 32%,#794432 0 8%,transparent 10%),radial-gradient(circle at 66% 57%,#75422c 0 7%,transparent 10%),radial-gradient(circle at 40% 77%,#75422c 0 6%,transparent 9%),#d69e60}
+.stock-field{display:grid;justify-items:center;gap:2px;padding-top:8px}
+.story-subtract .service-counter .story-stock,.dining-tray{min-height:54px;background:#d7e2db;border:4px inset #82978d;border-radius:12px}
+.theater-stage::before,.theater-stage::after{content:"";position:absolute;inset-block:0;z-index:1;width:42%;background:repeating-linear-gradient(90deg,#6e2845 0 13px,#a34d63 17px 22px,#7b304f 26px 30px);pointer-events:none}
+.theater-stage::before{left:0}.theater-stage::after{right:0}
+.theater-stage.stage-open{background:linear-gradient(#554055,#ba855a);color:white}
+.stage-open::before,.stage-open::after{width:14%}
+.chair-store{align-items:center;padding:8px;border:3px inset #a58058;background:#d9bb94;min-height:57px}
+.seat-row [data-move="seat"]{border:0;background:#fff7e3}
+.dinner-plate{min-width:92px;min-height:64px;border:4px double #8b9d8b;background:radial-gradient(#fffdf5 55%,#e2ebe0 57% 72%,#faf8e7 73%);box-shadow:1px 3px 4px #69452e55;border-radius:46%;padding:4px}
+.dinner-plate [data-move="serve"]{border:0;background:transparent;min-height:44px}
+.library-shelf{justify-content:space-between;gap:4px;background:linear-gradient(#c08f65,#e3bf91 72%,#966d4e 73%);border-bottom:5px solid #745137}
+.library-shelf .story-stock{flex:1;justify-content:start}
+.book-spine{display:inline-block;width:18px;height:36px;border:1px solid #4b3e2e;border-radius:2px;background:linear-gradient(#0000 20%,#f2d495 21% 27%,#0000 28% 78%,#f2d495 79% 84%,#0000 85%),linear-gradient(90deg,#fff6,transparent 30%,#0003 95%),var(--spine);box-shadow:2px 2px #503c304f}
+.book-box{margin:8px auto;max-width:38rem;border:4px solid #a27a54}
+.kitchen-surfaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:center;gap:8px;padding:8px}
+.kitchen-surfaces .food-board,.plate-portions{width:min(100%,240px);aspect-ratio:1;position:relative;margin:0}
+.kitchen-surfaces .food-board{border:4px solid #98704c;border-radius:14px;background:repeating-linear-gradient(90deg,#e3bf8f 0 14px,#d9af7b 14px 16px);box-shadow:0 5px #806043}
+.food-board::before{display:none}
+.kitchen-surfaces .guest-plate{width:min(100%,255px);margin:0;background:radial-gradient(#fffcf4 45%,#e8efe4 70%,#fff9eb 72%);box-shadow:1px 4px 5px #6e513a55}
+.recipe-fraction{display:inline-grid;vertical-align:middle;padding-inline:5px;line-height:1.15}
+.recipe-fraction span:first-child{border-bottom:1px solid currentColor}
+.kitchen-portion{width:100%;height:100%;display:block;fill:var(--portion,#e2a842);stroke:var(--edge,#95703d);stroke-width:1.2}
+.kitchen-portion .portion-detail{fill:var(--topping,#b24f3b);stroke:none;pointer-events:none}
+.food-theme-cake{--portion:#e7acb8;--edge:#ab6778;--topping:#a64661}
+.food-theme-chocolate{--portion:#683d2d;--edge:#e9b086;--topping:#8e5840}
+.kitchen-surfaces [data-drag]{position:absolute;inset:0;translate:none;border:0;border-radius:0;pointer-events:none;padding:0!important}
+.kitchen-surfaces svg :is(path,circle):not(.portion-detail){pointer-events:auto}
+.kitchen-surfaces .story-tool:focus-visible{outline:none}
+.kitchen-surfaces .story-tool:focus-visible path{stroke:#123e34;stroke-width:3}
+.mission-drag-ghost:is([data-source="slice"],[data-source="sliceBack"]){width:110px;--portion:#bf985f}
+.building-site .house{margin-top:72px;min-height:158px;align-items:end;background:repeating-linear-gradient(0deg,#e8d6b9 0 21px,#af9676 21px 23px);border-inline:6px solid #ac967a;padding:12px 8px 0}
+.house::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,#90765250 39px 41px);pointer-events:none}
+.house .opening-2{position:absolute;inset-inline:0;bottom:100%;align-items:end}
+.house-opening{position:relative}
+.house-opening [data-move="removePiece"]{position:absolute;top:0;inset-inline-end:0;min-width:35px}
+.house .opening-2 .house-piece{width:92px}
+.house-finished .house-opening [data-move="slot"]{border-style:solid;background:#fff2ce}
+.house-finished .house-opening [data-move="removePiece"]{display:none}
+.finished-piece{display:block;width:64px;height:64px;border:4px solid #755137;background:#bddbe2}
+.finished-0{background:linear-gradient(90deg,transparent 46%,#755137 47% 53%,transparent 54%),linear-gradient(transparent 46%,#755137 47% 53%,transparent 54%),linear-gradient(135deg,#d7eff0,#8db5bf)}
+.finished-1{background:radial-gradient(circle at 81% 53%,#e9c36e 0 4%,transparent 5%),repeating-linear-gradient(90deg,#986746 0 10px,#674431 11px 12px)}
+.finished-piece.piece-circle{border-radius:50%}
+.finished-piece.piece-rectangle{height:86px;width:53px}
+.finished-0.piece-rectangle{height:45px;width:65px}
+.finished-2{width:105px;height:68px;border:0;clip-path:polygon(50% 0,100% 100%,0 100%);background:repeating-linear-gradient(#9b614a 0 8px,#714535 9px 10px)}
+.orchard-plot [hidden]{display:none!important}
+.workshop-bins>div{border:4px inset #a48b67;background:#eedbbc}
+.workshop-piece{width:34px;height:34px;background:linear-gradient(135deg,#a5d2a0,#438166);box-shadow:inset 0 0 0 2px #35624e}
+.workshop-piece.face-1{border-radius:50%}
+.workshop-piece.face-2{width:42px;height:24px;background:linear-gradient(#a5c787,#5b844e)}
+.workshop-piece.face-3{box-shadow:none;background:none;width:42px;height:35px;fill:#bb774a}
+.workshop-net-svg{width:min(100%,190px);height:165px;stroke:#5c6849;stroke-width:1}
+@media(prefers-reduced-motion:no-preference){
+ .stage-open::before,.stage-open::after{animation:curtain-open .35s ease-out both}
+ .folding .workshop-net-svg{animation:roll-net .62s ease both}
+ .shop-receipt{animation:receipt-in .28s ease-out both}
+}
+@keyframes curtain-open{from{width:42%}to{width:14%}}
+@keyframes receipt-in{from{translate:0 -8px;opacity:.3}to{translate:0 0;opacity:1}}
 @media print{
  body.printing-shop-receipt *{visibility:hidden!important}
  body.printing-shop-receipt .shop-receipt,body.printing-shop-receipt .shop-receipt *{visibility:visible!important}
@@ -828,6 +933,7 @@ function gameQuestion(){
       data.target=[rnd(2,4)+round,rnd(2,5)+(round===2?level:0)];
       data.stock=data.target.map(n=>n+2);
       data.count=[0,0];
+      data.harvest=[[],[]];
       break;
     case'writing': {
       data.codes=shuffle([rnd(3,9),rnd(11,19),rnd(21,33)+round]);
@@ -920,6 +1026,7 @@ const missionDropRoutes={
   pick:{target:'harvest',move:'pick'},
   parcel:{target:'post-bin',move:'sort',slot:true},
   add:{target:'cart',move:'add'},
+  remove:{target:'market-stock',move:'remove'},
   scan:{target:'scanner',move:'scan'},
   sell:{target:'counter',move:'sell'},
   chair:{target:'seat-row',move:'seat',slot:true},
@@ -927,19 +1034,48 @@ const missionDropRoutes={
   bookSource:{target:'shelf',move:'book',slot:true},
   cut:{target:'board',move:'cut'},
   slice:{target:'guest',move:'slice'},
+  sliceBack:{target:'board',move:'slice'},
+  serveBack:{target:'tray',move:'undo'},
+  bookBack:{target:'book-box',move:'undo'},
+  sellBack:{target:'canteen-stock',move:'undo'},
+  slot:{target:'house-supply',move:'removePiece'},
+  chairBack:{target:'chair-store',move:'undo'},
   fit:{target:'opening',move:'fit'},
   part:{target:'workbench',move:'part'}
 };
 
-function runMissionMove(data,move,index,slot){
+function runMissionMove(data,move,index,slot,source){
   if(data.done)return;
   data.note='';
   const before={index,value:move==='pick'?data.count[index]:move==='scan'?data.scanned[index]:null};
   if(move==='sort'&&slot!=null)data.parcel=index;
   if(move==='fit'&&slot!=null)data.slot=slot;
-  missionHandlers[data.type](data,move,move==='fit'?index:slot??index);
-  paintMission();
+  const fruit=source?.dataset.fruit;
+  const origin=source?.getBoundingClientRect();
+  const parcel=move==='sort'?(slot==null?data.parcel:index):null;
+  const returned=move==='undo'&&data.type==='numbers'?data.harvest[index].at(-1):null;
+  const fruitOrigin=returned==null?null:$('missionBoard').querySelector(`[data-fruit-in="${index}-${returned}"]`)?.getBoundingClientRect();
+  missionHandlers[data.type](data,move,move==='fit'?index:slot??index,fruit==null?undefined:Number(fruit));
+  if(data.type==='numbers'&&['pick','undo'].includes(move))paintHarvest(data,index);
+  else paintMission();
   missionAudio(data,move,before);
+  const destinations={pick:`[data-fruit-in="${index}-${fruit}"]`,sort:`[data-move="reopen"][data-index="${parcel}"]`,
+    add:'.cart-row:last-child .story-item',sell:'.service-counter .story-stock .story-item:last-child',
+    seat:`[data-slot="${slot??index}"][data-drop="seat-row"] .story-item:last-child`,
+    serve:`[data-slot="${slot??index}"][data-drop="plate"] .story-item:last-child`,
+    book:`[data-slot="${slot??index}"][data-drop="shelf"] .book-spine:last-child`,
+    slice:`[data-drop="guest"] [data-index="${index}"]`,stamp:`[data-tag="${index}"]`,
+    undo:returned==null?null:`[data-index="${index}"][data-fruit="${returned}"]`,shelf:'.library-shelf:last-child',cut:'.food-board',scan:'.scanner-display',coin:'.register-tray .paid-coin:last-child'};
+  if(data.note||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const destination=destinations[move]&&$('missionBoard').querySelector(destinations[move]);
+  if(destination){
+    const end=destination.getBoundingClientRect();
+    const start=fruitOrigin||(origin&&['pick','sort','add','sell','seat','serve','book','slice'].includes(move)?origin:null);
+    const delta=start?`translate(${start.left+start.width/2-end.left-end.width/2}px,${start.top+start.height/2-end.top-end.height/2}px)`:'translateY(-4px)';
+    if(start||['stamp','shelf','cut','scan','coin'].includes(move)){
+      destination.animate([{transform:delta,opacity:.68},{transform:'none',opacity:1}],{duration:start?240:180,easing:'ease-out'});
+    }
+  }
 }
 
 function attachMissionDrag(board,data){
@@ -949,7 +1085,7 @@ function attachMissionDrag(board,data){
     const control=event.target.closest('[data-move]');
     if(!control||data.done)return;
     if(suppressClick&&event.detail){suppressClick=false;return}
-    runMissionMove(data,control.dataset.move,Number(control.dataset.index));
+    runMissionMove(data,control.dataset.move,Number(control.dataset.index),undefined,control);
   });
   board.addEventListener('pointerdown',event=>{
     suppressClick=false;
@@ -964,6 +1100,7 @@ function attachMissionDrag(board,data){
       board.setPointerCapture(event.pointerId);
       drag.ghost=document.createElement('span');
       drag.ghost.className='mission-drag-ghost';
+      drag.ghost.dataset.source=drag.handle.dataset.move;
       drag.ghost.setAttribute('aria-hidden','true');
       drag.ghost.innerHTML=drag.handle.innerHTML;
       document.body.append(drag.ghost);
@@ -994,14 +1131,12 @@ function attachMissionDrag(board,data){
       $('missionStatus').textContent='أفلت القطعة في المكان المخصّص لها، أو استخدم زرّها بالنقر.';
       return;
     }
-    if(route.move==='pick'&&slot!==index){
-      $('missionStatus').textContent='ضع الثمرة في صندوق النوع المطابق.';
+    if(['pick','sellBack','remove'].includes(handle.dataset.move)&&slot!==index){
+      $('missionStatus').textContent='أعد القطعة إلى مكان النوع نفسه.';
       return;
     }
-    if(route.move==='sort')runMissionMove(data,'sort',index,slot);
-    else if(route.move==='slice'&&data.selected.includes(index))return;
-    else if(route.move==='fit')runMissionMove(data,'fit',index,slot);
-    else runMissionMove(data,route.move,route.slot?slot:index);
+    if(['sort','fit','pick'].includes(route.move))runMissionMove(data,route.move,index,slot,handle);
+    else runMissionMove(data,route.move,route.slot?slot:index,undefined,handle);
   }
   board.addEventListener('pointerup',event=>end(event));
   board.addEventListener('pointercancel',event=>end(event,true));
@@ -1017,7 +1152,7 @@ function moveButton(label,move,index,content=label,extra=''){
 }
 
 function stockArt(art,count){
-  return Array.from({length:count},()=>art==='olive'?'<i class="story-olive"></i>':img(art,'story-item','')).join('');
+  return Array.from({length:count},()=>art==='olive'?'<i class="story-olive"></i>':['sandwich','cookie'].includes(art)?`<i class="canteen-food food-${art}" aria-hidden="true"></i>`:img(art,'story-item','')).join('');
 }
 
 function orderText(products,quantities){
@@ -1039,6 +1174,7 @@ function paintMission(){
   const focus=document.activeElement;
   const move=focus?.dataset.move;
   const index=focus?.dataset.index;
+  const fruit=focus?.dataset.fruit;
   const view=missionHandlers[d.type](d,'view');
   const board=$('missionBoard');
   board.innerHTML=`<p class="story-task">${view.task}</p><div class="story-stage story-${d.type}">${view.body}</div>`;
@@ -1052,7 +1188,8 @@ function paintMission(){
     board.querySelectorAll('button:not([data-receipt-print]),input').forEach(el=>el.disabled=true);
     $('missionNext').focus();
   }else if(move){
-    board.querySelector(`[data-move="${move}"][data-index="${index}"]`)?.focus({preventScroll:true});
+    const control=fruit==null?null:board.querySelector(`[data-move="${move}"][data-index="${index}"][data-fruit="${fruit}"]`);
+    (control||board.querySelector(`[data-move="${move}"][data-index="${index}"]`)||board.querySelector('button'))?.focus({preventScroll:true});
   }
   if(d.type==='solids'&&d.folded)attachLabDrag(d.solid);
 }
@@ -1072,8 +1209,14 @@ function submitMission(){
   if(d.done)return;
   d.note='';
   if(d.type==='add'){
+    const before=d.step;
     submitShop(d);
     paintMission();
+    if(before===0&&d.step===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      $('missionBoard').querySelector('.shopping-cart').animate(
+        [{transform:'translateX(16px)'},{transform:'none'}],{duration:320,easing:'ease-out'}
+      );
+    }
     if(d.soundOutcome){experienceAudio.feedback(d.soundOutcome);d.soundOutcome=null}
     else if(d.note)speak(d.note);
     else speak(shopMission(d,'view').task);
@@ -1113,16 +1256,52 @@ function submitMission(){
   if(!d.done&&typeof result!=='string')speak(d.note||missionHandlers[d.type](d,'view').task);
 }
 
-function orchardMission(d,move,i){
-  if(move==='pick'&&d.count[i]<d.stock[i])d.count[i]++;
-  if(move==='undo'&&d.count[i])d.count[i]--;
+const orchardPositions=[
+  [15,39],[37,30],[61,26],[83,37],[20,62],[43,52],[66,51],[87,65],[36,78],[60,78]
+];
+
+function orchardTree(olive){
+  const branch=olive?'M47 100Q66 77 50 48T40 24 M55 66Q42 50 19 55 M54 60Q65 42 87 46':'M49 100Q56 75 50 45 M52 71Q41 54 22 50 M52 59Q65 49 81 41';
+  const canopy=olive?'M5 54Q-1 35 20 28Q22 12 47 22Q62 8 75 25Q98 22 98 50Q106 67 81 78Q65 93 51 80Q28 93 12 76Z':'M5 54Q-4 35 15 28Q17 10 37 20Q46 4 60 17Q81 9 87 31Q105 34 96 57Q101 76 81 80Q65 95 53 82Q33 96 21 82Q4 77 5 54Z';
+  return `<svg class="orchard-tree" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="tree-crown" d="${canopy}"/><path class="tree-bark" d="${branch}"/><path class="tree-grain" d="${branch}"/>
+    ${orchardPositions.map(([x,y],i)=>`<ellipse class="tree-leaf" cx="${x}" cy="${y-7}" rx="${olive?8:9}" ry="${olive?2.4:5}" transform="rotate(${i%2?28:-29} ${x} ${y-7})"/>`).join('')}
+  </svg>`;
+}
+
+function harvestStock(d,i){
+  return d.harvest[i].map(j=>`<span data-fruit-in="${i}-${j}">${stockArt(missionFruit[i].art,1)}</span>`).join('');
+}
+
+function paintHarvest(d,i){
+  const plot=$('missionBoard').querySelectorAll('.orchard-plot')[i];
+  const focused=document.activeElement;
+  plot.querySelectorAll('[data-fruit]').forEach(button=>{button.hidden=d.harvest[i].includes(Number(button.dataset.fruit));});
+  plot.querySelector('.story-stock').innerHTML=harvestStock(d,i);
+  const undo=plot.querySelector('[data-move="undo"]');
+  undo.disabled=!d.count[i];
+  if(focused.hidden||focused.disabled){
+    (plot.querySelector('[data-fruit]:not([hidden])')||undo).focus({preventScroll:true});
+  }
+  $('missionStatus').textContent=d.note;
+}
+
+function orchardMission(d,move,i,fruit){
+  const picked=d.harvest[i];
+  if(move==='pick'&&picked){
+    const piece=fruit??orchardPositions.findIndex((_,j)=>j<d.stock[i]&&!picked.includes(j));
+    if(piece>=0&&piece<d.stock[i]&&!picked.includes(piece))picked.push(piece);
+  }
+  if(move==='undo'&&picked?.length)picked.pop();
+  if(picked)d.count[i]=picked.length;
   if(move==='submit')return d.count.every((n,index)=>n===d.target[index])||'عدّ الثمار في الصندوقين وقارنها بطلب القطف.';
   if(move!=='view')return;
-  return {task:`جهّز طلب الحصاد: ${orderText(missionFruit,d.target)}. اسحب الثمار من الأغصان إلى الصندوق المناسب، أو المسها لتقطفها.`,submit:'سلّم الصندوقين',
-    body:`<div class="orchard-trees">${missionFruit.map(({name,art},i)=>`<section class="orchard-plot">
-      <div class="orchard-canopy"><div class="orchard-branch branch-right"></div><div class="orchard-branch branch-left"></div>${Array.from({length:d.stock[i]-d.count[i]},(_,j)=>moveButton(`اقطف ${name} ${ar(j+1)}`,'pick',i,stockArt(art,1),`data-drag style="--fruit-x:${[16,40,64,86,16,40,64,86,36,63][j]}%;--fruit-y:${[30,30,30,30,56,56,56,56,82,82][j]}%"`)).join('')}</div>
-      <div class="orchard-trunk"></div><div class="story-crate" data-drop="harvest" data-slot="${i}"><strong>صندوق ${name}</strong>
-      <div class="story-stock">${stockArt(art,d.count[i])}</div>${moveButton(`أعد ثمرة ${name}`,'undo',i,'↶ أعد ثمرة')}</div>
+  return {task:`طلب الحصاد: ${orderText(missionFruit,d.target)}. اقطف الثمار أو اسحبها إلى الصندوق.`,submit:'سلّم الصندوقين',
+    body:`<div class="orchard-trees">${missionFruit.map(({name,art},i)=>`<section class="orchard-plot orchard-${art}">
+      <div class="orchard-canopy">${orchardTree(i===0)}${orchardPositions.slice(0,d.stock[i]).map(([x,y],j)=>moveButton(`اقطف ${name} ${ar(j+1)}`,'pick',i,stockArt(art,1),`data-drag data-fruit="${j}" style="--fruit-x:${x}%;--fruit-y:${y}%" ${d.harvest[i].includes(j)?'hidden':''}`)).join('')}</div>
+      <div class="story-crate" data-drop="harvest" data-slot="${i}"><strong>صندوق ${name}</strong>
+      <div class="story-stock">${harvestStock(d,i)}</div></div>
+      ${moveButton(`أعد ثمرة ${name}`,'undo',i,'↶ أعد ثمرة',d.count[i]?'':'disabled')}
     </section>`).join('')}</div>`};
 }
 
@@ -1147,12 +1326,12 @@ function postMission(d,move,i){
   }
   if(move==='submit')return d.tags.every((tag,index)=>tag&&Number(tag)===d.codes[index]&&d.sorted[index]!=null)||'صحّح الأرقام على البطاقات وفرز جميع الطرود قبل الإرسال.';
   if(move!=='view')return;
-  return {task:'اقرأ رقم الوجهة بالكلمات، وألصق البطاقة الرقمية. اسحب الطرد من السير إلى صندوق نطاقه، أو اختر الطرد ثم اضغط الصندوق.',submit:'أرسل الطرود',
+  return {task:'١. اقرأ الوجهة. ٢. اكتب الرقم وألصق البطاقة. ٣. اسحب الطرد إلى صندوق الفرز أو اختر الصندوق.',submit:'أرسل الطرود',
     body:`<div class="scene-sign">مكتب البريد · سير الفرز</div><div class="postal-floor">
       <div class="postal-belt"><div class="post-desk">${d.codes.flatMap((code,i)=>d.sorted[i]==null?[`<section class="post-parcel">
-      <div class="parcel-tape"></div>${moveButton('اختر الطرد '+ar(i+1),'parcel',i,'📦',`data-drag aria-pressed="${d.parcel===i}"`)}
+      <div class="parcel-tape"></div>${moveButton('اختر الطرد '+ar(i+1),'parcel',i,'<span class=parcel-handle aria-hidden=true></span>',`data-drag aria-pressed="${d.parcel===i}"`)}
       <strong>الوجهة: ${numberWord(code)}</strong>
-      ${d.tags[i]?`<span class="parcel-sticker">📮 ${ar(d.tags[i])}</span>`:''}
+      ${d.tags[i]?`<span class="parcel-sticker" data-tag="${i}">📮 ${ar(d.tags[i])}</span>`:''}
       <label>بطاقة الطرد ${ar(i+1)} <input data-value="${i}" maxlength="3" inputmode="numeric" value="${ar(d.drafts[i])}"></label>
       ${moveButton('ألصق بطاقة الطرد '+ar(i+1),'stamp',i,'ألصق البطاقة')}
     </section>`]:[]).join('')||'<p>انتقلت الطرود إلى صناديق الفرز.</p>'}</div></div>
@@ -1294,36 +1473,37 @@ function shopMission(d,move,i){
     <div class="register-tray" aria-label="النقود المختارة">${coinDisplay(sumCoins(d.step===2?d.payment:d.change))||'ضع النقود هنا'}</div>
     <div class="story-tools">${moveButton('تراجع عن آخر قطعة','undo',0)}</div></div>`:'';
   const cart=`<div class="shopping-cart ${d.step?'cart-at-register':''}" data-drop="cart">
-    <strong>🛒 عربة التسوّق</strong>${d.cart.some(Boolean)?d.cart.map((n,i)=>n?`<div class="cart-row"><span class="story-stock">
-      ${d.step===1?Array.from({length:n-d.scanned[i]},()=>moveButton(`امسح ${missionProducts[i].name}`,'scan',i,stockArt(missionProducts[i].art,1),'data-drag')).join(''):stockArt(missionProducts[i].art,n)}</span>
+    <strong>عربة التسوّق</strong>${d.cart.some(Boolean)?d.cart.map((n,i)=>n?`<div class="cart-row"><span class="story-stock">
+      ${d.step===1?Array.from({length:n-d.scanned[i]},()=>moveButton(`امسح ${missionProducts[i].name}`,'scan',i,stockArt(missionProducts[i].art,1),'data-drag')).join(''):d.step===0?Array.from({length:n},()=>moveButton(`أعد ${missionProducts[i].name} إلى الرف`,'remove',i,stockArt(missionProducts[i].art,1),'data-drag')).join(''):stockArt(missionProducts[i].art,n)}</span>
       <span>${missionProducts[i].name} · ${ar(d.prices[i])} ش</span>
-      ${d.step===0?moveButton(`أعد ${missionProducts[i].name} إلى الرف`,'remove',i,'−١'):''}
+
       ${d.step===1&&d.scanned[i]?moveButton(`ألغِ مسح ${missionProducts[i].name}`,'undoScan',i,'↶'):''}</div>`:'').join(''):'العربة فارغة'}</div>`;
-  return {task:`قائمة المشتريات: ${orderText(missionProducts,d.order)}. ${register}`,
+  return {task:register,
     submit:['ادفع العربة إلى الصندوق','تحقّق من مجموع الأسعار','سلّم النقود للبائع','تحقّق من الباقي'][d.step],
-    body:`<div class="scene-sign market-sign">سوق الحي</div><div class="shop-floor ${d.step?'checkout-floor':''}">
+    body:`<div class="scene-sign market-sign">سوق الحي</div><aside class="market-list"><strong>قائمة المشتريات</strong><span>${orderText(missionProducts,d.order)}</span></aside><div class="shop-floor ${d.step?'checkout-floor':''}">
       <div class="market-shelves"><strong>رفوف المتجر</strong><div class="market-products">${missionProducts.map(({art,name},i)=>`
-        <div>${d.step===0?moveButton(`أضف ${name} إلى العربة`,'add',i,img(art,'story-product',''),'data-drag'):img(art,'story-product','')}
+        <div data-drop="market-stock" data-slot="${i}">${d.step===0?moveButton(`أضف ${name} إلى العربة`,'add',i,img(art,'story-product',''),'data-drag'):img(art,'story-product','')}
         <span>${name} · ${ar(d.prices[i])} ش</span></div>`).join('')}</div></div>${cart}
-      <div class="cash-desk"><span class="cashier" aria-hidden="true">👤</span><strong>صندوق المحاسبة</strong><p>${register}</p>
+      <div class="cash-desk"><strong>صندوق المحاسبة</strong>
       ${scanUI}${coins}${d.done?shopReceipt(d):''}</div></div>`};
 }
 
 function canteenMission(d,move,i){
   if(move==='sell'&&d.sold[i]<d.stock[i])d.sold[i]++;
-  if(move==='undo'&&d.sold[i])d.sold[i]--;
+  if(['undo','sellBack'].includes(move)&&d.sold[i])d.sold[i]--;
   if(move==='submit'){
     if(d.sold.some((n,i)=>n!==d.order[i]))return 'جهّز طلب الزبون كما هو مكتوب على إيصال المقصف.';
     return d.remaining.every((n,i)=>n!==''&&Number(n)===d.stock[i]-d.sold[i])||'عدّ المنتجات التي بقيت على الرفّين وسجّل المخزون.';
   }
   if(move!=='view')return;
-  const products=d.products.map(i=>missionProducts[i]);
-  return {task:`إيصال الزبون: ${orderText(products,d.order)}. قدّم المنتجات من المخزون واكتب ما بقي في كل رف.`,submit:'أغلق طلب المقصف',
-    body:`<div class="scene-sign">نافذة المقصف</div><div class="canteen-shelves">${products.map(({art,name},i)=>`<div class="canteen-bin"><strong>${name}</strong>
-      <div class="story-stock">${Array.from({length:d.stock[i]-d.sold[i]},(_,j)=>moveButton(`بع ${name} ${ar(j+1)}`,'sell',i,img(art,'story-item',''),'data-drag')).join('')}</div>
-      <label>المخزون المتبقّي <input data-value="${i}" maxlength="2" inputmode="numeric" value="${ar(d.remaining[i])}"></label>
+  const products=d.products.map(i=>[{art:'sandwich',name:'شطيرة'},{art:'apple',name:'تفاحة'},missionProducts[2],{art:'cookie',name:'بسكويت'}][i]);
+  return {task:'انقل الطلب إلى الصينية، ثم اكتب ما بقي على الرفّين.',submit:'أغلق طلب المقصف',
+    body:`<div class="scene-sign">نافذة المقصف</div><aside class="market-list"><strong>طلب الزبون</strong><span>${orderText(products,d.order)}</span></aside>
+    <div class="canteen-shelves">${products.map(({art,name},i)=>`<div><div class="canteen-bin" data-drop="canteen-stock" data-slot="${i}"><strong>${name}</strong>
+      <div class="story-stock">${Array.from({length:d.stock[i]-d.sold[i]},(_,j)=>moveButton(`بع ${name} ${ar(j+1)}`,'sell',i,stockArt(art,1),'data-drag')).join('')}</div></div>
+      <label class="stock-field">المتبقّي من ${name} <input data-value="${i}" maxlength="2" inputmode="numeric" value="${ar(d.remaining[i])}"></label>
       </div>`).join('')}</div>
-      <div class="canteen-queue" aria-label="طابور المقصف"><span>🧒</span><span>👧</span><span>👦</span><small>${d.done?'تسلّم الزبون طلبه':'الزبون ينتظر استلام طلبه'}</small></div><div class="service-counter" data-drop="counter"><strong>طلبات جاهزة للتسليم</strong><div class="story-stock">${products.map(({art,name},i)=>d.sold[i]?moveButton(`أعد ${name} إلى المخزون`,'undo',i,stockArt(art,d.sold[i])):'').join('')}</div></div>`};
+      <div class="service-counter" data-drop="counter"><strong>صينية التسليم</strong><div class="story-stock">${products.map(({art,name},i)=>Array.from({length:d.sold[i]},()=>moveButton(`أعد ${name} إلى المخزون`,'sellBack',i,stockArt(art,1),'data-drag')).join('')).join('')}</div></div>`};
 }
 
 function theaterMission(d,move,i){
@@ -1331,15 +1511,14 @@ function theaterMission(d,move,i){
   if(move==='row'&&d.seats.length<6)d.seats.push(0);
   if(move==='removeRow'&&d.seats.length>1)d.seats.pop();
   if(move==='seat'&&d.seats[i]<8)d.seats[i]++;
-  if(move==='undo'&&d.seats[i])d.seats[i]--;
+  if(['undo','chairBack'].includes(move)&&d.seats[i])d.seats[i]--;
   if(move==='submit')return d.seats.length===d.rows&&d.seats.every(n=>n===d.cols)||'راجع عدد الصفوف وعدد المقاعد في كل صف وفق مخطّط الحفل.';
   if(move!=='view')return;
   return {task:`جهّز الحفل: رتّب ${ar(d.rows)} صفوف متساوية، في كل صف ${ar(d.cols)} مقاعد. أضف الصفوف، وانقل المقاعد إليها من المخزن.`,submit:'افتح أبواب القاعة',
-    body:`<div class="theater-stage"><div class="stage-spotlight"></div><strong>المسرح</strong></div><div class="theater-floor">${d.seats.map((n,row)=>`<div class="seat-row" data-drop="seat-row" data-slot="${row}">
-      <span>الصف ${ar(row+1)}</span><div class="story-stock">${stockArt('seat',n)}
-      ${moveButton(`أضف مقعدًا إلى الصف ${ar(row+1)}`,'seat',row,'+ مقعد')}
-      ${moveButton(`أعد مقعدًا من الصف ${ar(row+1)}`,'undo',row,'−١')}</div></div>`).join('')}
-      <div class="story-tools">${moveButton('مقعد من المخزن · اسحبه إلى الصف','chair',0,img('seat','story-product',''),'data-drag')}${moveButton('أضف صفًا','row',0)}${moveButton('أزل الصف الأخير','removeRow',0)}</div>
+    body:`<div class="theater-stage ${d.done?'stage-open':''}"><div class="stage-spotlight"></div><strong>المسرح</strong></div><div class="theater-floor">${d.seats.map((n,row)=>`<div class="seat-row" data-drop="seat-row" data-slot="${row}">
+      ${moveButton(`أضف مقعدًا إلى الصف ${ar(row+1)}`,'seat',row,`الصف ${ar(row+1)}`)}
+      <div class="story-stock">${Array.from({length:n},()=>moveButton(`أعد مقعدًا من الصف ${ar(row+1)}`,'chairBack',row,stockArt('seat',1),'data-drag')).join('')}</div></div>`).join('')}
+      <div class="story-tools chair-store" data-drop="chair-store"><strong>مخزن المقاعد</strong>${moveButton('مقعد من المخزن · اسحبه إلى الصف','chair',0,img('seat','story-product',''),'data-drag')}${moveButton('أضف صفًا','row',0)}${moveButton('أزل الصف الأخير','removeRow',0)}</div>
       </div>`};
 }
 
@@ -1347,7 +1526,7 @@ function tableMission(d,move,i){
   const total=d.served.reduce((a,b)=>a+b,0);
   if(move==='foodSource')d.note='اختر طبق أحد الأطفال لتقديم قطعة له.';
   if(move==='serve'&&total<d.stock)d.served[i]++;
-  if(move==='undo'&&d.served[i])d.served[i]--;
+  if(['undo','serveBack'].includes(move)&&d.served[i])d.served[i]--;
   const each=Math.floor(d.stock/d.groups);
   if(move==='submit')return d.served.every(n=>n===each)||'أعطِ الأطفال حصصًا متساوية قدر الإمكان، واترك على الصينية ما لا يكفي لدورة كاملة.';
   if(move!=='view')return;
@@ -1355,9 +1534,14 @@ function tableMission(d,move,i){
   return {task:`على الصينية ${ar(d.stock)} ${food==='apple'?'تفاحات':'علب عصير'}، وحول الطاولة ${ar(d.groups)} أطفال. اسحب القطع إلى الأطباق أو اضغط الأطباق، واترك الباقي على الصينية.`,submit:'قدّم الوجبة',
     body:`<div class="dining-room"><div class="dining-table">${d.served.map((n,i)=>`<section class="diner" data-drop="plate" data-slot="${i}">
       <span aria-hidden="true" class="diner-avatar">${['👧','👦'][i%2]}</span><strong>طفل ${ar(i+1)}</strong>
-      ${moveButton(`أضف إلى طبق الطفل ${ar(i+1)}`,'serve',i,`<span class="dinner-plate">${stockArt(food,n)||'+'}</span>`)}
-      ${moveButton(`أعد قطعة من الطفل ${ar(i+1)}`,'undo',i,'−١')}</section>`).join('')}</div>
-      <div class="dining-tray"><strong>على الصينية</strong><div class="story-stock">${Array.from({length:d.stock-total},(_,i)=>moveButton('قطعة من الصينية '+ar(i+1),'foodSource',i,stockArt(food,1),'data-drag')).join('')}</div></div></div>`};
+      <div class="dinner-plate">
+      ${Array.from({length:n},()=>moveButton(`أعد قطعة من طبق الطفل ${ar(i+1)}`,'serveBack',i,stockArt(food,1),'data-drag')).join('')}
+      ${moveButton(`أضف إلى طبق الطفل ${ar(i+1)}`,'serve',i,n?'قدّم':'طبق فارغ')}</div></section>`).join('')}</div>
+      <div class="dining-tray" data-drop="tray"><strong>على الصينية</strong><div class="story-stock">${Array.from({length:d.stock-total},(_,i)=>moveButton('قطعة من الصينية '+ar(i+1),'foodSource',i,stockArt(food,1),'data-drag')).join('')}</div></div></div>`};
+}
+
+function bookSpine(i){
+  return `<span aria-hidden="true" class="book-spine" style="--spine:${['#356654','#81424a','#3b6479','#845825'][i%4]}"></span>`;
 }
 
 function libraryMission(d,move,i){
@@ -1368,56 +1552,90 @@ function libraryMission(d,move,i){
     if(d.shelves[i]<d.capacity)d.shelves[i]++;
     else d.note='هذا الرف ممتلئ. اختر رفًّا آخر أو أضف رفًّا.';
   }
-  if(move==='undo'&&d.shelves[i])d.shelves[i]--;
+  if(['undo','bookBack'].includes(move)&&d.shelves[i])d.shelves[i]--;
+  if(move==='removeShelf'&&d.shelves.length>1&&d.shelves[i]===0)d.shelves.splice(i,1);
   if(move==='submit')return total===d.stock&&d.shelves.every(n=>n===0||n===d.capacity)||'انقل الكتب كلها واملأ الرفوف بالسعة نفسها.';
   if(move!=='view')return;
   return {task:`وصل ${ar(d.stock)} كتب إلى المكتبة. كل رفّ يتّسع لـ ${ar(d.capacity)} كتب. أضف الرفوف واسحب الكتب من الصندوق إلى رفّ يتّسع لها، أو اضغط الرفّ.`,submit:'أغلق صندوق الكتب',
     body:`<div class="bookcase">${d.shelves.map((n,i)=>`<div class="library-shelf" data-drop="shelf" data-slot="${i}"><strong>الرفّ ${ar(i+1)}</strong>
-      ${moveButton(`ضع كتابًا على الرفّ ${ar(i+1)}`,'book',i,`<span class="story-stock">${stockArt('book',n)} +</span>`)}
-      ${moveButton(`أعد كتابًا من الرفّ ${ar(i+1)}`,'undo',i,'−١')}</div>`).join('')}</div>
-      <div class="service-counter"><strong>صندوق الكتب</strong><div class="story-stock">${Array.from({length:d.stock-total},(_,i)=>moveButton('كتاب من الصندوق '+ar(i+1),'bookSource',i,stockArt('book',1),'data-drag')).join('')}</div>
+      <div class="story-stock">${Array.from({length:n},(_,j)=>moveButton(`أعد كتابًا من الرفّ ${ar(i+1)}`,'bookBack',i,bookSpine(j),'data-drag')).join('')}</div>
+      ${moveButton(`ضع كتابًا على الرفّ ${ar(i+1)}`,'book',i,'ضع كتابًا')}
+      ${!n&&d.shelves.length>1?moveButton(`أزل الرفّ ${ar(i+1)}`,'removeShelf',i,'أزل الرفّ'):''}</div>`).join('')}</div>
+      <div class="service-counter book-box" data-drop="book-box"><strong>صندوق الكتب</strong><div class="story-stock">${Array.from({length:d.stock-total},(_,i)=>moveButton('كتاب من الصندوق '+ar(i+1),'bookSource',i,bookSpine(i),'data-drag')).join('')}</div>
       ${moveButton('أضف رفًا','shelf',0)}</div>`};
+}
+
+function kitchenPortion(style,n,j){
+  if(style==='chocolate'){
+    const columns=n===3?3:n===1?1:2;
+    const w=92/columns,h=78/Math.ceil(n/columns);
+    const x=4+j%columns*w,y=11+Math.floor(j/columns)*h;
+    return `<path d="M${x} ${y}h${w}v${h}h-${w}Z"/><rect class="portion-detail" x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="2"/>`;
+  }
+  if(n===1)return '<circle cx="50" cy="50" r="46"/>';
+  const a=(j/n)*2*Math.PI-Math.PI/2,b=((j+1)/n)*2*Math.PI-Math.PI/2;
+  const coordinates=(angle,r)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(v=>v.toFixed(3)).join(' ');
+  const [x,y]=coordinates((a+b)/2,31).split(' ');
+  return `<path d="M50 50 L${coordinates(a,46)} A46 46 0 0 1 ${coordinates(b,46)} Z"/><circle class="portion-detail" cx="${x}" cy="${y}" r="3.5"/>`;
 }
 
 function foodMission(d,move,i){
   if(move==='cut'){d.cut=i;d.selected=[]}
-  if(move==='slice'){
+  if(['slice','sliceBack'].includes(move)&&d.cut&&i>=0&&i<d.cut){
     const position=d.selected.indexOf(i);
     if(position===-1)d.selected.push(i);else d.selected.splice(position,1);
   }
   if(move==='submit')return d.cut===d.parts&&d.selected.length===d.share||'راجع عدد الأجزاء المتساوية وعدد القطع في طبق الضيف.';
   if(move!=='view')return;
   const food=missionFoods[gameRun.round-1];
-  const missing=d.cut?Array.from({length:d.cut},(_,i)=>`${d.selected.includes(i)?'#dbc09c':'transparent'} ${i/d.cut*100}% ${(i+1)/d.cut*100}%`).join(','):'transparent 0% 100%';
-  const pieces=d.cut?Array.from({length:d.cut},(_,j)=>{
-    const angle=(j+.5)*2*Math.PI/d.cut;
-    return moveButton(`القطعة ${ar(j+1)}`,'slice',j,ar(j+1),`data-drag aria-pressed="${d.selected.includes(j)}" style="left:${50+32*Math.sin(angle)}%;top:${50-32*Math.cos(angle)}%"`);
-  }).join(''):'';
-  return {task:`قسّم ${food.name} إلى ${ar(d.parts)} أجزاء متساوية، وقدّم للضيف حصة ${ar(d.share)}/${ar(d.parts)}. اسحب السكين إلى اللوح أو اضغطها للتقطيع، ثم انقل القطع إلى الطبق.`,submit:'قدّم حصة الضيف',
-    body:`<div class="scene-sign">مطبخ جُذور · منضدة التقطيع</div><div class="kitchen-counter"><div class="story-tools" aria-label="أدوات التقسيم">
+  const piece=(j,served=false)=>moveButton(served?`أعد القطعة ${ar(j+1)}`:`انقل القطعة ${ar(j+1)}`,served?'sliceBack':'slice',j,
+    `<svg class="kitchen-portion" viewBox="0 0 100 100" aria-hidden="true">${kitchenPortion(food.style,d.cut,j)}</svg>`,'data-drag');
+  return {task:`قسّم ${food.name} إلى ${ar(d.parts)} أجزاء متساوية. انقل حصة الضيف إلى الطبق.`,submit:'قدّم حصة الضيف',
+    body:`<div class="scene-sign">مطبخ جُذور</div><div class="kitchen-counter food-theme-${food.style}"><div class="story-tools" aria-label="أدوات التقسيم">
       ${[2,3,4,6,8].map(n=>moveButton(`اقطع إلى ${ar(n)} أجزاء`,'cut',n,'🔪 '+ar(n),`data-drag aria-pressed="${d.cut===n}"`)).join('')}</div>
-      <div class="food-board food-${food.style} ${d.cut?'knife-cut':''}" data-drop="board" style="--slice-angle:${360/(d.cut||1)}deg;--missing-slices:conic-gradient(${missing})">${pieces}</div>
-      <div class="guest-plate" data-drop="guest"><strong>طبق الضيف</strong><div class="story-tools">${d.selected.map(n=>moveButton(`أعد القطعة ${ar(n+1)}`,'slice',n,'◔')).join('')}</div></div>
-    </div>`};
-}
-
-function houseMission(d,move,i){
+      <div class="kitchen-surfaces">
+      <div class="food-board" data-drop="board">${d.cut?Array.from({length:d.cut},(_,j)=>d.selected.includes(j)?'':piece(j)).join(''):
+      `<svg class="kitchen-portion" viewBox="0 0 100 100" aria-hidden="true">${kitchenPortion(food.style,1,0)}</svg>`}</div>
+      <div class="guest-plate" data-drop="guest"><strong>حصة الضيف <span class="recipe-fraction" aria-label="${ar(d.share)} من ${ar(d.parts)}"><span aria-hidden="true">${ar(d.share)}</span><span aria-hidden="true">${ar(d.parts)}</span></span></strong>
+      <div class="plate-portions">${d.selected.map(j=>piece(j,true)).join('')}</div></div>
+      </div></div>`};
+}function houseMission(d,move,i){
   if(move==='slot')d.slot=i;
+  if(move==='removePiece'){d.placed[i]='';d.slot=i;}
   if(move==='fit'){d.placed[d.slot]=buildingShapes[i];d.slot=(d.slot+1)%3}
   if(move==='submit')return d.design.every((shape,i)=>shape===d.placed[i])||'قارن شكل كل قطعة بمخطّط البيت وبدّل القطع التي تحتاج إلى تعديل.';
   if(move!=='view')return;
   const [windowShape,doorShape,roofShape]=d.placed;
   return {task:`مخطّط البيت: نافذة على شكل ${names[d.design[0]]}، وباب على شكل ${names[d.design[1]]}، وسقف على شكل ${names[d.design[2]]}. اسحب القطع إلى فتحاتها، أو اختر الموضع ثم القطعة من الرف.`,submit:'سلّم البيت',
-    body:`<div class="building-site"><div class="house">
+    body:`<div class="building-site"><div class="house ${d.done?'house-finished':''}">
       ${[roofShape,windowShape,doorShape].map((shape,j)=>{
         const i=[2,0,1][j], label=['النافذة','الباب','السقف'][i];
-        return `<div class="house-opening opening-${i}" data-drop="opening" data-slot="${i}">${moveButton(label,'slot',i,shape?img(shape,'house-piece',names[shape]):label,`aria-pressed="${d.slot===i}"`)}</div>`;
+        return `<div class="house-opening opening-${i}" data-drop="opening" data-slot="${i}">${moveButton(label,'slot',i,shape?(d.done?`<span class="finished-piece finished-${i} piece-${shape}" aria-label="${names[shape]}"></span>`:img(shape,'house-piece',names[shape])):label,`${shape?'data-drag':''} aria-pressed="${d.slot===i}"`)}
+          ${shape?moveButton(`أزل قطعة ${label}`,'removePiece',i,'↶'):''}</div>`;
       }).join('')}</div>
-      <div class="house-supply"><strong>رفّ قطع البناء</strong><div class="story-tools">${buildingShapes.map((shape,i)=>moveButton(`ركّب ${names[shape]}`,'fit',i,img(shape,'story-product',''),'data-drag')).join('')}</div></div></div>`};
+      <div class="house-supply" data-drop="house-supply"><strong>رفّ قطع البناء</strong><div class="story-tools">${buildingShapes.map((shape,i)=>moveButton(`ركّب ${names[shape]}`,'fit',i,img(shape,'story-product',''),'data-drag')).join('')}</div></div></div>`};
+}
+
+function coneNetSector(){
+  const radius=Math.hypot(36,96), angle=Math.PI*36/radius;
+  const x=radius*Math.sin(angle), y=radius*Math.cos(angle);
+  return `M0 0 L${x} ${y} A${radius} ${radius} 0 0 1 ${-x} ${y} Z`;
 }
 
 function workshopNet(d){
-  if(d.model.kind!=='cube')return solidLab({...d.solid,open:true});
+  if(d.model.kind==='cylinder'){
+    const width=2*Math.PI*36;
+    return `<svg class="workshop-net-svg" viewBox="-4 -4 ${width+8} 248" role="img" aria-label="شبكة أسطوانة: مستطيل وقاعدتان دائريتان">
+      <rect y="72" width="${width}" height="96" fill="#9fbd7b"/>
+      <circle cx="${width/2}" cy="36" r="36" fill="#d5e7ad"/><circle cx="${width/2}" cy="204" r="36" fill="#d5e7ad"/>
+    </svg>`;
+  }
+  if(d.model.kind==='cone'){
+    return `<svg class="workshop-net-svg" viewBox="-112 -4 224 190" role="img" aria-label="شبكة مخروط: قطاع دائري وقاعدة دائرية">
+      <path d="${coneNetSector()}" fill="#ca8259"/>
+      <circle cy="${Math.hypot(36,96)+36}" r="36" fill="#e7ab7a"/>
+    </svg>`;
+  }
   return `<div class="fold-cube" aria-label="شبكة المكعّب">
     <span class="fold-face lab-face-color-0"></span><span class="fold-face top lab-face-color-4"></span>
     <span class="fold-face bottom lab-face-color-5"></span><span class="fold-face left lab-face-color-2"></span>
@@ -1430,7 +1648,7 @@ function foldWorkshop(d){
   d.folding=true;
   const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:670;
   setTimeout(()=>{
-    if(gameRun?.mission!==d)return;
+    if(screen!=='gameMission'||gameRun?.mission!==d)return;
     d.folding=false;
     d.folded=true;
     paintMission();
@@ -1448,15 +1666,17 @@ function workshopMission(d,move,i){
     return d.folded||'اطوِ الشبكة لتشكيل المجسّم قبل التسليم.';
   }
   if(move!=='view')return;
-  const pieces=['◼','●','▰','◔'];
+  const piece=i=>i===3?`<svg class="workshop-piece face-3" viewBox="-105 0 210 105" aria-hidden="true"><path d="${coneNetSector()}"/></svg>`:
+    `<span aria-hidden="true" class="workshop-piece face-${i}"></span>`;
   const bench=d.folded?solidLab(d.solid):ready?`<div class="fold-view ${d.folding?'folding':''}">
+    <small>عرض توضيحي لشبكة صالحة بعد اختيار القطع</small>
     ${workshopNet(d)}${d.folding?'':moveButton('اطوِ الشبكة','fold',0)}</div>`:
-    '<p>لوح التجميع · اسحب الأوجه إلى الطاولة</p>';
+    `<p>لوح التجميع</p><div class="story-stock">${d.parts.map((n,i)=>Array.from({length:n},()=>moveButton(`أعد ${workshopParts[i]}`,'undo',i,piece(i))).join('')).join('')}</div>`;
   return {task:`ابنِ ${d.model.name}. ${d.model.clue} انقل الأوجه إلى الطاولة، ثم اطوِ الشبكة ودوّر المجسّم.`,submit:'سلّم المجسّم',
     body:`<div class="scene-sign">ورشة المجسّمات · طاولة العمل</div><div class="workshop-floor"><div class="workshop-bins">
       ${workshopParts.map((label,i)=>`<div><strong>${label}</strong>
-        ${moveButton(`أضف ${label}`,'part',i,`<span class="workshop-piece face-${i}">${pieces[i]}</span>`,'data-drag')}
-        ${moveButton(`أعد ${label}`,'undo',i,'−١')}<span aria-label="قطع مركبة">${pieces[i].repeat(d.parts[i])}</span></div>`).join('')}</div>
+        ${moveButton(`أضف ${label}`,'part',i,piece(i),'data-drag')}
+        </div>`).join('')}</div>
       <div class="workshop-bench" data-drop="workbench">${bench}</div></div>`};
 }
 

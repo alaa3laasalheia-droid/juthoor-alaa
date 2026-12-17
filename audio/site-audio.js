@@ -139,18 +139,12 @@ function missionAudio(d,move,before){
       if(d.count[before.index]!==before.value){
         experienceAudio.effect('pick');
         experienceAudio.effect('fruitDrop');
-        if(d.count[before.index]===d.target[before.index]){
-          if(experienceAudio.playback?.channel==='pronunciation')experienceAudio.stopVoice();
-          break;
-        }
-        experienceAudio.number(d.count[before.index],()=>{
-          if(gameRun?.mission===d&&!d.done)d.usedSupport=true;
-        });
       }
       break;
-    case'book':experienceAudio.effect('book');break;
-    case'serve':experienceAudio.effect('share');break;
-    case'cut':case'slice':experienceAudio.effect('cut');break;
+    case'book':case'bookBack':experienceAudio.effect('book');break;
+    case'serve':case'serveBack':experienceAudio.effect('share');break;
+    case'cut':experienceAudio.effect('cut');break;
+    case'slice':case'sliceBack':experienceAudio.effect('move');break;
     case'fit':case'part':case'seat':experienceAudio.effect('build');break;
     case'fold':experienceAudio.effect('fold');break;
     case'coin':experienceAudio.effect('coin');experienceAudio.number(before.index);break;
