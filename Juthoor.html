@@ -2146,7 +2146,35 @@ function dictateName(){
 
 function home(){screen='home';render(`<section class="home"><div class="home-copy"><span class="pill">الرياضيات</span><h1>جُذور</h1><p class="subtitle">من جذور المعرفة ينمو المستقبل</p><p>رحلة صغيرة تبدأ من مهاراتك اليوم، وتنمو حتى تصبح بطلًا في الرياضيات.</p><form onsubmit="enter(event)"><label class="intro-title" for="childName" style="display:block">أهلًا بك! ما اسمك؟</label><input id="childName" maxlength="35" autocomplete="given-name" placeholder="اسمك هنا" value="${esc(blankName?'':state.name)}" required><button type="button" class="outline" data-audio-dictate onclick="dictateName()">🎙 قل اسمك</button> <button class="primary">${state.name&&!blankName?'نُكمل رحلتنا':'هيّا لنبدأ اللعب'} ←</button> <details class="student-code" ${state.studentCode&&!blankName?'open':''}><summary>رمز الطالب عند تشابه الأسماء</summary>
 <label for="childCode">رمز اختياري لتمييز طالبين يحملان الاسم نفسه</label>
-<input id="childCode" maxlength="16" autocomplete="off" value="${esc(blankName?'':state.studentCode||'')}"></details><p id="nameVoiceStatus" role="status"></p></form></div><div class="home-art">${img('tree','tree','شجرة المعرفة')}<span class="floating f1">١٢</span><span class="floating f2">+</span><span class="floating f3">=</span><span class="floating f4">÷</span></div></section>${sitePurpose()}`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(state.assessments.pre)goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:Math.min(95,((k.level-1)*3+k.streak)/9*100)}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
+<input id="childCode" maxlength="16" autocomplete="off" value="${esc(blankName?'':state.studentCode||'')}"></details><p id="nameVoiceStatus" role="status"></p></form></div><div class="home-art"><svg class="tree" role="img" aria-label="شجرة جُذور ورموز الرياضيات" viewBox="150 157 410 410" style="filter:none" xmlns="http://www.w3.org/2000/svg">
+  <path fill="#415a3e" d="M284 482C328 469 342 457 342 421C343 368 315 325 270 300C298 305 322 325 340 348C339 321 343 290 354 263C351 288 351 314 354 342C373 307 399 282 433 274C402 292 382 323 371 357C390 340 412 332 435 332C404 343 380 363 371 392C359 432 369 466 411 477C391 477 374 474 360 465C351 478 347 493 344 510C339 493 338 477 345 463C330 474 307 481 284 482Z"/>
+  <path d="M347 456C328 484 303 496 262 503M351 453C363 473 382 496 432 502M350 454C367 469 385 501 407 509" fill="none" stroke="#78905a" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#789157">
+    <path d="M352 274C343 257 353 230 375 214C382 234 377 260 352 274Z"/>
+    <path d="M319 279C301 273 288 252 295 229C313 237 325 257 319 279Z"/>
+    <path d="M221 306C236 292 254 286 276 300C262 314 241 321 221 306Z"/>
+    <path d="M260 349C270 329 286 320 302 324C294 341 278 353 260 349Z"/>
+    <path d="M243 374C254 359 270 354 290 360C282 377 261 384 243 374Z"/>
+    <path d="M394 310C389 292 397 271 417 260C422 277 411 303 394 310Z"/>
+    <path d="M425 298C435 277 455 267 478 274C465 292 446 303 425 298Z"/>
+    <path d="M418 339C432 321 451 316 475 327C462 344 441 351 418 339Z"/>
+    <path d="M393 381C409 366 427 367 445 380C432 393 411 396 393 381Z"/>
+  </g>
+  <g fill="#92a76a">
+    <path d="M298 300C281 299 269 285 266 268C282 269 298 284 298 300Z"/>
+    <path d="M339 330C322 322 314 303 318 285C336 294 345 312 339 330Z"/>
+    <path d="M364 314C352 302 354 283 369 269C377 285 377 302 364 314Z"/>
+    <path d="M448 318C454 303 467 294 481 295C477 311 466 322 448 318Z"/>
+    <path d="M281 402C286 385 302 372 317 376C312 392 299 402 281 402Z"/>
+  </g>
+  <g fill="#e6b352">
+    <ellipse cx="264.5" cy="341.5" rx="6.5" ry="8.5" transform="rotate(-22 264.5 341.5)"/>
+    <ellipse cx="394.2" cy="330.3" rx="6.6" ry="8.8" transform="rotate(26 394.2 330.3)"/>
+    <ellipse cx="446.5" cy="372.2" rx="6.3" ry="8.9" transform="rotate(28 446.5 372.2)"/>
+  </g>
+  <path d="M455 244.5H476M213 333H233M223 323V343M465 393.5H486M465 404.5H486" fill="none" stroke="#a57430" stroke-width="5" stroke-linecap="round"/>
+  <path fill="#a57430" d="M265 239L268.6 238.2L271 254.6L267.6 255.4ZM488 320L491 319.3L492.2 323.1C494.2 323.4 495.2 321.8 496.2 318.8L499.2 319.7C498.1 324.4 495.7 326 492.6 326.2L494.4 335.7L491 336.3ZM229.1 382.7L232.1 382L233.1 385.8C234.1 386 234.7 385.6 234.7 384.7L234.3 382L237.2 381.3L238 385C239 385.2 239.6 384.5 239.5 383.5L239.1 381.2L242 380.5L242.9 384.2C243.4 387.5 240.3 389.4 237.5 388C236.9 389 235.7 389.5 234.3 389.3L236.2 398L232.8 398.8Z"/>
+</svg></div></section>${sitePurpose()}`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(state.assessments.pre)goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:Math.min(95,((k.level-1)*3+k.streak)/9*100)}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
 
 function branchGrowth(id){
   const skill=state.skills[id];
