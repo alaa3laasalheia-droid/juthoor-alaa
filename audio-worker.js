@@ -1,10 +1,10 @@
 'use strict';
 
 const scope=new URL(self.registration.scope);
-const shellCache='juthoor-shell-v2:'+scope.pathname;
+const shellCache='juthoor-shell-v3:'+scope.pathname;
 // Keep Phase 01 downloads available under their original cache key.
 const recordingCache='juthoor-audio-v1:'+scope.pathname;
-const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js'];
+const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js','audio/adaptive-hints.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(installAudioUpdate());
@@ -15,11 +15,21 @@ async function installAudioUpdate(){
   await shell.addAll(shellPaths.map(path=>new URL(path,scope).href));
   // Refresh the replaced clip at its canonical URL without clearing other recordings.
   const url=new URL('audio/start_journey.mp3',scope).href;
-  const response=await fetch(url,{cache:'reload',integrity:'sha256-+F+929ohslS9COuEBgj87kG/Jk34rUyYvAW8HI8YPGc='});
-  if(response.status!==200)throw new Error('Unable to refresh the Knowledge Tree recording');
   const recordings=await caches.open(recordingCache);
-  await recordings.put(url,response);
+  const cached=await recordings.match(url);
+  const verified=cached&&await hasJourneyRevision(cached);
+  if(!verified){
+    const response=await fetch(url,{cache:'reload',integrity:'sha256-+F+929ohslS9COuEBgj87kG/Jk34rUyYvAW8HI8YPGc='});
+    if(response.status!==200)throw new Error('Unable to refresh the Knowledge Tree recording');
+    await recordings.put(url,response);
+  }
   await self.skipWaiting();
+}
+
+async function hasJourneyRevision(response){
+  const digest=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+  const bytes=new Uint8Array(digest);
+  return btoa(String.fromCharCode(...bytes))==='+F+929ohslS9COuEBgj87kG/Jk34rUyYvAW8HI8YPGc=';
 }
 
 self.addEventListener('activate',event=>{

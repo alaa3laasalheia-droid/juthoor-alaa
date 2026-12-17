@@ -139,6 +139,10 @@ function missionAudio(d,move,before){
       if(d.count[before.index]!==before.value){
         experienceAudio.effect('pick');
         experienceAudio.effect('fruitDrop');
+        if(d.count[before.index]===d.target[before.index]){
+          if(experienceAudio.playback?.channel==='pronunciation')experienceAudio.stopVoice();
+          break;
+        }
         experienceAudio.number(d.count[before.index],()=>{
           if(gameRun?.mission===d&&!d.done)d.usedSupport=true;
         });
