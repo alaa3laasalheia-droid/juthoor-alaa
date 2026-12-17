@@ -55,7 +55,7 @@ class AudioManager {
       if(!this.volume(channel))this.stopVoice();
       else if(this.playback.media)this.playback.media.volume=this.volume(channel);
     }
-    if(channel==='effects'&&this.fxGain)this.fxGain.gain.value=this.volume('effects');
+    if(channel==='effects')this.duck(Boolean(this.playback));
     if(channel==='music')this.updateMusic();
     this.onSave(this.preferences);
   }
@@ -71,7 +71,12 @@ class AudioManager {
   }
 
   go(scene,id,controls){
-    const changed=this.pageKey!==scene;
+    const changed=this.pageKey!==scene||this.sceneKey!==(id||null);
+    if(!changed&&id&&(scene==='lab'||scene==='gameMission')){
+      this.controls=controls;
+      if(this.pending===id)this.notice('اضغط على زر السماعة لتشغيل الصوت.');
+      return;
+    }
     this.stopVoice();
     this.pending=null;
     this.pageKey=scene;
@@ -303,6 +308,12 @@ class AudioManager {
   }
 
   duck(active){
+    if(this.fxGain){
+      const now=this.fxContext.currentTime;
+      this.fxGain.gain.cancelScheduledValues(now);
+      if(this.volume('effects')===0)this.fxGain.gain.setValueAtTime(0,now);
+      else this.fxGain.gain.setTargetAtTime(this.volume('effects')*(active ? .66 : 1),now,.035);
+    }
     if(this.music)this.music.volume=this.volume('music')*(active ? .22 : 1);
   }
 
@@ -313,7 +324,7 @@ class AudioManager {
       if(!this.fxContext){
         this.fxContext=new Context();
         this.fxGain=this.fxContext.createGain();
-        this.fxGain.gain.value=this.volume('effects');
+        this.fxGain.gain.value=this.volume('effects')*(this.playback ? .66 : 1);
         this.fxGain.connect(this.fxContext.destination);
         const length=Math.round(this.fxContext.sampleRate*.25);
         this.noise=this.fxContext.createBuffer(1,length,this.fxContext.sampleRate);
@@ -374,9 +385,8 @@ class AudioManager {
 
   playFx(ctx,node,start,duration,volume,filter){
     const envelope=ctx.createGain();
-    const gain=volume*(this.playback ? .66 : 1);
     envelope.gain.setValueAtTime(.0001,start);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(.001,gain),start+.013);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(.001,volume),start+.013);
     envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
     if(filter){node.connect(filter);filter.connect(envelope)}
     else node.connect(envelope);

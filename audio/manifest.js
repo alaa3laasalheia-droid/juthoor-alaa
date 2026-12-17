@@ -12,6 +12,17 @@ const JuthoorAudioManifest = (() => {
     multiply: 'multiplication', divide: 'division', fractions: 'fractions',
     shapes: 'shapes', solids: 'solids'
   };
+  const labIntroductions = {
+    numbers:'lab_numbers', operations:'lab_operations', balance:'lab_balance',
+    multiply:'lab_multiplication', divide:'lab_division', fractions:'lab_fractions',
+    geometry:'lab_geometry', solids:'lab_solids'
+  };
+  const gameIntroductions = {
+    numbers:'game_orchard', writing:'game_post_office', add:'game_market',
+    subtract:'game_canteen', multiply:'game_school_party', table:'game_friends_table',
+    library:'game_library', fractions:'game_kitchen', shapes:'game_build_house',
+    solids:'game_solids_workshop'
+  };
   const symbols = {
     '+': ['plus', 'زائد'], '−': ['minus', 'ناقص'], '×': ['multiply', 'ضرب'],
     '÷': ['divide', 'قسمة'], '=': ['equals', 'يساوي'], '>': ['greater_than', 'أكبر من'],
@@ -27,12 +38,14 @@ const JuthoorAudioManifest = (() => {
       const id='number_'+String(n).padStart(2,'0');
       return [id, 'pronunciation/numbers/'+id+'.mp3'];
     }),
+    ...Object.values(labIntroductions).map(id => [id, 'labs/'+id+'.mp3']),
+    ...Object.values(gameIntroductions).map(id => [id, 'games/'+id+'.mp3']),
     ...Object.values(symbols).map(([id]) => [id, 'pronunciation/math_symbols/'+id+'.mp3'])
   ]);
   return Object.freeze({
     base: new URL('./',document.currentScript.src).href, files:Object.freeze(files),
     pages, lessons, symbols, correct, retry, celebrations,
     // Register future clips in files before assigning them to one of these event groups.
-    labIntroductions:{}, gameIntroductions:{}, terms:{}, adaptiveHints:{}, explanations:{}, dialogue:{}, music:null
+    labIntroductions, gameIntroductions, terms:{}, adaptiveHints:{}, explanations:{}, dialogue:{}, music:null
   });
 })();

@@ -1,11 +1,13 @@
 'use strict';
 
 const scope=new URL(self.registration.scope);
-const cacheName='juthoor-audio-v1:'+scope.pathname;
+const shellCache='juthoor-shell-v2:'+scope.pathname;
+// Keep Phase 01 downloads available under their original cache key.
+const recordingCache='juthoor-audio-v1:'+scope.pathname;
 const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js'];
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shellPaths.map(path=>new URL(path,scope).href))).then(()=>self.skipWaiting()));
+  event.waitUntil(caches.open(shellCache).then(cache=>cache.addAll(shellPaths.map(path=>new URL(path,scope).href))).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate',event=>{
@@ -46,11 +48,11 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(isRecording(url)){
-    event.respondWith(caches.open(cacheName).then(async cache=>rangeResponse(await cachedRecording(cache,url.href),request.headers.get('Range'))));
+    event.respondWith(caches.open(recordingCache).then(async cache=>rangeResponse(await cachedRecording(cache,url.href),request.headers.get('Range'))));
     return;
   }
   if(url.origin!==scope.origin||!shellPaths.some(path=>new URL(path,scope).pathname===url.pathname))return;
-  event.respondWith(caches.open(cacheName).then(async cache=>{
+  event.respondWith(caches.open(shellCache).then(async cache=>{
     try{
       const response=await fetch(request);
       if(response.ok){try{await cache.put(request,response.clone())}catch{}}
@@ -69,7 +71,7 @@ self.addEventListener('message',event=>{
   const urls=[...new Set(event.data.files)].filter(value=>{
     try{return isRecording(new URL(value))}catch{return false}
   });
-  event.waitUntil(caches.open(cacheName).then(async cache=>{
+  event.waitUntil(caches.open(recordingCache).then(async cache=>{
     let saved=0;
     for(const url of urls){
       try{

@@ -20,7 +20,10 @@ function audioIntroduction(){
     return name?'lesson_'+name:null;
   }
   if(screen==='lab')return JuthoorAudioManifest.labIntroductions[labId]||null;
-  if(screen==='gameMission')return JuthoorAudioManifest.gameIntroductions[games[gameRun.index].skill]||null;
+  if(screen==='gameMission'){
+    const game=games[gameRun.index];
+    return JuthoorAudioManifest.gameIntroductions[game.mission||game.skill]||null;
+  }
   if(screen==='assessmentIntro'&&assessmentIntroKind==='pre')return JuthoorAudioManifest.pages.diagnostic;
   return JuthoorAudioManifest.pages[screen]||null;
 }
