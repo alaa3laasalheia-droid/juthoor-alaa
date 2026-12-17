@@ -20,11 +20,21 @@ class AudioManager {
     this.pending=null;
     this.unlocked=false;
     this.effects=new Set();
+    this.preparedMedia=new Map();
+    this.activityMedia=new Audio();
+    document.addEventListener('pointerdown',event=>{
+      if(!event.isTrusted)return;
+      if(event.pointerType!=='touch')this.unlock(false);
+      else if(event.target.closest('button:not(:disabled),summary'))this.effect('click',true);
+    },true);
+    document.addEventListener('pointerup',event=>{
+      if(event.isTrusted&&event.pointerType==='touch')this.unlock(false);
+    },true);
     this.setProfile(null,{sound:true});
     document.addEventListener('click',event=>{
       if(!event.isTrusted)return;
       this.unlock(!event.target.closest('[data-audio-replay],[data-audio-dictate]'));
-      if(event.target.closest('button:not(:disabled),summary'))this.effect('click',true);
+      if(event.pointerType!=='touch'&&event.target.closest('button:not(:disabled),summary'))this.effect('click',true);
     },true);
     window.addEventListener('pagehide',()=>this.stopAll());
   }
@@ -70,6 +80,23 @@ class AudioManager {
     return new URL(this.manifest.files[id],this.manifest.base).href;
   }
 
+  prepareActivity(scene){
+    if(this.assessing()||!['lesson','question','lab','gameMission'].includes(scene))return;
+    const prepare=id=>{
+      if(this.preparedMedia.has(id))return;
+      const url=this.asset(id);
+      if(!url)return;
+      const media=new Audio();
+      media.preload='auto';
+      media.src=url;
+      this.preparedMedia.set(id,media);
+    };
+    if(this.volume('pronunciation')){
+      for(let n=0;n<=20;n++)prepare('number_'+String(n).padStart(2,'0'));
+    }
+    if(this.volume('voice'))for(const id of ['correct_01','retry_01','hint_01'])prepare(id);
+  }
+
   go(scene,id,controls){
     const changed=this.pageKey!==scene||this.sceneKey!==(id||null);
     if(!changed&&id&&(scene==='lab'||scene==='gameMission')){
@@ -88,6 +115,7 @@ class AudioManager {
       this.automatic.add(id);
       this.welcome(id,true);
     }
+    this.prepareActivity(scene);
   }
 
   welcome(id=this.sceneKey,automatic=false){
@@ -141,7 +169,7 @@ class AudioManager {
       for(const entry of entries){
         if(this.playback!==control)break;
         const url=entry.id&&this.asset(entry.id);
-        let result=url?await this.playRecording(control,url,options.onStart):'missing';
+        let result=url?await this.playRecording(control,url,options.onStart,entry.id):'missing';
         if(this.playback!==control)break;
         if(result==='blocked'){options.onBlocked?.();break}
         if(result==='cancelled')break;
@@ -156,9 +184,10 @@ class AudioManager {
     }
   }
 
-  playRecording(control,url,onStart){
+  playRecording(control,url,onStart,id){
     return new Promise(resolve=>{
-      const media=new Audio();
+      const prepared=this.preparedMedia.get(id);
+      const media=prepared||this.activityMedia;
       control.media=media;
       let done=false;
       const finish=result=>{
@@ -167,19 +196,19 @@ class AudioManager {
         clearTimeout(control.timer);
         media.onended=media.onerror=null;
         media.pause();
-        media.removeAttribute('src');
+        if(!prepared)media.removeAttribute('src');
         control.media=null;
         control.finish=null;
         resolve(result);
       };
       control.finish=finish;
       control.timer=setTimeout(()=>finish(control.channel==='pronunciation'?'cancelled':'missing'),control.channel==='pronunciation'?1600:12000);
-      media.preload='none';
       media.volume=this.volume(control.channel);
       media.onended=()=>finish('ended');
       media.onerror=()=>finish('missing');
-      media.src=url;
       try{
+        if(!prepared)media.src=url;
+        else if(media.readyState)media.currentTime=0;
         Promise.resolve(media.play()).then(()=>{
           if(this.playback===control&&!done){
             clearTimeout(control.timer);
@@ -330,6 +359,17 @@ class AudioManager {
         this.noise=this.fxContext.createBuffer(1,length,this.fxContext.sampleRate);
         const data=this.noise.getChannelData(0);
         for(let i=0;i<length;i++)data[i]=Math.random()*2-1;
+        this.shortEffects=new Map([['click',.034],['move',.070]].map(([name,duration])=>{
+          const buffer=this.fxContext.createBuffer(1,Math.round(duration*this.fxContext.sampleRate),this.fxContext.sampleRate);
+          const samples=buffer.getChannelData(0);
+          let smoothed=0;
+          for(let i=0;i<samples.length;i++){
+            smoothed+=(data[i]-smoothed)*.16;
+            const position=i/samples.length;
+            samples[i]=smoothed*.12*Math.min(1,position*25)*Math.pow(1-position,3);
+          }
+          return [name,buffer];
+        }));
       }
       if(this.fxContext.state==='suspended')void this.fxContext.resume().catch(()=>{});
       return this.fxContext;
@@ -340,9 +380,19 @@ class AudioManager {
     if(!this.unlocked||!this.volume('effects')||(!neutral&&this.assessing()))return;
     const now=performance.now();
     if(now-(this.lastSound[name]??-Infinity)<85||this.effects.size>=8)return;
-    this.lastSound[name]=now;
     const ctx=this.context();
-    if(!ctx)return;
+    if(ctx?.state!=='running')return;
+    this.lastSound[name]=now;
+    const prepared=this.shortEffects.get(name);
+    if(prepared){
+      const source=ctx.createBufferSource();
+      source.buffer=prepared;
+      source.connect(this.fxGain);
+      this.effects.add(source);
+      source.onended=()=>{this.effects.delete(source);source.disconnect();};
+      source.start();
+      return;
+    }
     const pitch=(f,d,g,delay=0,end=f,type='sine')=>{
       const oscillator=ctx.createOscillator();
       const start=ctx.currentTime+delay;
@@ -360,7 +410,6 @@ class AudioManager {
       this.playFx(ctx,source,ctx.currentTime+delay,d,g,filter);
     };
     switch(name){
-      case'click':texture(1180,.034,.08);break;
       case'nav':texture(870,.14,.065,'lowpass');pitch(240,.12,.018,0,180);break;
       case'pick':texture(1200,.059,.085);pitch(440,.06,.036,0,265);break;
       case'fruitDrop':texture(520,.12,.12,'lowpass');pitch(177,.075,.034);break;

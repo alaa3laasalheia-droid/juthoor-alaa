@@ -1,7 +1,7 @@
 'use strict';
 
 const scope=new URL(self.registration.scope);
-const shellCache='juthoor-shell-v3:'+scope.pathname;
+const shellCache='juthoor-shell-v4:'+scope.pathname;
 // Keep Phase 01 downloads available under their original cache key.
 const recordingCache='juthoor-audio-v1:'+scope.pathname;
 const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js','audio/adaptive-hints.js'];
