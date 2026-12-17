@@ -7,8 +7,20 @@ const recordingCache='juthoor-audio-v1:'+scope.pathname;
 const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js'];
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(shellCache).then(cache=>cache.addAll(shellPaths.map(path=>new URL(path,scope).href))).then(()=>self.skipWaiting()));
+  event.waitUntil(installAudioUpdate());
 });
+
+async function installAudioUpdate(){
+  const shell=await caches.open(shellCache);
+  await shell.addAll(shellPaths.map(path=>new URL(path,scope).href));
+  // Refresh the replaced clip at its canonical URL without clearing other recordings.
+  const url=new URL('audio/start_journey.mp3',scope).href;
+  const response=await fetch(url,{cache:'reload',integrity:'sha256-+F+929ohslS9COuEBgj87kG/Jk34rUyYvAW8HI8YPGc='});
+  if(response.status!==200)throw new Error('Unable to refresh the Knowledge Tree recording');
+  const recordings=await caches.open(recordingCache);
+  await recordings.put(url,response);
+  await self.skipWaiting();
+}
 
 self.addEventListener('activate',event=>{
   event.waitUntil(self.clients.claim());
