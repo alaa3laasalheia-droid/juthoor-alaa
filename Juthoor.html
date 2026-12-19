@@ -2105,6 +2105,11 @@ function render(content,head=true){
   highlightNumbers(page);
   readVisibleExpressions(page);
   bindAudioToolbar(intro);
+  // Introductions replay on every actual entry, not just the first visit.
+  if(intro&&(experienceAudio.pageKey!==screen||experienceAudio.sceneKey!==intro)){
+    experienceAudio.seen.delete(intro);
+    experienceAudio.automatic.delete(intro);
+  }
   experienceAudio.go(screen,intro,$('audioToolbar'));
   if(screen==='map')playTreeGrowth();
   window.scrollTo(0,0);
@@ -3757,9 +3762,10 @@ function diagnosticIntro(){
   const pending=state.diagnosticPending;
   const done=pending?.answers?.length||0;
   render('<section class="panel center"><h2>🌱 اكتشف نقطة بدايتك</h2><p>هيّا نكتشف معًا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة!</p>'+
-    '<p class="muted">'+(done?'حفظنا إجاباتك. أجبت عن '+ar(done)+' سؤالًا، ويمكنك المتابعة من حيث توقفت.':'ستجيب عن تسعة أسئلة قصيرة، وقد نضيف أسئلة تحقق إذا احتجنا إليها. خذ وقتك وأجب بنفسك.')+'</p>'+
+    (done?'<p class="muted">حفظنا إجاباتك. يمكنك المتابعة من حيث توقفت.</p>':'')+
     '<div class="controls"><button class="primary" onclick="launchDiagnostic()">'+(done?'تابع رحلتي':'هيّا نبدأ')+' ←</button><button class="outline" onclick="goMap()">أكمل لاحقًا</button></div></section>',false);
-  speak(done?'يمكنك المتابعة من حيث توقفت.':'هيا نكتشف معا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة. خذ وقتك وأجب بنفسك.');
+  experienceAudio.prepareActivity('question');
+  experienceAudio.narrate(done?'يمكنك المتابعة من حيث توقفت.':'هيا نكتشف معا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة.',{priority:5});
 }
 function diagnosticQuestionKey(q){
   return JSON.stringify([q.id,q.kind,q.prompt,q.eq,q.art,q.n,q.d,q.a,q.b,q.answer]);
@@ -3842,24 +3848,73 @@ function advanceDiagnostic(){
   const indicator=extra?'تحقّق إضافي '+ar(index-skills.length+1)+' من '+ar(run.questions.length-skills.length):
     'السؤال '+ar(index+1)+' من '+ar(skills.length);
   const progress=(index+1)/(extra?run.questions.length:skills.length)*100;
-  const choices=q.options.map((value,i)=>'<button type="button" class="choice" id="diag-choice-'+i+'" aria-pressed="false" onclick="selectDiagnosticChoice('+i+')">'+
+  const choices=q.options.map((value,i)=>'<button type="button" class="choice" id="diag-choice-'+i+'" aria-pressed="false" onpointerenter="if(event.pointerType===\'mouse\')readDiagnosticChoice('+i+')" onfocus="if(this.matches(\':focus-visible\'))readDiagnosticChoice('+i+')" onclick="selectDiagnosticChoice('+i+')">'+
     (typeof value==='number'?ar(value):names[value]||'<bdi dir="ltr">'+ar(value)+'</bdi>')+'</button>').join('');
   render('<section class="panel"><div class="qtop"><button class="outline" onclick="goMap()">أكمل لاحقًا</button><span class="pill">'+indicator+'</span></div>'+
     '<div class="progress" role="progressbar" aria-label="تقدم اكتشاف المستوى" aria-valuemin="0" aria-valuemax="'+(extra?run.questions.length:skills.length)+'" aria-valuenow="'+(index+1)+'"><i style="width:'+progress+'%"></i></div>'+
     '<div class="question"><h2 id="diag-prompt" tabindex="-1">'+esc(q.prompt)+'</h2>'+
     (q.eq?'<div class="math" dir="ltr">'+esc(q.eq)+'</div>':'')+
-    (q.kind==='count'||q.kind==='fraction'||q.kind==='identify'?'<div class="scene">'+scene()+'</div>':'')+
+    (q.kind==='count'?'<div class="scene" aria-label="التفاحات">'+Array.from({length:q.n},(_,i)=>'<button type="button" class="object" id="diag-apple-'+i+'" aria-label="تفاحة غير معدودة" aria-pressed="false" onclick="countDiagnosticApple('+i+')">'+img('apple')+'</button>').join('')+'</div>':q.kind==='fraction'||q.kind==='identify'?'<div class="scene">'+scene()+'</div>':'')+
     '<p class="sub">'+esc(assessmentInstruction(q))+'</p>'+
-    (q.eq||q.id==='writing'||q.kind==='assessText'?'<button class="outline" type="button" onclick="readDiagnosticPrompt()">🔊 استمع للسؤال</button>':'')+
-    '<div class="choices">'+choices+'</div><div class="controls"><button class="primary" id="diag-submit" onclick="submitDiagnosticChoice()" disabled>تابع ←</button></div></div></section>',false);
+    '<button class="outline" type="button" data-audio-replay onclick="readDiagnosticPrompt()">🔊 استمع للسؤال</button>'+
+    '<div class="choices">'+choices+'</div><div id="diag-feedback" role="status" aria-live="polite" hidden></div><div class="controls"><button class="primary" id="diag-submit" onclick="submitDiagnosticChoice()" disabled>تحقق من إجابتي</button><button type="button" class="primary hidden" id="diag-next" onclick="advanceDiagnostic()">تابع ←</button></div></div></section>',false);
+  diagnosticCountQueue=[];
+  diagnosticCountActive=null;
   $('diag-prompt')?.focus({preventScroll:true});
   readDiagnosticPrompt();
 }
+let diagnosticCountQueue=[],diagnosticCountActive=null;
+function diagnosticAudioMissing(){
+  experienceAudio.notice('القراءة الصوتية العربية غير متاحة على هذا الجهاز. يمكنك إعادة المحاولة بزر السماعة.');
+}
+function diagnosticSpeech(text){
+  return String(text).replace(/[٠-٩0-9]+/g,n=>{const value=Number(normalizeDigits(n));return value<=99?numberWord(value):n});
+}
 function readDiagnosticPrompt(){
-  if(mode!=='diagnosis'||!current||screen!=='question')return;
+  if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
   const q=current;
-  const equation=q.eq?.replaceAll('+',' زائد ').replaceAll('−',' ناقص ').replaceAll('×',' ضرب ').replaceAll('÷',' قسمة ').replaceAll('=',' يساوي ').replaceAll('؟',' ما الناتج؟');
-  experienceAudio.narrate([q.prompt,equation].filter(Boolean).join(' '),{priority:5,assessmentSafe:true,onMissing:()=>experienceAudio.notice('القراءة الصوتية العربية غير متاحة على هذا الجهاز.')});
+  const entries=[{text:diagnosticSpeech(q.kind==='write'?'اختر رمز العدد '+numberWord(q.n):q.prompt)}];
+  if(q.eq){
+    for(const token of normalizeDigits(q.eq).match(/\d+|[+−×÷=]/g)||[]){
+      if(/^\d+$/.test(token))entries.push(experienceAudio.numberEntry(Number(token)));
+      else if(JuthoorAudioManifest.symbols[token]){const [id,text]=JuthoorAudioManifest.symbols[token];entries.push({id,text});}
+    }
+    entries.push({text:'ما الناتج؟'});
+  }else if(q.kind==='count')entries.push({text:'المس كل تفاحة مرة واحدة، ثم اختر العدد.'});
+  experienceAudio.say(entries,{priority:5,assessmentSafe:true,unique:false,onMissing:diagnosticAudioMissing,onBlocked:diagnosticAudioMissing});
+}
+function readDiagnosticChoice(i){
+  if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
+  const value=current.options[i];
+  if(value===undefined)return;
+  let entry;
+  if(typeof value==='number')entry=experienceAudio.numberEntry(value);
+  else if(names[value])entry={text:names[value]};
+  else if(/^\d+\/\d+$/.test(value)){const [a,b]=value.split('/').map(Number);entry={text:numberWord(a)+' على '+numberWord(b)};}
+  else entry={text:diagnosticSpeech(value)};
+  experienceAudio.say([entry],{channel:'pronunciation',priority:5,assessmentSafe:true,onMissing:diagnosticAudioMissing,onBlocked:diagnosticAudioMissing});
+}
+function countDiagnosticApple(i){
+  if(mode!=='diagnosis'||current?.kind!=='count'||!current.diagnosticId||screen!=='question'||finished||tapped.has(i)||i<0||i>=current.n)return;
+  tapped.add(i);
+  const button=$('diag-apple-'+i),n=tapped.size;
+  button.classList.add('counted');
+  button.setAttribute('aria-pressed','true');
+  button.setAttribute('aria-label','تفاحة معدودة');
+  diagnosticCountQueue.push(n);
+  drainDiagnosticCount(current.diagnosticId);
+}
+async function drainDiagnosticCount(id){
+  if(diagnosticCountActive===id)return;
+  diagnosticCountActive=id;
+  try{
+    while(screen==='question'&&mode==='diagnosis'&&current?.diagnosticId===id&&!finished&&diagnosticCountQueue.length){
+      const n=diagnosticCountQueue.shift();
+      if(experienceAudio.say([experienceAudio.numberEntry(n)],{channel:'pronunciation',priority:6,unique:false,assessmentSafe:true,onMissing:diagnosticAudioMissing,onBlocked:diagnosticAudioMissing})){
+        await experienceAudio.voiceTask;
+      }
+    }
+  }finally{if(diagnosticCountActive===id)diagnosticCountActive=null;}
 }
 function selectDiagnosticChoice(i){
   if(screen!=='question'||mode!=='diagnosis'||finished||!current?.options||!Number.isInteger(i)||i<0||i>=current.options.length)return;
@@ -3870,6 +3925,7 @@ function selectDiagnosticChoice(i){
     button?.setAttribute('aria-pressed',String(index===i));
   });
   $('diag-submit').disabled=false;
+  readDiagnosticChoice(i);
 }
 function submitDiagnosticChoice(){
   const run=state.diagnosticPending,q=current;
@@ -3882,7 +3938,18 @@ function submitDiagnosticChoice(){
   run.answers.push({questionId:q.diagnosticId,id:q.id,followUp:q.followUp,correct,chosen:value,finding});
   planDiagnosticFollowups(run);
   save();
-  advanceDiagnostic();
+  diagnosticCountQueue=[];
+  current.options.forEach((_,i)=>{$('diag-choice-'+i).disabled=true;});
+  $('diag-choice-'+selected).classList.add(correct?'correct':'wrong');
+  const feedback=$('diag-feedback');
+  const message=correct?'أحسنت! إجابتك صحيحة.':'إجابتك غير صحيحة، لا بأس! لنكمل.';
+  feedback.className='feedback '+(correct?'good':'bad');
+  feedback.textContent=(correct?'✓ ':'✕ ')+message;
+  feedback.hidden=false;
+  $('diag-submit').classList.add('hidden');
+  $('diag-next').classList.remove('hidden');
+  experienceAudio.stopVoice();
+  experienceAudio.say([correct?{id:'correct_01',text:message}:{text:message}],{priority:7,assessmentSafe:true,unique:false,onMissing:diagnosticAudioMissing});
 }
 function diagnosticResults(){
   if(!diagnosticReady()){startDiag();return}
@@ -3903,6 +3970,7 @@ function diagnosticResults(){
   }).join('');
   render('<section class="panel center"><h2>أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p>هذه نقطة بدايتك، وليست حكمًا نهائيًا على مستواك. تنمو شجرتك عندما تتقن المهارات بالتدريب.</p>'+
     '<div class="controls"><button class="primary" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
+  experienceAudio.narrate('أحسنت! أصبحت رحلتك جاهزة. هيا نبدأ المغامرة.',{priority:5});
 }
 
 
