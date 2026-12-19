@@ -8,7 +8,12 @@ const diagNum=n=>experienceAudio.numberEntry(n);
 function diagBindLabels(){
   document.querySelectorAll('[data-diag-audio]').forEach(el=>{
     const play=()=>diagPlay(el.dataset.diagAudio.split(' '));
-    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!el.disabled)play()});
+    if(el.matches('button')){
+      // Require real mouse movement: layout changes alone must not speak a button.
+      let spoken=false;
+      el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!el.disabled&&!spoken){spoken=true;play()}});
+      el.addEventListener('pointerleave',()=>{spoken=false;});
+    }else el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!el.disabled)play()});
     el.addEventListener('focus',()=>{if(el.matches(':focus-visible')&&!el.disabled)play()});
     if(!el.matches('button'))el.addEventListener('click',play);
   });
@@ -39,7 +44,7 @@ function diagPrompt(q){
 readDiagnosticPrompt=function(withProgress=false){
   if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
   // Progress is only spoken on request, never on automatic question entry.
-  diagPlay([...diagPrompt(current),'diag_check']);
+  diagPlay(diagPrompt(current));
 };
 function diagChoiceEntries(value){
   if(typeof value==='number')return [diagNum(value)];
@@ -86,7 +91,7 @@ diagnosticIntro=function(){
     (done?'<p class="muted" data-diag-audio="diag_resume">حفظنا إجاباتك. يمكنك المتابعة من حيث توقفت.</p>':'')+
     '<div class="controls"><button class="primary" data-diag-audio="'+(done?'diag_continue':'diag_start')+'" onclick="launchDiagnostic()">'+(done?'تابع رحلتي':'هيّا نبدأ')+' ←</button><button class="outline" data-diag-audio="diag_pause" onclick="goMap()">أكمل لاحقًا</button></div></section>',false);
   diagBindLabels();
-  diagPlay([done?'diag_resume':'diag_welcome',done?'diag_continue':'diag_start','diag_pause']);
+  diagPlay([done?'diag_resume':'diag_welcome']);
   diagWarmUpcoming();
 };
 const advanceDiagnosticOriginal=advanceDiagnostic;
@@ -129,7 +134,7 @@ diagnosticResults=function(){
   if(!diagnosticReady()){startDiag();return;}
   screen='diagnosticResults';mode='practice';current=null;
   const groups=[['foundation','🌱 مهارات سنكتشفها معًا'],['application','🌿 مهارات سنتدرّب عليها'],['challenge','⭐ مهارات سننتقل فيها إلى تحدّيات الإتقان']];
-  const overview=['diag_complete','diag_learning_plan','diag_tree_growth','diag_begin_journey','diag_first_activity'];
+  const overview=['diag_complete','diag_learning_plan','diag_tree_growth'];
   const sections=groups.map(([route,title])=>{
     const entries=skills.filter(([id])=>diagnosticRoute(id)===route);
     if(!entries.length)return '';
