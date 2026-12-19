@@ -582,6 +582,7 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 .recipe-fraction span:first-child{border-bottom:1px solid currentColor}
 .kitchen-portion{width:100%;height:100%;display:block;fill:var(--portion,#e2a842);stroke:var(--edge,#95703d);stroke-width:1.2}
 .kitchen-portion .portion-detail{fill:var(--topping,#b24f3b);stroke:none;pointer-events:none}
+ .food-theme-zaatar{--portion:#d8b76c;--edge:#a97a39;--topping:#557d38}
 .food-theme-cake{--portion:#e7acb8;--edge:#ab6778;--topping:#a64661}
 .food-theme-chocolate{--portion:#683d2d;--edge:#e9b086;--topping:#8e5840}
 .kitchen-surfaces [data-drag]{position:absolute;inset:0;translate:none;border:0;border-radius:0;pointer-events:none;padding:0!important}
@@ -925,7 +926,7 @@ const missionProducts = [
   {name:'عصير',art:'juice'}, {name:'كرة',art:'ball'}
 ];
 const missionFruit = [{name:'زيتون',art:'olive'},{name:'تفاح',art:'apple'}];
-const missionFoods = [{name:'بيتزا',style:'pizza'},{name:'كعكة',style:'cake'},{name:'شوكولاتة',style:'chocolate'}];
+const missionFoods = [{name:'منقوشة الزعتر',style:'zaatar'},{name:'كعكة',style:'cake'},{name:'شوكولاتة',style:'chocolate'}];
 const buildingShapes = ['circle','square','triangle','rectangle'];
 const workshopParts = ['مربّع','دائرة','مستطيل ملتفّ','قطاع دائري'];
 const workshopModels = [
@@ -1313,7 +1314,7 @@ function orchardMission(d,move,i,fruit){
   if(picked)d.count[i]=picked.length;
   if(move==='submit')return d.count.every((n,index)=>n===d.target[index])||'عدّ الثمار في الصندوقين وقارنها بطلب القطف.';
   if(move!=='view')return;
-  return {task:`طلب الحصاد: ${orderText(missionFruit,d.target)}. اقطف الثمار أو اسحبها إلى الصندوق.`,submit:'سلّم الصندوقين',
+  return {task:`في موسم القطف، نجهّز صناديق المحصول لجمعية المزارعين. الطلب: ${orderText(missionFruit,d.target)}. اقطف الثمار أو اسحبها إلى الصندوق.`,submit:'سلّم الصندوقين',
     body:`<div class="orchard-trees">${missionFruit.map(({name,art},i)=>`<section class="orchard-plot orchard-${art}">
       <div class="orchard-canopy">${orchardTree(i===0)}${orchardPositions.slice(0,d.stock[i]).map(([x,y],j)=>moveButton(`اقطف ${name} ${ar(j+1)}`,'pick',i,stockArt(art,1),`data-drag data-fruit="${j}" style="--fruit-x:${x}%;--fruit-y:${y}%" ${d.harvest[i].includes(j)?'hidden':''}`)).join('')}</div>
       <div class="story-crate" data-drop="harvest" data-slot="${i}"><strong>صندوق ${name}</strong>
@@ -1343,11 +1344,11 @@ function postMission(d,move,i){
   }
   if(move==='submit')return d.tags.every((tag,index)=>tag&&Number(tag)===d.codes[index]&&d.sorted[index]!=null)||'صحّح الأرقام على البطاقات وفرز جميع الطرود قبل الإرسال.';
   if(move!=='view')return;
-  return {task:'١. اقرأ الوجهة. ٢. اكتب الرقم وألصق البطاقة. ٣. اسحب الطرد إلى صندوق الفرز أو اختر الصندوق.',submit:'أرسل الطرود',
+  return {task:'نرسل طرود معرض التراث إلى مدن فلسطينية. اكتب رقم الطرد التدريبي وألصق البطاقة، ثم اسحبه إلى صندوق الفرز المناسب.',submit:'أرسل الطرود',
     body:`<div class="scene-sign">مكتب البريد · سير الفرز</div><div class="postal-floor">
       <div class="postal-belt"><div class="post-desk">${d.codes.flatMap((code,i)=>d.sorted[i]==null?[`<section class="post-parcel">
       <div class="parcel-tape"></div>${moveButton('اختر الطرد '+ar(i+1),'parcel',i,'<span class=parcel-handle aria-hidden=true></span>',`data-drag aria-pressed="${d.parcel===i}"`)}
-      <strong>الوجهة: ${numberWord(code)}</strong>
+      <strong>${['غزة','القدس','نابلس'][i]} · رقم الطرد: ${numberWord(code)}</strong>
       ${d.tags[i]?`<span class="parcel-sticker" data-tag="${i}">📮 ${ar(d.tags[i])}</span>`:''}
       <label>بطاقة الطرد ${ar(i+1)} <input data-value="${i}" maxlength="3" inputmode="numeric" value="${ar(d.drafts[i])}"></label>
       ${moveButton('ألصق بطاقة الطرد '+ar(i+1),'stamp',i,'ألصق البطاقة')}
@@ -1474,7 +1475,7 @@ function shopMission(d,move,i){
   }
   if(move!=='view')return;
   const register=[
-    'حمّل العربة ثم ادفعها إلى الصندوق.',
+    'تسوّق لركن معرض التراث في المدرسة. حمّل العربة من القائمة ثم ادفعها إلى الصندوق.',
     'مرّر كل قطعة على القارئ، ثم سجّل المجموع بنفسك.',
     `معك ${ar(d.bill)} شيكل. سلّم هذا المبلغ للبائع.`,
     `دُفع ${ar(d.bill)} شيكل. اختر الباقي من درج النقود.`
@@ -1514,7 +1515,7 @@ function canteenMission(d,move,i){
   }
   if(move!=='view')return;
   const products=d.products.map(i=>[{art:'sandwich',name:'شطيرة'},{art:'apple',name:'تفاحة'},missionProducts[2],{art:'cookie',name:'بسكويت'}][i]);
-  return {task:'انقل الطلب إلى الصينية، ثم اكتب ما بقي على الرفّين.',submit:'أغلق طلب المقصف',
+  return {task:'في يوم التراث المدرسي، حضّر طلب المقصف. انقل الطلب إلى الصينية، ثم اكتب ما بقي على الرفّين.',submit:'أغلق طلب المقصف',
     body:`<div class="scene-sign">نافذة المقصف</div><aside class="market-list"><strong>طلب الزبون</strong><span>${orderText(products,d.order)}</span></aside>
     <div class="canteen-shelves">${products.map(({art,name},i)=>`<div><div class="canteen-bin" data-drop="canteen-stock" data-slot="${i}"><strong>${name}</strong>
       <div class="story-stock">${Array.from({length:d.stock[i]-d.sold[i]},(_,j)=>moveButton(`بع ${name} ${ar(j+1)}`,'sell',i,stockArt(art,1),'data-drag')).join('')}</div></div>
@@ -1531,7 +1532,7 @@ function theaterMission(d,move,i){
   if(['undo','chairBack'].includes(move)&&d.seats[i])d.seats[i]--;
   if(move==='submit')return d.seats.length===d.rows&&d.seats.every(n=>n===d.cols)||'راجع عدد الصفوف وعدد المقاعد في كل صف وفق مخطّط الحفل.';
   if(move!=='view')return;
-  return {task:`جهّز الحفل: رتّب ${ar(d.rows)} صفوف متساوية، في كل صف ${ar(d.cols)} مقاعد. أضف الصفوف، وانقل المقاعد إليها من المخزن.`,submit:'افتح أبواب القاعة',
+  return {task:`جهّز مقاعد الجمهور لعرض الدبكة الفلسطينية: رتّب ${ar(d.rows)} صفوف متساوية، في كل صف ${ar(d.cols)} مقاعد. أضف الصفوف، وانقل المقاعد إليها من المخزن.`,submit:'افتح أبواب القاعة',
     body:`<div class="theater-stage ${d.done?'stage-open':''}"><div class="stage-spotlight"></div><strong>المسرح</strong></div><div class="theater-floor">${d.seats.map((n,row)=>`<div class="seat-row" data-drop="seat-row" data-slot="${row}">
       ${moveButton(`أضف مقعدًا إلى الصف ${ar(row+1)}`,'seat',row,`الصف ${ar(row+1)}`)}
       <div class="story-stock">${Array.from({length:n},()=>moveButton(`أعد مقعدًا من الصف ${ar(row+1)}`,'chairBack',row,stockArt('seat',1),'data-drag')).join('')}</div></div>`).join('')}
@@ -1548,7 +1549,7 @@ function tableMission(d,move,i){
   if(move==='submit')return d.served.every(n=>n===each)||'أعطِ الأطفال حصصًا متساوية قدر الإمكان، واترك على الصينية ما لا يكفي لدورة كاملة.';
   if(move!=='view')return;
   const food=gameRun.round===2?'apple':'juice';
-  return {task:`على الصينية ${ar(d.stock)} ${food==='apple'?'تفاحات':'علب عصير'}، وحول الطاولة ${ar(d.groups)} أطفال. اسحب القطع إلى الأطباق أو اضغط الأطباق، واترك الباقي على الصينية.`,submit:'قدّم الوجبة',
+  return {task:`نرحّب بالأصدقاء في يوم التراث. على الصينية ${ar(d.stock)} ${food==='apple'?'تفاحات':'علب عصير'}، وحول الطاولة ${ar(d.groups)} أطفال. اسحب القطع إلى الأطباق أو اضغط الأطباق، واترك الباقي على الصينية.`,submit:'قدّم الوجبة',
     body:`<div class="dining-room"><div class="dining-table">${d.served.map((n,i)=>`<section class="diner" data-drop="plate" data-slot="${i}">
       <span aria-hidden="true" class="diner-avatar">${['👧','👦'][i%2]}</span><strong>طفل ${ar(i+1)}</strong>
       <div class="dinner-plate">
@@ -1573,7 +1574,7 @@ function libraryMission(d,move,i){
   if(move==='removeShelf'&&d.shelves.length>1&&d.shelves[i]===0)d.shelves.splice(i,1);
   if(move==='submit')return total===d.stock&&d.shelves.every(n=>n===0||n===d.capacity)||'انقل الكتب كلها واملأ الرفوف بالسعة نفسها.';
   if(move!=='view')return;
-  return {task:`وصل ${ar(d.stock)} كتب إلى المكتبة. كل رفّ يتّسع لـ ${ar(d.capacity)} كتب. أضف الرفوف واسحب الكتب من الصندوق إلى رفّ يتّسع لها، أو اضغط الرفّ.`,submit:'أغلق صندوق الكتب',
+  return {task:`وصل ${ar(d.stock)} كتب من الحكايات الفلسطينية إلى المكتبة. كل رفّ يتّسع لـ ${ar(d.capacity)} كتب. أضف الرفوف واسحب الكتب من الصندوق إلى رفّ يتّسع لها، أو اضغط الرفّ.`,submit:'أغلق صندوق الكتب',
     body:`<div class="bookcase">${d.shelves.map((n,i)=>`<div class="library-shelf" data-drop="shelf" data-slot="${i}"><strong>الرفّ ${ar(i+1)}</strong>
       <div class="story-stock">${Array.from({length:n},(_,j)=>moveButton(`أعد كتابًا من الرفّ ${ar(i+1)}`,'bookBack',i,bookSpine(j),'data-drag')).join('')}</div>
       ${moveButton(`ضع كتابًا على الرفّ ${ar(i+1)}`,'book',i,'ضع كتابًا')}
@@ -1589,11 +1590,12 @@ function kitchenPortion(style,n,j){
     const x=4+j%columns*w,y=11+Math.floor(j/columns)*h;
     return `<path d="M${x} ${y}h${w}v${h}h-${w}Z"/><rect class="portion-detail" x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="2"/>`;
   }
-  if(n===1)return '<circle cx="50" cy="50" r="46"/>';
+  const zaatar=(start,end)=>Array.from({length:6},(_,i)=>{const t=start+(end-start)*(i+1)/7,r=15+(i%3)*10;return '<circle class="portion-detail" cx="'+(50+Math.cos(t)*r).toFixed(2)+'" cy="'+(50+Math.sin(t)*r).toFixed(2)+'" r="'+(2+i%2)+'"/>';}).join('');
+  if(n===1)return '<circle cx="50" cy="50" r="46"/>'+(style==='zaatar'?zaatar(0,2*Math.PI):'');
   const a=(j/n)*2*Math.PI-Math.PI/2,b=((j+1)/n)*2*Math.PI-Math.PI/2;
   const coordinates=(angle,r)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(v=>v.toFixed(3)).join(' ');
   const [x,y]=coordinates((a+b)/2,31).split(' ');
-  return `<path d="M50 50 L${coordinates(a,46)} A46 46 0 0 1 ${coordinates(b,46)} Z"/><circle class="portion-detail" cx="${x}" cy="${y}" r="3.5"/>`;
+  return `<path d="M50 50 L${coordinates(a,46)} A46 46 0 0 1 ${coordinates(b,46)} Z"/>${style==='zaatar'?zaatar(a,b):`<circle class="portion-detail" cx="${x}" cy="${y}" r="3.5"/>`}`;
 }
 
 function foodMission(d,move,i){
@@ -1607,7 +1609,7 @@ function foodMission(d,move,i){
   const food=missionFoods[gameRun.round-1];
   const piece=(j,served=false)=>moveButton(served?`أعد القطعة ${ar(j+1)}`:`انقل القطعة ${ar(j+1)}`,served?'sliceBack':'slice',j,
     `<svg class="kitchen-portion" viewBox="0 0 100 100" aria-hidden="true">${kitchenPortion(food.style,d.cut,j)}</svg>`,'data-drag');
-  return {task:`قسّم ${food.name} إلى ${ar(d.parts)} أجزاء متساوية. انقل حصة الضيف إلى الطبق.`,submit:'قدّم حصة الضيف',
+  return {task:`نعدّ مائدة الضيافة. قسّم ${food.name} إلى ${ar(d.parts)} أجزاء متساوية. انقل حصة الضيف إلى الطبق.`,submit:'قدّم حصة الضيف',
     body:`<div class="scene-sign">مطبخ جُذور</div><div class="kitchen-counter food-theme-${food.style}"><div class="story-tools" aria-label="أدوات التقسيم">
       ${[2,3,4,6,8].map(n=>moveButton(`اقطع إلى ${ar(n)} أجزاء`,'cut',n,'🔪 '+ar(n),`data-drag aria-pressed="${d.cut===n}"`)).join('')}</div>
       <div class="kitchen-surfaces">
@@ -1623,7 +1625,7 @@ function foodMission(d,move,i){
   if(move==='submit')return d.design.every((shape,i)=>shape===d.placed[i])||'قارن شكل كل قطعة بمخطّط البيت وبدّل القطع التي تحتاج إلى تعديل.';
   if(move!=='view')return;
   const [windowShape,doorShape,roofShape]=d.placed;
-  return {task:`مخطّط البيت: نافذة على شكل ${names[d.design[0]]}، وباب على شكل ${names[d.design[1]]}، وسقف على شكل ${names[d.design[2]]}. اسحب القطع إلى فتحاتها، أو اختر الموضع ثم القطعة من الرف.`,submit:'سلّم البيت',
+  return {task:`نبني نموذجًا لبيت حجري في قرية فلسطينية. مخطّط البيت: نافذة على شكل ${names[d.design[0]]}، وباب على شكل ${names[d.design[1]]}، وسقف على شكل ${names[d.design[2]]}. اسحب القطع إلى فتحاتها، أو اختر الموضع ثم القطعة من الرف.`,submit:'سلّم البيت',
     body:`<div class="building-site"><div class="house ${d.done?'house-finished':''}">
       ${[roofShape,windowShape,doorShape].map((shape,j)=>{
         const i=[2,0,1][j], label=['النافذة','الباب','السقف'][i];
@@ -1689,7 +1691,7 @@ function workshopMission(d,move,i){
     <small>عرض توضيحي لشبكة صالحة بعد اختيار القطع</small>
     ${workshopNet(d)}${d.folding?'':moveButton('اطوِ الشبكة','fold',0)}</div>`:
     `<p>لوح التجميع</p><div class="story-stock">${d.parts.map((n,i)=>Array.from({length:n},()=>moveButton(`أعد ${workshopParts[i]}`,'undo',i,piece(i))).join('')).join('')}</div>`;
-  return {task:`ابنِ ${d.model.name}. ${d.model.clue} انقل الأوجه إلى الطاولة، ثم اطوِ الشبكة ودوّر المجسّم.`,submit:'سلّم المجسّم',
+  return {task:`نجهّز نموذجًا لمعرض الحرف المدرسي. ابنِ ${d.model.name}. ${d.model.clue} انقل الأوجه إلى الطاولة، ثم اطوِ الشبكة ودوّر المجسّم.`,submit:'سلّم المجسّم',
     body:`<div class="scene-sign">ورشة المجسّمات · طاولة العمل</div><div class="workshop-floor"><div class="workshop-bins">
       ${workshopParts.map((label,i)=>`<div><strong>${label}</strong>
         ${moveButton(`أضف ${label}`,'part',i,piece(i),'data-drag')}
@@ -2237,30 +2239,30 @@ function goMap(){screen='map';current=null;render(`<div class="hero"><div><span 
 function numberOptions(ans){let a=new Set([ans]);while(a.size<4){let v=ans+rnd(-Math.min(5,ans),5);if(v>=0)a.add(v)}return shuffle([...a])}function legacyMakeQ(id,l,diagnostic=false){let a,b,n,d,kind,answer,prompt,options,sub='',hint='',eq='',art='';l=diagnostic?2:l;switch(id){case'numbers':n=rnd(l===1?2:5,l===1?9:l===2?15:20);answer=n;kind='count';prompt='كم تفاحة أمامك؟';sub='المس كل تفاحة مرة واحدة لتعدّها.';hint='ابدأ من جهة واحدة، والمس كل تفاحة مرة واحدة.';break;case'writing':n=rnd(l===1?1:10,l===1?9:l===2?20:99);answer=n;kind='write';prompt=`اكتب العدد ${numberWord(n)}`;sub='اكتب العدد في المساحة، ثم اختر رمزه الصحيح.';hint='انظر إلى عدد الخانات وموقع كل رقم.';break;case'add':a=rnd(2,l===1?5:l===2?9:12);b=rnd(1,l===1?5:l===2?9:12);answer=a+b;kind='add';prompt='اجمع تفاح السلتين.';eq=`${ar(a)} + ${ar(b)} = ؟`;sub='اضغط التفاحات لضمها إلى مجموع واحد.';hint='الجمع يعني ضم الكميتين، دون حذف أي تفاحة.';break;case'subtract':a=rnd(4,l===1?9:l===2?14:20);b=rnd(1,a-1);answer=a-b;kind='subtract';prompt=`أزل ${ar(b)} تفاحات. كم يتبقى؟`;eq=`${ar(a)} − ${ar(b)} = ؟`;sub='المس التفاحات التي تريد إزالتها.';hint='اطرح العدد المطلوب، ثم عدّ التفاحات المتبقية.';break;case'multiply':a=rnd(2,l===1?3:l===2?4:5);b=rnd(2,l===1?4:l===2?5:6);answer=a*b;kind='multiply';prompt='كم تفاحة في جميع المجموعات؟';eq=`${ar(a)} × ${ar(b)} = ؟`;sub=`هناك ${ar(a)} سلال، في كل سلة ${ar(b)} تفاحات.`;hint='الضرب جمع متكرر لمجموعات متساوية.';break;case'divide':b=rnd(2,l===1?3:l===2?4:5);a=b*rnd(2,l===1?4:l===2?5:6);answer=a/b;kind='divide';prompt=`وزّع ${ar(a)} تفاحات بالتساوي على ${ar(b)} سلال.`;eq=`${ar(a)} ÷ ${ar(b)} = ؟`;sub='المس السلة لإضافة تفاحة إليها، حتى ينفد المخزون.';hint='أضف تفاحة لكل سلة بالدور، حتى تتساوى السلال.';break;case'fractions':d=pick(l===1?[2,3,4]:l===2?[2,3,4,6]:[3,4,6,8]);n=l===1?1:rnd(1,d-1);answer=n+'/'+d;kind='fraction';prompt=diagnostic?'ما الكسر الذي يمثله الجزء الملوّن؟':`لوّن ${ar(n)} من ${ar(d)} أجزاء متساوية.`;sub=diagnostic?'انظر إلى عدد الأجزاء الملوّنة وعدد الأجزاء كلها.':'المس الأجزاء لتلوينها، ثم اختر الكسر الصحيح.';hint='المقام عدد الأجزاء المتساوية في الكل، والبسط عدد الأجزاء المطلوبة.';options=shuffle([...new Set([answer,d+'/'+n,(n===1?2:1)+'/'+d,n+'/'+(d+1)])]);break;case'shapes':case'solids':let list=id==='shapes'?['circle','square','triangle','rectangle']:['cube','sphere','cylinder','cone'];art=pick(list);kind='identify';answer=art;prompt=`ما اسم هذا ${id==='shapes'?'الشكل':'المجسّم'}؟`;sub='تأمل الشكل واختر اسمه.';hint=id==='shapes'?'لاحظ الأضلاع والزوايا، وهل الشكل منحني أم مستقيم.':'لاحظ الأسطح: هل هي مسطحة أم منحنية؟';options=shuffle(list);break}return {id,l,a,b,n,d,kind,answer,prompt,sub,hint,eq,art,options:options||numberOptions(answer)}}
 
 const lessons={
- numbers:{goal:'أعدّ الأشياء، وأقرأ العدد، وأميّز قيمة الآحاد والعشرات.',body:['العدد يخبرنا كم شيئًا لدينا. نلمس كل شيء مرة واحدة ونقول الأعداد بالترتيب: واحد، اثنان، ثلاثة…','عندما نصل إلى عشر تفاحات، يمكن أن نجمعها في مجموعة واحدة تسمّى عشرة. في العدد ٢٣ توجد عشرتان وثلاثة آحاد.','الصفر يعني أنه لا يوجد أي شيء.'],example:'أمامك خمس تفاحات. نعدّها واحدة تلو الأخرى فنحصل على العدد ٥.',note:'لا تعدّ التفاحة نفسها مرتين.',art:()=>`<div class="scene">${Array.from({length:5},()=>img('apple','example-art')).join('')}</div><div class="math">٥</div>`},
- writing:{goal:'أكتب رمز العدد بالأرقام، وأضع الآحاد والعشرات في مكانهما.',body:['لكل عدد رمز نكتبه، مثل ١ و٢ و٣. نقرأ «سبعة» ونكتب ٧.','في العدد ٢٤، الرقم ٤ في خانة الآحاد على اليمين، والرقم ٢ في خانة العشرات على اليسار.','أقرأ العدد أولًا، ثم أكتب أرقامه في الخانات الصحيحة.'],example:'أربع وعشرون: عشرتان وأربعة آحاد. نكتب ٢٤.',note:'انتبه: ٢٤ ليس هو ٤٢؛ مكان الرقم يغيّر قيمته.',art:()=>`<div class="examples-row"><figure><div class="math">٢</div>العشرات</figure><figure><div class="math">٤</div>الآحاد</figure></div><div class="math">٢٤</div>`},
- add:{goal:'أجمع مجموعتين وأجد عدد الأشياء كلها.',body:['الجمع يعني أن نضمّ الأشياء بعضها إلى بعض. نستخدم علامة + للجمع وعلامة = لكتابة الناتج.','أبدأ بعدد الأشياء في المجموعة الأولى، ثم أضيف إليها عدد الأشياء في المجموعة الثانية.','يمكنني العدّ إلى الأمام بدلًا من إعادة العدّ من البداية.'],example:'في سلة ٣ تفاحات، وفي سلة أخرى تفاحتان. عندما نضمّهما يصبح لدينا ٥ تفاحات.',note:'عند إضافة كمية موجبة، يصبح المجموع أكبر.',art:()=>`<div class="examples-row">${demoGroup(3)}<b>+</b>${demoGroup(2)}<b>=</b>${demoGroup(5)}</div><div class="math">٣ + ٢ = ٥</div>`},
- subtract:{goal:'أزيل عددًا من الأشياء وأحسب ما تبقّى.',body:['الطرح يعني أن نأخذ جزءًا من مجموعة، أو نجد الفرق بين عددين. نستخدم علامة −.','أعدّ الأشياء الموجودة أولًا، ثم أزيل العدد المطلوب، وأعدّ الأشياء المتبقية.','يمكنني أيضًا العدّ إلى الخلف.'],example:'لديك ٦ تفاحات. أعطيت صديقك تفاحتين. بقيت ٤ تفاحات.',note:'تحقّق من الناتج بجمع المتبقي وما أزلته.',art:()=>`<div class="scene">${Array.from({length:6},(_,i)=>`<span class="object ${i>=4?'used':''}">${img('apple')}</span>`).join('')}</div><div class="math">٦ − ٢ = ٤</div>`},
- multiply:{goal:'أجد المجموع الكلي لمجموعات متساوية باستخدام الضرب.',body:['عندما تكون لدينا مجموعات متساوية، نستطيع استخدام الضرب بدلًا من الجمع المتكرر.','إذا كانت هناك ٣ سلال، في كل سلة تفاحتان، نجمع ٢ + ٢ + ٢.','نكتب العملية ٣ × ٢ = ٦، أي ثلاث مجموعات في كل مجموعة اثنان.'],example:'ثلاث سلال، في كل سلة تفاحتان، فيكون المجموع ست تفاحات.',note:'يجب أن تحتوي المجموعات في هذا المثال على العدد نفسه.',art:()=>`<div class="examples-row">${demoGroup(2)}${demoGroup(2)}${demoGroup(2)}</div><div class="math">٣ × ٢ = ٦</div>`},
- divide:{goal:'أوزّع كمية بالتساوي وأعرف نصيب كل مجموعة.',body:['القسمة تعني توزيع الأشياء بالتساوي على مجموعات، أو معرفة عدد المجموعات المتساوية.','للتوزيع، أضع شيئًا واحدًا في كل سلة بالدور حتى تنتهي الأشياء.','علامة القسمة هي ÷. يمكنني التحقّق من الناتج باستخدام الضرب.'],example:'وزّع ٨ تفاحات على سلتين بالتساوي. تحصل كل سلة على ٤ تفاحات.',note:'لا يكون التوزيع متساويًا إذا كان في سلة أكثر من الأخرى.',art:()=>`<div class="examples-row">${demoGroup(4)}${demoGroup(4)}</div><div class="math">٨ ÷ ٢ = ٤</div>`},
- fractions:{goal:'أتعرف النصف والثلث والربع، وأقرأ البسط والمقام.',body:['الكسر يعبّر عن جزء من كلّ مقسّم إلى أجزاء متساوية. إذا قسمنا الشكل إلى جزأين متساويين فأحدهما نصف.','إذا قسمناه إلى ثلاثة أجزاء متساوية فأحدها ثلث، وإذا قسمناه إلى أربعة أجزاء متساوية فأحدها ربع.','في الكسر ٣/٤، المقام ٤ يخبرنا عدد الأجزاء المتساوية كلها، والبسط ٣ يخبرنا عدد الأجزاء المختارة.'],example:'الجزء الملوّن من كل دائرة يمثّل نصفًا أو ثلثًا أو ربعًا.',note:'إذا لم تكن الأجزاء متساوية فلا نسمّيها أنصافًا أو أثلاثًا أو أرباعًا.',art:()=>`<div class="examples-row">${[2,3,4].map((d,i)=>`<figure>${demoFraction(d,1)}<b>${['نصف','ثلث','ربع'][i]}</b><div dir="ltr">١/${ar(d)}</div></figure>`).join('')}</div>`},
- shapes:{goal:'أميّز الأشكال المستوية من الأضلاع والزوايا.',body:['الشكل المستوي شكل مسطّح. المثلث له ثلاثة أضلاع وثلاث زوايا.','المربع له أربعة أضلاع متساوية وأربع زوايا قائمة. المستطيل له أربع زوايا قائمة، وكل ضلعين متقابلين متساويان. المربع نوع خاص من المستطيلات.','الدائرة ليس لها أضلاع مستقيمة ولا زوايا.'],example:'لاحظ الفرق بين المثلث والمربع والمستطيل والدائرة.',note:'تغيير اتجاه الشكل أو لونه لا يغيّر اسمه.',art:()=>demoShapes(['triangle','square','rectangle','circle'])},
- solids:{goal:'أميّز المجسمات وأربطها بأشياء من حولي.',body:['المجسّم له طول وعرض وارتفاع، ويشغل حيزًا من المكان.','المكعب له ستة أوجه مربعة مثل حجر النرد. الكرة سطحها منحني مثل كرة القدم.','الأسطوانة لها قاعدتان دائريتان وسطح جانبي منحني مثل علبة العصير. المخروط له قاعدة دائرية وقمة مثل قبعة الحفلة.'],example:'انظر إلى المجسمات وقارن الأسطح المسطّحة والمنحنية.',note:'الدائرة شكل مستوٍ، أما الكرة فهي مجسم.',art:()=>demoShapes(['cube','sphere','cylinder','cone'])}
+ numbers:{goal:'أعدّ الأشياء، وأقرأ العدد، وأميّز قيمة الآحاد والعشرات.',body:['العدد يخبرنا كم شيئًا لدينا. نلمس كل شيء مرة واحدة ونقول الأعداد بالترتيب: واحد، اثنان، ثلاثة…','عندما نصل إلى عشر تفاحات، يمكن أن نجمعها في مجموعة واحدة تسمّى عشرة. في العدد ٢٣ توجد عشرتان وثلاثة آحاد.','الصفر يعني أنه لا يوجد أي شيء.'],example:'قطفنا خمس تفاحات من البستان. نعدّها واحدة تلو الأخرى فنحصل على العدد ٥.',note:'لا تعدّ التفاحة نفسها مرتين.',art:()=>`<div class="scene">${Array.from({length:5},()=>img('apple','example-art')).join('')}</div><div class="math">٥</div>`},
+ writing:{goal:'أكتب رمز العدد بالأرقام، وأضع الآحاد والعشرات في مكانهما.',body:['لكل عدد رمز نكتبه، مثل ١ و٢ و٣. نقرأ «سبعة» ونكتب ٧.','في العدد ٢٤، الرقم ٤ في خانة الآحاد على اليمين، والرقم ٢ في خانة العشرات على اليسار.','أقرأ العدد أولًا، ثم أكتب أرقامه في الخانات الصحيحة.'],example:'ثمن هدية في سوق الحيّ أربع وعشرون شيكلًا: عشرتان وأربعة آحاد. نكتب ٢٤.',note:'انتبه: ٢٤ ليس هو ٤٢؛ مكان الرقم يغيّر قيمته.',art:()=>`<div class="examples-row"><figure><div class="math">٢</div>العشرات</figure><figure><div class="math">٤</div>الآحاد</figure></div><div class="math">٢٤</div>`},
+ add:{goal:'أجمع مجموعتين وأجد عدد الأشياء كلها.',body:['الجمع يعني أن نضمّ الأشياء بعضها إلى بعض. نستخدم علامة + للجمع وعلامة = لكتابة الناتج.','أبدأ بعدد الأشياء في المجموعة الأولى، ثم أضيف إليها عدد الأشياء في المجموعة الثانية.','يمكنني العدّ إلى الأمام بدلًا من إعادة العدّ من البداية.'],example:'جمع فريقان في موسم القطف ٣ تفاحات وتفاحتين. عندما نضمّ السلتين يصبح لدينا ٥ تفاحات.',note:'عند إضافة كمية موجبة، يصبح المجموع أكبر.',art:()=>`<div class="examples-row">${demoGroup(3)}<b>+</b>${demoGroup(2)}<b>=</b>${demoGroup(5)}</div><div class="math">٣ + ٢ = ٥</div>`},
+ subtract:{goal:'أزيل عددًا من الأشياء وأحسب ما تبقّى.',body:['الطرح يعني أن نأخذ جزءًا من مجموعة، أو نجد الفرق بين عددين. نستخدم علامة −.','أعدّ الأشياء الموجودة أولًا، ثم أزيل العدد المطلوب، وأعدّ الأشياء المتبقية.','يمكنني أيضًا العدّ إلى الخلف.'],example:'في بسطة الفاكهة ٦ تفاحات. بِيع منها اثنتان، فبقيت ٤ تفاحات.',note:'تحقّق من الناتج بجمع المتبقي وما أزلته.',art:()=>`<div class="scene">${Array.from({length:6},(_,i)=>`<span class="object ${i>=4?'used':''}">${img('apple')}</span>`).join('')}</div><div class="math">٦ − ٢ = ٤</div>`},
+ multiply:{goal:'أجد المجموع الكلي لمجموعات متساوية باستخدام الضرب.',body:['عندما تكون لدينا مجموعات متساوية، نستطيع استخدام الضرب بدلًا من الجمع المتكرر.','إذا كانت هناك ٣ سلال، في كل سلة تفاحتان، نجمع ٢ + ٢ + ٢.','نكتب العملية ٣ × ٢ = ٦، أي ثلاث مجموعات في كل مجموعة اثنان.'],example:'جهّز المزارع ٣ سلال من محصوله، في كل سلة تفاحتان، فالمجموع ٦ تفاحات.',note:'يجب أن تحتوي المجموعات في هذا المثال على العدد نفسه.',art:()=>`<div class="examples-row">${demoGroup(2)}${demoGroup(2)}${demoGroup(2)}</div><div class="math">٣ × ٢ = ٦</div>`},
+ divide:{goal:'أوزّع كمية بالتساوي وأعرف نصيب كل مجموعة.',body:['القسمة تعني توزيع الأشياء بالتساوي على مجموعات، أو معرفة عدد المجموعات المتساوية.','للتوزيع، أضع شيئًا واحدًا في كل سلة بالدور حتى تنتهي الأشياء.','علامة القسمة هي ÷. يمكنني التحقّق من الناتج باستخدام الضرب.'],example:'وزّع المزارع ٨ تفاحات على سلتين بالتساوي لجارين. تحصل كل سلة على ٤ تفاحات.',note:'لا يكون التوزيع متساويًا إذا كان في سلة أكثر من الأخرى.',art:()=>`<div class="examples-row">${demoGroup(4)}${demoGroup(4)}</div><div class="math">٨ ÷ ٢ = ٤</div>`},
+ fractions:{goal:'أتعرف النصف والثلث والربع، وأقرأ البسط والمقام.',body:['الكسر يعبّر عن جزء من كلّ مقسّم إلى أجزاء متساوية. إذا قسمنا الشكل إلى جزأين متساويين فأحدهما نصف.','إذا قسمناه إلى ثلاثة أجزاء متساوية فأحدها ثلث، وإذا قسمناه إلى أربعة أجزاء متساوية فأحدها ربع.','في الكسر ٣/٤، المقام ٤ يخبرنا عدد الأجزاء المتساوية كلها، والبسط ٣ يخبرنا عدد الأجزاء المختارة.'],example:'تخيّل منقوشة زعتر دائرية نقسّمها للضيوف. الجزء الملوّن يمثّل نصفًا أو ثلثًا أو ربعًا.',note:'إذا لم تكن الأجزاء متساوية فلا نسمّيها أنصافًا أو أثلاثًا أو أرباعًا.',art:()=>`<div class="examples-row">${[2,3,4].map((d,i)=>`<figure>${demoFraction(d,1)}<b>${['نصف','ثلث','ربع'][i]}</b><div dir="ltr">١/${ar(d)}</div></figure>`).join('')}</div>`},
+ shapes:{goal:'أميّز الأشكال المستوية من الأضلاع والزوايا.',body:['الشكل المستوي شكل مسطّح. المثلث له ثلاثة أضلاع وثلاث زوايا.','المربع له أربعة أضلاع متساوية وأربع زوايا قائمة. المستطيل له أربع زوايا قائمة، وكل ضلعين متقابلين متساويان. المربع نوع خاص من المستطيلات.','الدائرة ليس لها أضلاع مستقيمة ولا زوايا.'],example:'نختار أشكالًا هندسية لتصميم لوحة مستوحاة من التطريز الفلسطيني. لاحظ الفرق بين المثلث والمربع والمستطيل والدائرة.',note:'تغيير اتجاه الشكل أو لونه لا يغيّر اسمه.',art:()=>demoShapes(['triangle','square','rectangle','circle'])},
+ solids:{goal:'أميّز المجسمات وأربطها بأشياء من حولي.',body:['المجسّم له طول وعرض وارتفاع، ويشغل حيزًا من المكان.','المكعب له ستة أوجه مربعة مثل حجر النرد. الكرة سطحها منحني مثل كرة القدم.','الأسطوانة لها قاعدتان دائريتان وسطح جانبي منحني مثل علبة العصير. المخروط له قاعدة دائرية وقمة مثل قبعة الحفلة.'],example:'في معرض الحرف المدرسي نجهّز نماذج وعبوات بأشكال مختلفة. قارن الأسطح المسطّحة والمنحنية.',note:'الدائرة شكل مستوٍ، أما الكرة فهي مجسم.',art:()=>demoShapes(['cube','sphere','cylinder','cone'])}
 };
 function demoGroup(n){return `<div class="group">${img('basket','basket-img')}${Array.from({length:n},()=>`<span style="z-index:1">${img('apple')}</span>`).join('')}</div>`}
 function demoFraction(d,n){return `<div class="fraction-example">${Array.from({length:d},(_,i)=>img(`f${d}_${i}_${i<n?1:0}`)).join('')}</div>`}
 function demoShapes(list){return `<div class="examples-row">${list.map(a=>`<figure>${img(a,'example-art',names[a])}<figcaption>${names[a]}</figcaption></figure>`).join('')}</div>`}
 const lessonPhases=['أكتشف','أفهم','أجرّب','أطبّق','أتقن'];
 const lessonModels={
-  numbers:{discover:'كيف تعرف عدد التفاحات دون أن تعدّ واحدة منها مرتين؟',understand:'طابق كل تفاحة بخانة واحدة. الرقم في آخر خانة ممتلئة يمثّل عدد التفاحات.',task:'انقل كل تفاحة إلى خانة عدّ.',items:[5],apply:()=>({n:7,answer:7,options:shuffle([5,6,7,8])})},
-  writing:{discover:'ماذا يحدث لو كتبنا الآحاد في خانة العشرات؟',understand:'حزمة كاملة فيها عشرة آحاد. نكتب عدد الحزم على اليسار وعدد الوحدات على اليمين.',task:'ضع حزم العشرات والوحدات في خاناتها.',items:[2,3],apply:()=>({n:34,answer:34,prompt:'كوّن عددًا من ٣ عشرات و٤ آحاد.'})},
-  add:{discover:'كيف تعرف عدد التفاحات في السلتين معًا؟',understand:'الجمع يعني ضمّ كميتين. عندما نضع محتوى السلتين في سلة واحدة نستطيع عدّ كل التفاحات معًا.',task:'اسحب التفاحات من السلتين إلى سلة المجموع، أو المس كل تفاحة لنقلها.',items:[3,2],apply:()=>({a:4,b:3,answer:7,prompt:'في السلة الأولى ٤ تفاحات، وفي الثانية ٣. كم تفاحة في السلتين معًا؟',art:'apple',groupLabels:['السلة الأولى','السلة الثانية'],sub:'عدّ التفاحات في السلتين ثم اكتب المجموع.'})},
-  subtract:{discover:'إذا أخرجنا بعض التفاحات، كيف نعرف كم بقي؟',understand:'في الطرح نبدأ بالمجموعة الكاملة، ثم ننقل العدد المطلوب منها ونعدّ ما بقي.',task:'انقل تفاحتين إلى سلّة البيع؛ ثم انظر إلى ما بقي.',items:[6,2],apply:()=>({a:8,b:3,answer:5,prompt:'كان في المقصف ٨ علب عصير. بِيع منها ٣. كم علبة بقيت؟'})},
-  multiply:{discover:'كيف تعدّ مقاعد القاعة بسرعة عندما تتساوى الصفوف؟',understand:'إذا كان العدد نفسه في كل صف، يمكن أن نجمعه مرة لكل صف. هذه العملية هي الضرب.',task:'ركّب ثلاثة صفوف من المقاعد، في كل صف مقعدان.',items:[3,2],apply:()=>({a:2,b:4,answer:8,prompt:'في القاعة صفّان، في كل صف ٤ مقاعد. كم مقعدًا في القاعة؟'})},
-  divide:{discover:'كيف تعطي كل صديق الحصّة نفسها من العصير؟',understand:'وزّع قطعة على كل شخص بالدور. إذا كان في كل سلة العدد نفسه، كان التوزيع متساويًا.',task:'ضع علبة في كل سلة بالدور، حتى توزّع العلب بالتساوي.',items:[6,3],apply:()=>({a:8,b:2,answer:4,prompt:'وزّع ٨ علب عصير بالتساوي على صديقين. كم علبة لكل صديق؟'})},
-  fractions:{discover:'إذا أخذت بعض قطع لوح الشوكولاتة، كيف تصف الجزء الذي أخذته؟',understand:'المقام هو عدد أجزاء اللوح كلها. البسط هو عدد الأجزاء التي اخترتها.',task:'لوّن قطعتين من اللوح المقسّم إلى أربع قطع متساوية.',items:[4,2],apply:()=>({d:6,n:3,answer:3,prompt:'اختر ٣ من ٦ قطع متساوية من الشوكولاتة.'})},
-  shapes:{discover:'كيف تعرف اسم الشكل من أضلاعه وزواياه؟',understand:'نتتبّع الحدود ونعدّ الأضلاع. الضلع خط من زاوية إلى الزاوية التالية.',task:'تتبّع الأضلاع الثلاثة بالضغط على كل ضلع في الرسم.',items:[3],apply:()=>({art:'square',answer:4,prompt:'كم ضلعًا مستقيمًا لهذا الشكل؟'})},
-  solids:{discover:'هل ترى كل أوجه المكعّب عندما تنظر إليه من جهة واحدة؟',understand:'للمجسّم أوجه لا تظهر من زاوية واحدة. نغيّر جهة النظر لنرى الأوجه الأخرى.',task:'اعرض أوجه المكعّب، وجهًا بعد وجه.',items:[6],apply:()=>({art:'cylinder',answer:2,prompt:'كم قاعدة مسطّحة للأسطوانة؟'})}
+  numbers:{discover:'في موسم القطف، كيف تعدّ تفاحات البستان دون أن تعدّ واحدة مرتين؟',understand:'طابق كل تفاحة بخانة واحدة. الرقم في آخر خانة ممتلئة يمثّل عدد التفاحات.',task:'انقل كل تفاحة إلى خانة عدّ.',items:[5],apply:()=>({n:7,answer:7,options:shuffle([5,6,7,8])})},
+  writing:{discover:'نعدّ قطع النقود في سوق الحيّ. ماذا يحدث لو وضعنا الآحاد في خانة العشرات؟',understand:'حزمة كاملة فيها عشرة آحاد. نكتب عدد الحزم على اليسار وعدد الوحدات على اليمين.',task:'ضع حزم العشرات والوحدات في خاناتها.',items:[2,3],apply:()=>({n:34,answer:34,prompt:'كوّن عددًا من ٣ عشرات و٤ آحاد.'})},
+  add:{discover:'قطف أهل القرية التفاح في سلتين. كيف تعرف عدد التفاحات معًا؟',understand:'الجمع يعني ضمّ كميتين. عندما نضع محتوى السلتين في سلة واحدة نستطيع عدّ كل التفاحات معًا.',task:'اسحب التفاحات من السلتين إلى سلة المجموع، أو المس كل تفاحة لنقلها.',items:[3,2],apply:()=>({a:4,b:3,answer:7,prompt:'في السلة الأولى ٤ تفاحات، وفي الثانية ٣. كم تفاحة في السلتين معًا؟',art:'apple',groupLabels:['السلة الأولى','السلة الثانية'],sub:'عدّ التفاحات في السلتين ثم اكتب المجموع.'})},
+  subtract:{discover:'في سوق المزارعين، إذا بعنا بعض التفاحات، كيف نعرف كم بقي؟',understand:'في الطرح نبدأ بالمجموعة الكاملة، ثم ننقل العدد المطلوب منها ونعدّ ما بقي.',task:'انقل تفاحتين إلى سلّة البيع؛ ثم انظر إلى ما بقي.',items:[6,2],apply:()=>({a:8,b:3,answer:5,prompt:'كان في المقصف ٨ علب عصير. بِيع منها ٣. كم علبة بقيت؟'})},
+  multiply:{discover:'تستعد المدرسة لعرض الدبكة الفلسطينية. كيف تعدّ مقاعد الجمهور بسرعة إذا تساوت الصفوف؟',understand:'إذا كان العدد نفسه في كل صف، يمكن أن نجمعه مرة لكل صف. هذه العملية هي الضرب.',task:'ركّب ثلاثة صفوف من المقاعد، في كل صف مقعدان.',items:[3,2],apply:()=>({a:2,b:4,answer:8,prompt:'في القاعة صفّان، في كل صف ٤ مقاعد. كم مقعدًا في القاعة؟'})},
+  divide:{discover:'استقبلنا ضيوفًا في يوم التراث. كيف تعطي كل صديق الحصّة نفسها من العصير؟',understand:'وزّع قطعة على كل شخص بالدور. إذا كان في كل سلة العدد نفسه، كان التوزيع متساويًا.',task:'ضع علبة في كل سلة بالدور، حتى توزّع العلب بالتساوي.',items:[6,3],apply:()=>({a:8,b:2,answer:4,prompt:'وزّع ٨ علب عصير بالتساوي على صديقين. كم علبة لكل صديق؟'})},
+  fractions:{discover:'على مائدة الضيافة لوح شوكولاتة للأصدقاء. كيف تصف الجزء الذي أخذته؟',understand:'المقام هو عدد أجزاء اللوح كلها. البسط هو عدد الأجزاء التي اخترتها.',task:'لوّن قطعتين من اللوح المقسّم إلى أربع قطع متساوية.',items:[4,2],apply:()=>({d:6,n:3,answer:3,prompt:'اختر ٣ من ٦ قطع متساوية من الشوكولاتة.'})},
+  shapes:{discover:'تزيّن الأشكال الهندسية بعض تصاميم التطريز الفلسطيني. كيف تعرف اسم الشكل من أضلاعه وزواياه؟',understand:'نتتبّع الحدود ونعدّ الأضلاع. الضلع خط من زاوية إلى الزاوية التالية.',task:'تتبّع الأضلاع الثلاثة بالضغط على كل ضلع في الرسم.',items:[3],apply:()=>({art:'square',answer:4,prompt:'كم ضلعًا مستقيمًا لهذا الشكل؟'})},
+  solids:{discover:'نجهّز علبة مكعّبة لمعرض الحرف في المدرسة. هل ترى كل أوجهها من جهة واحدة؟',understand:'للمجسّم أوجه لا تظهر من زاوية واحدة. نغيّر جهة النظر لنرى الأوجه الأخرى.',task:'اعرض أوجه المكعّب، وجهًا بعد وجه.',items:[6],apply:()=>({art:'cylinder',answer:2,prompt:'كم قاعدة مسطّحة للأسطوانة؟'})}
 };
 const lessonVariants={numbers:0,writing:1,add:0,subtract:0,multiply:0,divide:0,fractions:1,shapes:1,solids:3};
 const lessonFaceNames=['الأمامي','الخلفي','الأيسر','الأيمن','العلوي','السفلي'];
@@ -2920,13 +2922,30 @@ function finishAssessment(){
   if(firstPre)experienceAudio.effect('badge');
 }
 
+function palestinianPracticePrompt(q){
+  // Localise only presentation; the authored item and evidence key stay unchanged.
+  const contexts={
+    numbers:['نرتّب أقلام معرض التراث في المدرسة.','نتدرّب على قراءة الأعداد بالترتيب.','أمامك بطاقتا سعر في سوق الحيّ.','نرتّب قطار الأعداد في يوم التراث المدرسي.'],
+    writing:['نرقّم طرود معرض الحرف الفلسطينية.','نجمع النقود في سوق الحيّ.','نجهّز بطاقات مرقّمة لمعرض المدرسة.','نكتب بطاقات الأعداد لمعرض المدرسة.'],
+    add:['نرتّب كتب الحكايات الفلسطينية في المكتبة.','نشتري أدوات لتصميم لوحة تطريز ورقية.','الحافلة في رحلة مدرسية إلى معرض التراث.','نتدرّب على العدّ إلى الأمام.'],
+    subtract:['في مقصف المدرسة يوم عرض الدبكة.','يجمع ليان وسامر كتب الحكايات الفلسطينية.','تشتري لعبة من سوق الحيّ.','نتدرّب على العدّ إلى الخلف.'],
+    multiply:['نجهّز القاعة لعرض الدبكة الفلسطينية.','نرتّب كتب الحكايات الشعبية.','نشتري أقلامًا لرسم زخارف التطريز.','نعبّئ سلال التفاح في موسم القطف.'],
+    divide:['نقدّم العصير للأصدقاء في يوم التراث.','نرتّب كتب الحكايات الفلسطينية.','اشترك الأصدقاء في شراء مستلزمات معرض التراث.','نوزّع المحصول بالتساوي على السلال.'],
+    fractions:['تخيّل منقوشة زعتر مثل الدائرة المرسومة.','نقدّم حلوى للضيوف.','تخيّل قرصين متساويين من خبز الطابون مقطّعين مثل الرسم.','نرسم أجزاء متساوية لتقسيم الطعام للضيوف.'],
+    shapes:['نبحث عن الأشكال في بيتنا ومدرستنا.','نتدرّب على أشكال لتصميم زخرفة تطريز.','نختار شكلًا للوحة تطريز ورقية.','نخطّط لتصميم زخرفة هندسية.'],
+    solids:['نجهّز أشياء لمعرض الحرف المدرسي.','نختار مجسّمًا لركن الهندسة في المعرض.','نرتّب الأشياء على طاولة المعرض.','نصنع نموذجًا هندسيًا لمعرض الحرف.']
+  };
+  let context=contexts[q.id]?.[q.v];
+  if(q.id==='add'&&q.art==='apple')context='نجمع سلتَي التفاح في موسم القطف.';
+  return context?context+' '+q.prompt:q.prompt;
+}
 function narrateQuestion(){
   const q=current;
   if(!q||formalAssessment())return;
   const equation=q.eq?.replaceAll('+',' زائد ').replaceAll('−',' ناقص ').replaceAll('×',' ضرب ')
     .replaceAll('÷',' قسمة ').replaceAll('=',' يساوي ').replaceAll('□',' العدد الناقص ');
   const description=mode==='practice'?(q.modern?practiceInstruction(q):q.sub):assessmentInstruction(q);
-  speak([q.prompt,equation,description].filter(Boolean).join(' '));
+  speak([q.modern&&mode==='practice'?palestinianPracticePrompt(q):q.prompt,equation,description].filter(Boolean).join(' '));
 }
 
 function assessmentLabel(value){
@@ -3154,7 +3173,7 @@ function practiceInstruction(q) {
   };
   return q.sub || instructions[q.sceneType] || (q.format.startsWith('visual')?'قارن الرسوم، والمس الرسم الذي يطابق الوصف.':'استخدم البطاقات ولوحة الأرقام للإجابة.');
 }
-function question(){if(!current.modern){originalQuestion();narrateQuestion();return}screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="mission-shell"><div class="mission-top"><button class="outline" onclick="goMap()">↩ شجرتي</button><div class="mission-title"><span>${title}</span><b>${q.context}</b></div>${lessonFlow?.application?'<button class="outline" onclick="reviewLessonExperiment()">→ راجع التجربة</button>':`<button class="outline" onclick="startSkill('${q.id}',true)">راجع الشرح</button>`}</div>${lessonFlow?.id===q.id?`<div class="mission-lesson-progress">${lessonPhaseBar(lessonFlow.stage)}</div>`:''}<div class="mission-progress"><span>${masteryStatus(q.id)}</span><div class="progress"><i style="width:${masteryProgress(q.id)/3*100}%"></i></div><span>${ar(state.points)} نقطة</span></div><div class="mission-body"><article class="mission-task"><div class="eyebrow">${lessonFlow?.application?'تطبيق مستقل · مثال جديد':`تحدّي ${ar(Math.min(3,(state.practiceSessions[q.id]||0)+1))} من ٣`}</div><h2>${q.prompt}</h2><p class="sub">${practiceInstruction(q)}</p><div id="scene" class="live-stage">${newScene(q)}</div>${q.eq?`<div class="equation-display" dir="ltr">${q.eq}</div>`:''}<p id="actionInfo" aria-live="polite" class="muted"></p></article><aside class="mission-answer"><span class="eyebrow">مساحة الإجابة</span><h3>${q.format==='keypad'?'اكتب الناتج':q.format==='order'?'رتّب البطاقات':q.format==='build'?'اختر الأجزاء في المشهد':q.format==='line'?'اختر نقطة على المسار':'اختر الإجابة'}</h3><div id="answers">${answerMarkup(q)}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div>${hintRegion()}<div id="practiceSupport"></div><div class="mission-actions"><button id="check" class="primary" onclick="check()" ${q.format==='build'?'':'disabled'}>تحقّق من إجابتي</button><button id="next" class="primary hidden" onclick="nextQ()">${lessonFlow?.application?'أتقن':'التحدّي التالي'} ←</button></div></aside></div></section>`);if(q.sceneType==='trace')initTrace();checkpointPractice();storeStudent(state);narrateQuestion()}
+function question(){if(!current.modern){originalQuestion();narrateQuestion();return}screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="mission-shell"><div class="mission-top"><button class="outline" onclick="goMap()">↩ شجرتي</button><div class="mission-title"><span>${title}</span><b>${q.context}</b></div>${lessonFlow?.application?'<button class="outline" onclick="reviewLessonExperiment()">→ راجع التجربة</button>':`<button class="outline" onclick="startSkill('${q.id}',true)">راجع الشرح</button>`}</div>${lessonFlow?.id===q.id?`<div class="mission-lesson-progress">${lessonPhaseBar(lessonFlow.stage)}</div>`:''}<div class="mission-progress"><span>${masteryStatus(q.id)}</span><div class="progress"><i style="width:${masteryProgress(q.id)/3*100}%"></i></div><span>${ar(state.points)} نقطة</span></div><div class="mission-body"><article class="mission-task"><div class="eyebrow">${lessonFlow?.application?'تطبيق مستقل · مثال جديد':`تحدّي ${ar(Math.min(3,(state.practiceSessions[q.id]||0)+1))} من ٣`}</div><h2>${mode==='practice'?esc(palestinianPracticePrompt(q)):esc(q.prompt)}</h2><p class="sub">${practiceInstruction(q)}</p><div id="scene" class="live-stage">${newScene(q)}</div>${q.eq?`<div class="equation-display" dir="ltr">${q.eq}</div>`:''}<p id="actionInfo" aria-live="polite" class="muted"></p></article><aside class="mission-answer"><span class="eyebrow">مساحة الإجابة</span><h3>${q.format==='keypad'?'اكتب الناتج':q.format==='order'?'رتّب البطاقات':q.format==='build'?'اختر الأجزاء في المشهد':q.format==='line'?'اختر نقطة على المسار':'اختر الإجابة'}</h3><div id="answers">${answerMarkup(q)}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div>${hintRegion()}<div id="practiceSupport"></div><div class="mission-actions"><button id="check" class="primary" onclick="check()" ${q.format==='build'?'':'disabled'}>تحقّق من إجابتي</button><button id="next" class="primary hidden" onclick="nextQ()">${lessonFlow?.application?'أتقن':'التحدّي التالي'} ←</button></div></aside></div></section>`);if(q.sceneType==='trace')initTrace();checkpointPractice();storeStudent(state);narrateQuestion()}
 function choose(i){if(!current.modern){originalChoose(i);return}if(finished)return;selected=i;current.options.forEach((_,j)=>{$('ch'+j)?.classList.toggle('selected',i===j);$('ch'+j)?.classList.remove('wrong')});$('check').disabled=false;tapSound();if(typeof current.options[i]==='number')experienceAudio.number(current.options[i])}
 function tapSound(){experienceAudio.effect('move')}
 function payCoin(n){if(finished||payment.length>=60)return;payment.push(n);refreshPay();experienceAudio.effect('coin');experienceAudio.number(n)}function undoPay(){if(finished)return;payment.pop();refreshPay()}function refreshPay(){
