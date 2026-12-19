@@ -698,6 +698,8 @@ function studentState(data={}){
   next.skills=Object.fromEntries(skills.map(([id])=>[id,{level:1,streak:0,attempts:0,correct:0,mastered:false,diag:null,...data.skills?.[id]}]));
   next.assessments={pre:null,post:null,...data.assessments};
   next.assessmentPending=data.assessmentPending||{};
+  next.diagnostic=data.diagnostic||null;
+  next.diagnosticPending=data.diagnosticPending||null;
   next.assessmentHistory=Array.isArray(data.assessmentHistory)?data.assessmentHistory:
     ['pre','post'].filter(type=>next.assessments[type]).map(type=>({
       ...next.assessments[type],type,id:makeRecordId(),imported:true
@@ -864,7 +866,7 @@ const countMaster=()=>skills.filter(([id])=>state.skills[id].mastered).length;co
 function sitePurpose(){
   return `<section class="panel site-purpose" aria-labelledby="purposeTitle">
     <h2 id="purposeTitle">ما هدف الموقع؟</h2>
-    <p>يساعدك جُذور على فهم الرياضيات وتطبيقها في حياتك. يمكنك أن تعدّ الأشياء، وتحسب ثمن مشترياتك، وتوزّع الكتب والعصير، وتستكشف الكسور والأشكال. ابدأ بالشرح والمثال، ثم جرّب بنفسك، واستخدم نتيجة الاختبار البعدي لتعرف ما أتقنته في الاختبار وما تحتاج إلى مراجعته.</p>
+    <p>يساعدك جُذور على فهم الرياضيات وتطبيقها في حياتك. يمكنك أن تعدّ الأشياء، وتحسب ثمن مشترياتك، وتوزّع الكتب والعصير، وتستكشف الكسور والأشكال. اكتشف نقطة بدايتك، ثم جرّب بنفسك وتابع تقدّمك في كل مهارة.</p>
   </section>`;
 }
 
@@ -2174,7 +2176,7 @@ function home(){screen='home';render(`<section class="home"><div class="home-cop
   </g>
   <path d="M455 244.5H476M213 333H233M223 323V343M465 393.5H486M465 404.5H486" fill="none" stroke="#a57430" stroke-width="5" stroke-linecap="round"/>
   <path fill="#a57430" d="M265 239L268.6 238.2L271 254.6L267.6 255.4ZM488 320L491 319.3L492.2 323.1C494.2 323.4 495.2 321.8 496.2 318.8L499.2 319.7C498.1 324.4 495.7 326 492.6 326.2L494.4 335.7L491 336.3ZM229.1 382.7L232.1 382L233.1 385.8C234.1 386 234.7 385.6 234.7 384.7L234.3 382L237.2 381.3L238 385C239 385.2 239.6 384.5 239.5 383.5L239.1 381.2L242 380.5L242.9 384.2C243.4 387.5 240.3 389.4 237.5 388C236.9 389 235.7 389.5 234.3 389.3L236.2 398L232.8 398.8Z"/>
-</svg></div></section>${sitePurpose()}`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(state.assessments.pre)goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:Math.min(95,((k.level-1)*3+k.streak)/9*100)}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
+</svg></div></section>${sitePurpose()}`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(diagnosticReady())goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:Math.min(95,((k.level-1)*3+k.streak)/9*100)}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
 
 function branchGrowth(id){
   const skill=state.skills[id];
@@ -2204,14 +2206,14 @@ function treeDecorations(){
   }).join('');
 }
 
-function goMap(){screen='map';current=null;render(`<div class="hero"><div><span class="pill">رحلة المعرفة</span><h2>أهلًا يا ${esc(state.name||'صديقي')}!</h2><p>اختر مهارة، والعب، وشاهد شجرتك تنمو.</p></div><button class="primary" onclick="startDiag()">${state.assessments.pre?'نتيجة اختبار الجذور':'ابدأ اختبار الجذور'} ←</button></div><div class="route-strip"><span>${state.assessments.pre?'✓ ':''}١ · اكتشف مستواك</span><span>٢ · تعلّم بالمثال</span><span>٣ · العب وتدرّب</span><span>٤ · قيّم تقدّمك</span></div><section class="map"><div class="branch">${skills.slice(0,5).map(card).join('')}</div>
+function goMap(){screen='map';current=null;render(`<div class="hero"><div><span class="pill">رحلة المعرفة</span><h2>أهلًا يا ${esc(state.name||'صديقي')}!</h2><p>اختر مهارة، والعب، وشاهد شجرتك تنمو.</p></div><button class="primary" onclick="startDiag()">${diagnosticReady()?'خطتي التعليمية':'اكتشف نقطة بدايتك'} ←</button></div><div class="route-strip"><span>${diagnosticReady()?'✓ ':''}١ · اكتشف مستواك</span><span>٢ · تعلّم بالمثال</span><span>٣ · العب وتدرّب</span><span>٤ · أتقن المهارات</span></div><section class="map"><div class="branch">${skills.slice(0,5).map(card).join('')}</div>
 <div class="tree-area"><div class="tree-box">${img('tree','','شجرة المعرفة')}${treeDecorations()}</div>
 <h3>شجرة معرفتي</h3><p>${ar(countMaster())} من ${ar(skills.length)} مهارات متقنة داخل الموقع</p></div>
 <div class="branch">${skills.slice(5).map(card).join('')}</div></section>${sitePurpose()}<section class="panel mastery-goals" aria-labelledby="masteryGoals">
 <h2 id="masteryGoals">أهدافنا بعد إتقان جميع المهارات</h2>
 <p>بعد انتهاء الرحلة، أستطيع أن:</p>
 <ul>${skills.map(([id,title])=>`<li><strong>${title}</strong><span>${lessons[id].goal}</span></li>`).join('')}</ul>
-</section><div class="statusbar"><div class="stat"><b>${ar(state.points)}</b><small>نقاط المعرفة</small></div><div class="stat"><b>${ar(countMaster())}</b><small>ثمار الإتقان</small></div><div class="stat"><b>${state.assessments.pre?'✓':'—'}</b><small>التشخيص الأولي</small></div></div><div class="controls"><button class="outline" onclick="assessmentResults()">نتائج التقويم</button><button class="soft" onclick="startPost()">الاختبار البعدي ←</button></div>`)}
+</section><div class="statusbar"><div class="stat"><b>${ar(state.points)}</b><small>نقاط المعرفة</small></div><div class="stat"><b>${ar(countMaster())}</b><small>ثمار الإتقان</small></div><div class="stat"><b>${diagnosticReady()?'✓':'—'}</b><small>اكتشاف نقطة البداية</small></div></div><div class="controls">${diagnosticReady()?`<button class="primary" onclick="continueDiagnosticJourney()">تابع رحلتي ←</button>`:'<button class="soft" onclick="startDiag()">تابع اكتشاف مستواي ←</button>'}<button class="outline" onclick="report()">إنجازاتي</button></div>`)}
 function numberOptions(ans){let a=new Set([ans]);while(a.size<4){let v=ans+rnd(-Math.min(5,ans),5);if(v>=0)a.add(v)}return shuffle([...a])}function legacyMakeQ(id,l,diagnostic=false){let a,b,n,d,kind,answer,prompt,options,sub='',hint='',eq='',art='';l=diagnostic?2:l;switch(id){case'numbers':n=rnd(l===1?2:5,l===1?9:l===2?15:20);answer=n;kind='count';prompt='كم تفاحة أمامك؟';sub='المس كل تفاحة مرة واحدة لتعدّها.';hint='ابدأ من جهة واحدة، والمس كل تفاحة مرة واحدة.';break;case'writing':n=rnd(l===1?1:10,l===1?9:l===2?20:99);answer=n;kind='write';prompt=`اكتب العدد ${numberWord(n)}`;sub='اكتب العدد في المساحة، ثم اختر رمزه الصحيح.';hint='انظر إلى عدد الخانات وموقع كل رقم.';break;case'add':a=rnd(2,l===1?5:l===2?9:12);b=rnd(1,l===1?5:l===2?9:12);answer=a+b;kind='add';prompt='اجمع تفاح السلتين.';eq=`${ar(a)} + ${ar(b)} = ؟`;sub='اضغط التفاحات لضمها إلى مجموع واحد.';hint='الجمع يعني ضم الكميتين، دون حذف أي تفاحة.';break;case'subtract':a=rnd(4,l===1?9:l===2?14:20);b=rnd(1,a-1);answer=a-b;kind='subtract';prompt=`أزل ${ar(b)} تفاحات. كم يتبقى؟`;eq=`${ar(a)} − ${ar(b)} = ؟`;sub='المس التفاحات التي تريد إزالتها.';hint='اطرح العدد المطلوب، ثم عدّ التفاحات المتبقية.';break;case'multiply':a=rnd(2,l===1?3:l===2?4:5);b=rnd(2,l===1?4:l===2?5:6);answer=a*b;kind='multiply';prompt='كم تفاحة في جميع المجموعات؟';eq=`${ar(a)} × ${ar(b)} = ؟`;sub=`هناك ${ar(a)} سلال، في كل سلة ${ar(b)} تفاحات.`;hint='الضرب جمع متكرر لمجموعات متساوية.';break;case'divide':b=rnd(2,l===1?3:l===2?4:5);a=b*rnd(2,l===1?4:l===2?5:6);answer=a/b;kind='divide';prompt=`وزّع ${ar(a)} تفاحات بالتساوي على ${ar(b)} سلال.`;eq=`${ar(a)} ÷ ${ar(b)} = ؟`;sub='المس السلة لإضافة تفاحة إليها، حتى ينفد المخزون.';hint='أضف تفاحة لكل سلة بالدور، حتى تتساوى السلال.';break;case'fractions':d=pick(l===1?[2,3,4]:l===2?[2,3,4,6]:[3,4,6,8]);n=l===1?1:rnd(1,d-1);answer=n+'/'+d;kind='fraction';prompt=diagnostic?'ما الكسر الذي يمثله الجزء الملوّن؟':`لوّن ${ar(n)} من ${ar(d)} أجزاء متساوية.`;sub=diagnostic?'انظر إلى عدد الأجزاء الملوّنة وعدد الأجزاء كلها.':'المس الأجزاء لتلوينها، ثم اختر الكسر الصحيح.';hint='المقام عدد الأجزاء المتساوية في الكل، والبسط عدد الأجزاء المطلوبة.';options=shuffle([...new Set([answer,d+'/'+n,(n===1?2:1)+'/'+d,n+'/'+(d+1)])]);break;case'shapes':case'solids':let list=id==='shapes'?['circle','square','triangle','rectangle']:['cube','sphere','cylinder','cone'];art=pick(list);kind='identify';answer=art;prompt=`ما اسم هذا ${id==='shapes'?'الشكل':'المجسّم'}؟`;sub='تأمل الشكل واختر اسمه.';hint=id==='shapes'?'لاحظ الأضلاع والزوايا، وهل الشكل منحني أم مستقيم.':'لاحظ الأسطح: هل هي مسطحة أم منحنية؟';options=shuffle(list);break}return {id,l,a,b,n,d,kind,answer,prompt,sub,hint,eq,art,options:options||numberOptions(answer)}}
 
 const lessons={
@@ -2249,11 +2251,19 @@ function lessonPhaseBar(stage){
   return `<ol class="lesson-phase-nav" aria-label="مراحل الدرس">${lessonPhases.map((label,i)=>`<li ${i===stage?'aria-current="step"':''} class="${i<stage?'phase-completed':''}"><span aria-hidden="true">${ar(i+1)}</span>${label}</li>`).join('')}</ol>`;
 }
 
-function startSkill(id){
+function startSkill(id,fullLesson=false){
+  if(!skills.some(skill=>skill[0]===id))return;
   startBranch(id);
   activeLesson=id;
-  lessonFlow={id,stage:0,placed:[],counts:[],application:false};
-  showLessonStage();
+  const route=!fullLesson&&!state.lessons[id]&&!state.skills[id].mastered?diagnosticRoute(id):'foundation';
+  if(route==='challenge'){
+    lessonFlow=null;
+    beginPractice(id);
+    return;
+  }
+  lessonFlow={id,stage:route==='application'?3:0,placed:[],counts:[],application:false};
+  if(route==='application')beginLessonApplication();
+  else showLessonStage();
 }
 
 function lessonTarget(){
@@ -2617,7 +2627,7 @@ error:ok?null:supportFinding(q,q.options[selected])?.code||'unknown',support:ok?
 function endQ(ok,msg){finished=true;feedback(msg,ok?'good':'hint');current.options.forEach((_,i)=>{$('ch'+i).disabled=true});if(ok)$('ch'+selected).classList.add('correct');$('check').classList.add('hidden');if($('hint'))$('hint').classList.add('hidden');$('next').classList.remove('hidden');tone(ok);speak(msg)}function nextQ(){if(mode==='practice'&&endLessonApplication())return;if(mode!=='practice'){di++;if(di>=assessmentRun.items.length){finishAssessment();return}current=assessmentRun.items[di]}else current=makeQ(current.id,state.skills[current.id].level);resetQ();question()}function celebrate(){for(let i=0;i<25;i++){let e=document.createElement('i');e.className='confetti';e.style.left=rnd(5,95)+'%';e.style.background=pick(['#86a56d','#e1aa4e','#4e744c']);e.style.setProperty('--dx',rnd(-90,90)+'px');e.style.animationDelay=rnd(0,40)/100+'s';document.body.append(e);setTimeout(()=>e.remove(),2000)}}
 
 const journeyBadges = [
-  {title:'مستكشف الجذور', art:'leaf', criterion:'أكمل الاختبار القبلي', earned:()=>Boolean(state.assessments.pre)},
+  {title:'مستكشف الجذور', art:'leaf', criterion:'اكتشف نقطة بدايتك', earned:()=>diagnosticReady()},
   {title:'أول ثمرة', art:'fruit', criterion:'أتقن مهارة واحدة', earned:()=>countMaster() >= 1},
   {title:'بستاني المعرفة', art:'apple', criterion:'أتقن خمس مهارات', earned:()=>countMaster() >= 5},
   {title:'بطل جذور', art:'tree', criterion:'أتقن المهارات التسع', earned:()=>countMaster() === skills.length}
@@ -2669,13 +2679,12 @@ function report(){
     return;
   }
   const interventions=skills.map(([id,title])=>({id,title,...(interventionFor(id)||{})})).filter(item=>item.why);
-  const pre=baselineAssessment(),post=state.assessments.post;
   const mastered=countMaster();
   const level=mastered===skills.length?'بطل جذور':mastered>=5?'بستاني المعرفة':mastered?'شتلة نامية':'بذرة المعرفة';
   const countStatus=status=>skills.filter(([id])=>evaluationOf(id)===status).length;
   const earned=journeyBadges.filter(badge=>badge.earned());
   const recommendation=interventions.find(({id})=>evaluationOf(id)!=='confirmed');
-  const nextSkill=skills.find(([id])=>['foundation','learning','applying'].includes(evaluationOf(id)));
+  const nextSkill=diagnosticRecommendedSkill()||skills.find(([id])=>['foundation','learning','applying'].includes(evaluationOf(id)));
   const supportButton=({id,title,code})=>code&&Object.hasOwn(supportActivities,code)
     ?`<button class="soft" onclick="openSupport($('reportSupport'),'${code}','${id}')">${supportActivities[code].title}</button>`
     :`<button class="soft" onclick="startSkill('${id}')">تابع ${title}</button>`;
@@ -2730,33 +2739,9 @@ function report(){
         :nextSkill?`<p>أواصل التعلّم في <strong>${nextSkill[1]}</strong></p>${supportButton({id:nextSkill[0],title:nextSkill[1]})}`
         :'<p>يمكنك اختيار أي مهارة من البطاقات أعلاه.</p>'}<div id="reportSupport"></div>
     </section>
-    <section class="panel report-section"><h2>نتائج التقويم</h2>
-      <div class="achievement-totals">
-        <div><b>${pre?ar(pre.total)+' / ١٨':'غير متاح'}</b> أول اختبار قبلي</div>
-        <div><b>${post?ar(post.total)+' / ١٨':'غير متاح'}</b> آخر اختبار بعدي</div>
-      </div>
-      ${performanceChart()}
-      <div class="controls"><button class="outline" onclick="assessmentResults()">النتائج حسب المهارة</button>
-      <button class="soft" onclick="startAssessment('pre')">${pre?'محاولة قبلية أخرى':'ابدأ الاختبار القبلي'}</button>
-      <button class="soft" onclick="startPost()">${post?'محاولة بعدية أخرى':'ابدأ الاختبار البعدي'}</button></div>
-    </section>
-    <section class="panel report-section"><h2>التقرير التعليمي المفصّل</h2>
-      ${details('الأخطاء الرياضية المرصودة',skills.map(([id,title])=>{
-        const observed=errorPatterns(id);
-        return observed.length?`<p><strong>${title}</strong> · ${observed.map(([type,n])=>`${errorNames[type]} (${ar(n)})`).join('، ')}</p>`:'';
-      }).join('')||'<p>لا توجد أنماط مرصودة حتى الآن.</p>')}
-      ${details('أنشطة المراجعة والدعم',`<ul class="intervention-list">${interventions.map(item=>`<li><strong>${item.title}</strong><p>${item.why}</p>${supportButton(item)}</li>`).join('')}</ul>
-        ${skills.map(([id,title])=>state.skills[id].supportCompleted?`<p>أنشطة مكتملة في ${title} · ${Object.keys(state.skills[id].supportCompleted).filter(code=>Object.hasOwn(supportActivities,code)).map(code=>supportActivities[code].title).join('، ')}</p>`:'').join('')}
-        ${!interventions.length?'<p>لا توجد توصيات مراجعة مسجّلة.</p>':''}`)}
-      ${details('الأداء المستقل والأداء بمساعدة',skills.map(([id,title])=>{
-        const k=state.skills[id];return `<h3>${title}</h3><p>المحاولات: ${ar(k.attempts)} · المحاولات المستقلة المسجّلة: ${ar(k.independentAttempts||0)}</p>
-          ${assistanceSummary(k)}<p>التلميحات · ${hintDetails(k)}</p>`;
-      }).join('')+`<p>طلبات المساعدة التكيفية: ${ar((state.adaptiveAudioLog||[]).filter(e=>e.kind==='hint').length)} · الحلول بعد المساعدة: ${ar((state.adaptiveAudioLog||[]).filter(e=>e.completion==='assisted').length)}</p>
-      <p>يتطلّب الإتقان المؤكّد إكمال تحدّيات الإتقان ودليلًا مستقلًا من سياقين، أحدهما بعد سبعة أيام على الأقل من بدء تسجيل الإتقان.</p>`)}
-      ${details('سجلّ محاولات التقويم',reportAssessmentTable())}
-      ${details('أدلة المهام متعددة المهارات',state.missionEvidence?.length?`<div class="assessment-scroll"><table class="assessment-table"><thead><tr><th>المهمّة</th><th>المهارة وخطوة التحقّق</th><th>الإجابة</th><th>نوع الدليل</th><th>التاريخ</th></tr></thead>
-        <tbody>${state.missionEvidence.map(e=>`<tr><td>${esc(e.mission)} · ${ar(e.round)}</td><td>${skills.find(([id])=>id===e.skill)?.[1]} · ${esc(e.task)}</td><td>${ar(e.response)}</td><td>${esc(e.outcome)}</td><td>${reportDate(e.date)}</td></tr>`).join('')}</tbody></table></div>`:'<p>لا توجد أدلة مهام مسجّلة بعد.</p>')}
-      ${details('تصدير البيانات','<button class="primary" onclick="exportStudentCsv()">تصدير CSV</button>')}
+    <section class="panel report-section"><h2>خطتي التعليمية</h2>
+      <p>تساعدني نقطة البداية في اختيار المهارات التي أحتاج إلى اكتشافها أو مراجعتها. أتقن كل مهارة بالتدريب المستقل.</p>
+      <div class="controls"><button class="outline" onclick="startDiag()">${diagnosticReady()?'عرض خطتي':'تابع اكتشاف مستواي'} ←</button></div>
     </section>
   </div>`);
 }
@@ -2840,13 +2825,17 @@ function canOpenAssessment(type){
 }
 
 function startDiag(){
-  if(state.assessments.pre&&!state.assessmentPending.pre){assessmentResults();return}
-  startAssessment('pre');
+  if(!state.name){home();return}
+  if(diagnosticReady()){diagnosticResults();return}
+  diagnosticIntro();
 }
 
-function startPost(){startAssessment('post')}
+function startPost(){report()}
 
 function startAssessment(type){
+  // The old assessment records are retained, but the mandatory pre/post flow is retired.
+  if(type==='pre'){startDiag();return}
+  if(type==='post'){report();return}
   if(!canOpenAssessment(type))return;
   const pending=state.assessmentPending[type];
   const title='الاختبار '+assessmentName(type);
@@ -2944,7 +2933,7 @@ function finalFeedback(post){
   </section>`;
 }
 
-function assessmentResults(){screen='assessmentResults';let pre=baselineAssessment(),post=state.assessments.post;let diff=pre&&post?(post.total-pre.total):null;let next=pre&&!post?skills.find(([id])=>pre.by[id]<2&&!state.skills[id].mastered):null;render(`<section class="panel"><h2>نتائج التقويم</h2><p class="muted">يعرض الجدول نتيجتك في كل مهارة، ويظهر الفرق الإجمالي بعد إكمال الاختبارين.</p><div class="statusbar"><div class="stat"><b>${pre?ar(pre.total)+'/١٨':'—'}</b><small>الاختبار القبلي</small></div><div class="stat"><b>${post?ar(post.total)+'/١٨':'—'}</b><small>الاختبار البعدي</small></div><div class="stat"><b>${diff===null?'—':(diff>0?'+':'')+ar(diff)}</b><small>فرق عدد الإجابات الصحيحة</small></div></div><div class="assessment-scroll"><table class="assessment-table"><thead><tr><th>المهارة</th><th>قبلي /٢</th><th>بعدي /٢</th><th>التوصية</th></tr></thead><tbody>${skills.map(([id,title])=>`<tr><td>${title}</td><td>${pre?ar(pre.by[id]):'—'}</td><td>${post?ar(post.by[id]):'—'}</td><td>${(post||pre)?(post||pre).by[id]<2?'مراجعة':'مؤشر جيد':'غير مقاسة'}</td></tr>`).join('')}</tbody></table></div>${finalFeedback(post)}${assessmentSupport(pre,post)}<div class="controls">${!pre?'<button class="primary" onclick="startDiag()">ابدأ الاختبار القبلي</button>':next?`<button class="primary" onclick="startSkill('${next[0]}')">ابدأ درس ${next[1]}</button>`:''}<button class="soft" onclick="startPost()">${post?'إعادة الاختبار البعدي':'ابدأ الاختبار البعدي'}</button><button class="outline" onclick="goMap()">شجرتي</button></div></section>`)}
+function assessmentResults(){diagnosticReady()?diagnosticResults():startDiag()}
 function methodPage() {
   screen = 'method';
   render(`<section class="panel program">
@@ -2972,15 +2961,15 @@ function methodPage() {
     </div>
     <h2>التصميم التعليمي وفق نموذج ADDIE</h2>
     <div class="method-grid">
-      <article><h3>١ · التحليل</h3><p>يحدد اختبار قبلي من ١٨ سؤالًا المهارات التي تحتاج إلى مراجعة، بواقع سؤالين لكل مهارة. تُستخدم نتيجته لاختيار مستوى البداية وترتيب أولويات التدريب.</p></article>
-      <article><h3>٢ · التصميم</h3><p>يبدأ كل درس بهدف قابل للملاحظة وسؤال اكتشاف. يتبعه شرح وتجربة محسوسة وتطبيق جديد، قبل متابعة تحديات الإتقان. يتدرّج التدريب عبر ثلاثة مستويات لكل مهارة.</p></article>
+      <article><h3>١ · التحليل</h3><p>يستكشف الطفل نقطة بدايته بتسعة أسئلة قصيرة، سؤال لكل مهارة، مع ما لا يزيد عن ثلاثة أسئلة تحقق إضافية بحسب إجاباته. توجه النتيجة مسار التعلم دون أن تُعد دليلًا على الإتقان.</p></article>
+      <article><h3>٢ · التصميم</h3><p>تتكون الدروس من خمس مراحل: الاكتشاف والفهم والتجربة والتطبيق والإتقان. يحدد التشخيص نقطة البداية المناسبة منها، ويتدرج التدريب عبر ثلاثة مستويات لكل مهارة، مع إتاحة مراجعة الأساس.</p></article>
       <article><h3>٣ · التطوير</h3><p>تضم الدروس أنشطة مثل عدّ العناصر باللمس، ودفع قيمة مشتريات، وتوزيع علب العصير، واختيار حصص من الشوكولاتة. يمكن الاستماع إلى النص عند توفر قارئ صوتي عربي في الجهاز.</p></article>
-      <article><h3>٤ · التنفيذ</h3><p>يبدأ الطفل باختبار الجذور، ثم يختار درسًا ويجرّب أنشطته. يكسب نقاطًا خلال التدريب، وتظهر ثمار الإتقان والشارات في «إنجازاتي».</p></article>
-      <article><h3>٥ · التقييم</h3><p>تعطي التدريبات تغذية راجعة فورية. تعرض نتائج التقويم مقارنة الاختبار القبلي والختامي لكل مهارة، وتساعد في اختيار ما يحتاج إلى مراجعة.</p></article>
+      <article><h3>٤ · التنفيذ</h3><p>يكتشف الطفل نقطة بدايته، ثم يبدأ خطة تعلم مناسبة له ويختار من شجرة المعرفة ما يريد مراجعته. يكسب نقاطًا خلال التدريب، وتظهر ثمار الإتقان والشارات في «إنجازاتي».</p></article>
+      <article><h3>٥ · التقييم</h3><p>تعطي التدريبات تغذية راجعة فورية. تُظهر إنجازات الطفل تقدمه في المهارات وأدلة تطبيقه المستقل، ويُتحقق من الإتقان داخل تحديات كل مهارة دون اختبار ختامي إلزامي.</p></article>
     </div>
     <h2>كيف يتكيّف التدريب؟</h2>
     <p>يقترح البرنامج نشاطًا علاجيًا عند رصد نمط مثل تبديل الآحاد والعشرات أو اختيار ناتج العملية الأخرى، وعند تكرار الخطأ يقترح مراجعة مفتوحة للمهارة. تُعامل هذه المؤشرات بوصفها ملاحظات من التفاعل، وقد يكون للخطأ أكثر من سبب. قد تنخفض صعوبة التحدي التالي إذا لم يتوفر نشاط مناسب. ترفع ثلاث إجابات صحيحة مستقلة في ثلاثة أنماط مختلفة مستوى المهارة، وتظهر ثمرة عند تحقيق الشرط في المستوى الأعلى. تعرض المساعدة خمس درجات عند الطلب، من سؤال يوجّه التفكير إلى نشاط علاجي مستقل. تكسب الإجابة المستقلة الصحيحة ثلاث نقاط؛ والإجابة بمساعدة أو بعد محاولة خاطئة نقطة واحدة. يعرض سجل الأداء هذه الحالات، ويحتسب الحل المستقل من المحاولة الأولى فقط ضمن سلسلة الإتقان.</p>
-    <div class="controls"><button class="primary" onclick="assessmentResults()">عرض نتائج التقويم</button><button class="outline" onclick="goMap()">العودة إلى شجرتي</button></div>
+    <div class="controls"><button class="primary" onclick="startDiag()">عرض خطتي التعليمية</button><button class="outline" onclick="goMap()">العودة إلى شجرتي</button></div>
   </section>`);
 }
 
@@ -3709,6 +3698,181 @@ const earned=awardPractice(q.id,q.v,assisted,wrong,'practice:'+q.context);finish
 function assessmentItem(id,variant){if(variant===0){let q=originalMakeQ(id,2,true);if(['add','subtract','multiply','divide'].includes(q.kind)){q.prompt='ما ناتج العملية؟';q.sub=''}return q}let q=originalMakeQ(id,2,true);if(['add','subtract','multiply','divide'].includes(q.kind)){q.prompt='ما ناتج العملية؟';q.sub=''}if(id==='numbers'){q.kind='assessText';q.prompt=`أي عدد يأتي بعد ${ar(q.n)}؟`;q.answer=q.n+1;q.options=numberOptions(q.answer);q.sub=''}if(id==='writing'){q.kind='assessText';q.prompt='أي عدد يتكوّن من عشرتين وثلاثة آحاد؟';let n=rnd(21,29);q.prompt=`أي عدد يتكوّن من عشرتين و${ar(n%10)} آحاد؟`;q.answer=n;q.options=numberOptions(n);q.sub=''}return q}
 function scene(){if(current.modern)return newScene(current);if(current.kind==='assessText')return '';return originalScene()}
 function assessmentInstruction(q){return q.kind==='assessText'?'اختر العدد الصحيح.':q.kind==='fraction'?q.sub:q.kind==='identify'?'تأمل الصورة واختر الاسم الصحيح.':q.kind==='count'?'عدّ التفاحات، ثم اختر العدد.':q.kind==='write'?'اختر الرمز الصحيح.':'اختر ناتج العملية.'}
+
+
+/* Short adaptive diagnostic: starting-point evidence, never mastery credit. */
+function diagnosticReady(){
+  return Boolean(state.diagnostic?.completedAt||state.assessments.pre);
+}
+function diagnosticRoute(id){
+  if(state.diagnostic?.routes?.[id])return state.diagnostic.routes[id];
+  const old=baselineAssessment();
+  if(old&&Object.hasOwn(old.by||{},id))return old.by[id]===2?'challenge':old.by[id]===1?'application':'foundation';
+  return 'foundation';
+}
+function diagnosticRecommendedSkill(){
+  if(!diagnosticReady())return null;
+  const remaining=skills.filter(([id])=>!state.skills[id].mastered);
+  return remaining.find(([id])=>diagnosticRoute(id)==='foundation')||
+    remaining.find(([id])=>diagnosticRoute(id)==='application')||remaining[0]||null;
+}
+function continueDiagnosticJourney(){
+  if(!diagnosticReady()){startDiag();return}
+  const next=diagnosticRecommendedSkill();
+  if(next)startSkill(next[0]);else report();
+}
+function diagnosticIntro(){
+  screen='diagnosticIntro';
+  const pending=state.diagnosticPending;
+  const done=pending?.answers?.length||0;
+  render('<section class="panel center"><h2>🌱 اكتشف نقطة بدايتك</h2><p>هيّا نكتشف معًا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة!</p>'+
+    '<p class="muted">'+(done?'حفظنا إجاباتك. أجبت عن '+ar(done)+' سؤالًا، ويمكنك المتابعة من حيث توقفت.':'ستجيب عن تسعة أسئلة قصيرة، وقد نضيف أسئلة تحقق إذا احتجنا إليها. خذ وقتك وأجب بنفسك.')+'</p>'+
+    '<div class="controls"><button class="primary" onclick="launchDiagnostic()">'+(done?'تابع رحلتي':'هيّا نبدأ')+' ←</button><button class="outline" onclick="goMap()">أكمل لاحقًا</button></div></section>',false);
+  speak(done?'يمكنك المتابعة من حيث توقفت.':'هيا نكتشف معا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة. خذ وقتك وأجب بنفسك.');
+}
+function diagnosticQuestionKey(q){
+  return JSON.stringify([q.id,q.kind,q.prompt,q.eq,q.art,q.n,q.d,q.a,q.b,q.answer]);
+}
+function makeDiagnosticQuestion(id,follow=false,previous=null){
+  let q;
+  for(let attempt=0;attempt<40;attempt++){
+    q=assessmentItem(id,follow?1:0);
+    if(id==='writing'&&typeof q.answer==='number')q.options=numberCardChoices(q.answer);
+    if(!previous||diagnosticQuestionKey(q)!==diagnosticQuestionKey(previous))break;
+  }
+  if(previous&&diagnosticQuestionKey(q)===diagnosticQuestionKey(previous)){
+    // The finite visual banks always have an unused alternative.
+    if(id==='shapes'||id==='solids'){
+      q={...q,art:q.options.find(option=>option!==previous.art)};
+      q.answer=q.art;
+    }else return null;
+  }
+  return {...q,diagnosticId:makeRecordId(),followUp:follow};
+}
+function launchDiagnostic(){
+  if(!state.name){home();return}
+  if(diagnosticReady()){diagnosticResults();return}
+  if(!state.diagnosticPending){
+    state.diagnosticPending={id:makeRecordId(),startedAt:new Date().toISOString(),questions:skills.map(([id])=>makeDiagnosticQuestion(id)),answers:[],followupsReady:false};
+    save();
+  }
+  advanceDiagnostic();
+}
+function planDiagnosticFollowups(run){
+  if(run.followupsReady||run.answers.length<skills.length)return;
+  run.followupsReady=true;
+  // Confirm specific plausible misconceptions first; otherwise verify a provisional correct response.
+  const base=run.answers.slice(0,skills.length);
+  const candidates=[...base.filter(answer=>!answer.correct&&answer.finding),...base.filter(answer=>answer.correct)];
+  for(const answer of candidates.slice(0,3)){
+    const previous=run.questions.find(q=>q.diagnosticId===answer.questionId);
+    const follow=makeDiagnosticQuestion(answer.id,true,previous);
+    if(follow)run.questions.push(follow);
+  }
+}
+function diagnosticDecisions(run){
+  return Object.fromEntries(skills.map(([id])=>{
+    const answers=run.answers.filter(answer=>answer.id===id);
+    const first=answers[0],second=answers[1];
+    const route=first?.correct&&second?.correct?'challenge':
+      first?.correct||second?.correct?'application':'foundation';
+    return [id,route];
+  }));
+}
+function finishDiagnostic(run){
+  if(state.diagnostic?.completedAt||run.answers.length!==run.questions.length||run.answers.length<skills.length)return;
+  const routes=diagnosticDecisions(run);
+  state.diagnostic={id:run.id,startedAt:run.startedAt,completedAt:new Date().toISOString(),routes,answers:run.answers,questions:run.questions};
+  state.diagnosticPending=null;
+  state.diagnosed=true;
+  for(const [id] of skills){
+    const k=state.skills[id];
+    // Do not overwrite earlier progress or grant points, fruit, streak, or independent evidence.
+    if(k.mastered||k.attempts>0||state.lessons[id]||k.growth>=2)continue;
+    k.diag=routes[id]!=='foundation';
+    k.level=routes[id]==='challenge'?2:1;
+  }
+  save();
+  current=null;
+  mode='practice';
+  diagnosticResults();
+  experienceAudio.effect('badge');
+}
+function advanceDiagnostic(){
+  const run=state.diagnosticPending;
+  if(!run){startDiag();return}
+  planDiagnosticFollowups(run);
+  save();
+  if(run.answers.length>=run.questions.length){finishDiagnostic(run);return}
+  mode='diagnosis';screen='question';
+  current=run.questions[run.answers.length];
+  resetQ();
+  const q=current,index=run.answers.length,extra=index>=skills.length;
+  const indicator=extra?'تحقّق إضافي '+ar(index-skills.length+1)+' من '+ar(run.questions.length-skills.length):
+    'السؤال '+ar(index+1)+' من '+ar(skills.length);
+  const progress=(index+1)/(extra?run.questions.length:skills.length)*100;
+  const choices=q.options.map((value,i)=>'<button type="button" class="choice" id="diag-choice-'+i+'" aria-pressed="false" onclick="selectDiagnosticChoice('+i+')">'+
+    (typeof value==='number'?ar(value):names[value]||'<bdi dir="ltr">'+ar(value)+'</bdi>')+'</button>').join('');
+  render('<section class="panel"><div class="qtop"><button class="outline" onclick="goMap()">أكمل لاحقًا</button><span class="pill">'+indicator+'</span></div>'+
+    '<div class="progress" role="progressbar" aria-label="تقدم اكتشاف المستوى" aria-valuemin="0" aria-valuemax="'+(extra?run.questions.length:skills.length)+'" aria-valuenow="'+(index+1)+'"><i style="width:'+progress+'%"></i></div>'+
+    '<div class="question"><h2 id="diag-prompt" tabindex="-1">'+esc(q.prompt)+'</h2>'+
+    (q.eq?'<div class="math" dir="ltr">'+esc(q.eq)+'</div>':'')+
+    (q.kind==='count'||q.kind==='fraction'||q.kind==='identify'?'<div class="scene">'+scene()+'</div>':'')+
+    '<p class="sub">'+esc(assessmentInstruction(q))+'</p>'+
+    (q.eq||q.id==='writing'||q.kind==='assessText'?'<button class="outline" type="button" onclick="readDiagnosticPrompt()">🔊 استمع للسؤال</button>':'')+
+    '<div class="choices">'+choices+'</div><div class="controls"><button class="primary" id="diag-submit" onclick="submitDiagnosticChoice()" disabled>تابع ←</button></div></div></section>',false);
+  $('diag-prompt')?.focus({preventScroll:true});
+  readDiagnosticPrompt();
+}
+function readDiagnosticPrompt(){
+  if(mode!=='diagnosis'||!current||screen!=='question')return;
+  const q=current;
+  const equation=q.eq?.replaceAll('+',' زائد ').replaceAll('−',' ناقص ').replaceAll('×',' ضرب ').replaceAll('÷',' قسمة ').replaceAll('=',' يساوي ').replaceAll('؟',' ما الناتج؟');
+  experienceAudio.narrate([q.prompt,equation].filter(Boolean).join(' '),{priority:5,assessmentSafe:true,onMissing:()=>experienceAudio.notice('القراءة الصوتية العربية غير متاحة على هذا الجهاز.')});
+}
+function selectDiagnosticChoice(i){
+  if(screen!=='question'||mode!=='diagnosis'||finished||!current?.options||!Number.isInteger(i)||i<0||i>=current.options.length)return;
+  selected=i;
+  current.options.forEach((_,index)=>{
+    const button=$('diag-choice-'+index);
+    button?.classList.toggle('selected',index===i);
+    button?.setAttribute('aria-pressed',String(index===i));
+  });
+  $('diag-submit').disabled=false;
+}
+function submitDiagnosticChoice(){
+  const run=state.diagnosticPending,q=current;
+  if(!run||screen!=='question'||mode!=='diagnosis'||finished||run.questions[run.answers.length]?.diagnosticId!==q?.diagnosticId||
+    selected===null||!Number.isInteger(selected)||selected<0||selected>=q.options.length)return;
+  finished=true;
+  $('diag-submit').disabled=true;
+  const value=q.options[selected],correct=value===q.answer;
+  const finding=correct?null:supportFinding(q,value)?.code||null;
+  run.answers.push({questionId:q.diagnosticId,id:q.id,followUp:q.followUp,correct,chosen:value,finding});
+  planDiagnosticFollowups(run);
+  save();
+  advanceDiagnostic();
+}
+function diagnosticResults(){
+  if(!diagnosticReady()){startDiag();return}
+  screen='diagnosticResults';mode='practice';current=null;
+  const groups=[
+    ['foundation','🌱 مهارات سنكتشفها معًا'],
+    ['application','🌿 مهارات سنطبّقها باختصار'],
+    ['challenge','⭐ مهارات سننتقل فيها إلى تحديات الإتقان']
+  ];
+  const sections=groups.map(([route,title])=>{
+    const entries=skills.filter(([id])=>diagnosticRoute(id)===route);
+    if(!entries.length)return '';
+    return '<section class="panel report-section"><h2>'+title+'</h2><div class="report achievement-skill-grid">'+entries.map(([id,label,,art])=>
+      '<article class="report-card"><div class="achievement-skill-title">'+(A[art]?img(art,'achievement-icon',''):'<span class="achievement-icon" aria-hidden="true">'+art+'</span>')+
+      '<h3>'+label+'</h3></div><p>'+(state.skills[id].mastered?'أُتقنت ✓':route==='foundation'?'نبدأ بالشرح والتجربة':route==='application'?'نبدأ بتطبيق قصير':'نبدأ بتحدي مستقل')+
+      '</p><button class="soft" onclick="startSkill(\''+id+'\')">'+(state.skills[id].mastered?'راجع المهارة':'ابدأ النشاط')+' ←</button>'+
+      (route!=='foundation'&&!state.skills[id].mastered?'<button class="outline" onclick="startSkill(\''+id+'\',true)">راجع الشرح</button>':'')+'</article>').join('')+'</div></section>';
+  }).join('');
+  render('<section class="panel center"><h2>أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p>هذه نقطة بدايتك، وليست حكمًا نهائيًا على مستواك. تنمو شجرتك عندما تتقن المهارات بالتدريب.</p>'+
+    '<div class="controls"><button class="primary" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
+}
 
 home();
 installAudioWorker();
