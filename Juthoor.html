@@ -700,6 +700,8 @@ function studentState(data={}){
   next.assessmentPending=data.assessmentPending||{};
   next.diagnostic=data.diagnostic||null;
   next.diagnosticPending=data.diagnosticPending||null;
+  next.practicePending=data.practicePending||{};
+  next.practiceSessions=data.practiceSessions||{};
   next.assessmentHistory=Array.isArray(data.assessmentHistory)?data.assessmentHistory:
     ['pre','post'].filter(type=>next.assessments[type]).map(type=>({
       ...next.assessments[type],type,id:makeRecordId(),imported:true
@@ -778,8 +780,8 @@ const evaluationLevels={
   foundation:{label:'تحتاج إلى تأسيس',meaning:'تشير الأدلة المتاحة إلى فجوة في المهارة.'},
   learning:{label:'قيد التعلم',meaning:'بدأ الطفل يتعرّف إلى المفهوم ويجرّب خطواته.'},
   applying:{label:'قيد التطبيق',meaning:'يستطيع الطفل تطبيق المهارة مع بعض المساعدة.'},
-  initial:{label:'إتقان أولي',meaning:'أنجز الطفل تطبيقًا بصورة مستقلة.'},
-  confirmed:{label:'إتقان مؤكّد',meaning:'طبّق الطفل المهارة في سياقين مختلفين وأعاد تطبيقها باستقلال بعد فترة.'},
+  initial:{label:'أتقدّم باستقلال',meaning:'أنجز الطفل تطبيقًا بصورة مستقلة، ويواصل بناء أدلة الإتقان.'},
+  confirmed:{label:'أتقنت المهارة',meaning:'حلّ الطفل ثلاثة تحديات متنوعة باستقلال في سياقين مختلفين على الأقل، بينها تحدٍ بصعوبة مناسبة.'},
   unseen:{label:'لم تُقَس بعد',meaning:'لا توجد أدلة كافية لتحديد حالة المهارة.'}
 };
 
@@ -814,13 +816,9 @@ function recordHint(id,level){
 
 function evaluationOf(id){
   const k=state.skills[id];
-  const evidence=Object.values(k.evidenceContexts||{});
-  const initial=Date.parse(k.initialMasteryAt);
-  if(k.mastered&&evidence.length>=2&&Number.isFinite(initial)&&
-      evidence.some((point,index)=>Date.parse(point.last)>=initial+verificationDelay&&
-        evidence.some((other,i)=>i!==index&&Date.parse(other.first)<Date.parse(point.last))))return 'confirmed';
-  if(k.mastered||k.independentCorrect>0||evidence.length)return 'initial';
-  if(k.assistedCorrect>0)return 'applying';
+  if(k.mastered)return 'confirmed';
+  if((k.masteryEvidence||[]).length||k.independentCorrect>0)return 'initial';
+  if(k.assistedCorrect>0||k.retriedCorrect>0)return 'applying';
   if(k.diag===false)return 'foundation';
   if(state.lessons[id]||k.growth||k.attempts||k.correct||k.diag===true)return 'learning';
   return 'unseen';
@@ -857,7 +855,7 @@ function assessmentRecords(){
 }
 
 let state=initialStudent();let assessmentRun=null,activeLesson=null;let screen='home',mode='practice',di=0,current=null,selected=null,assisted=false,wrong=false,finished=false,tapped=new Set(),fractions=new Set(),distribution=[],traceCount=0;
-function save(){storeStudent(state)}
+function save(){checkpointPractice();checkpointGameAssistance();storeStudent(state)}
 function speak(text){experienceAudio.narrate(text)}
 function tone(good=true){experienceAudio.effect(good?'reward':'move')}
 let assessmentIntroKind=null;
@@ -1235,7 +1233,7 @@ function submitMission(){
   if(result===true){
     const helped=Boolean(d.hintLevel||d.usedSupport);
     trackAdaptiveResponse(hintContext(),true,'completed',null,helped,d.mistake);
-    const earned=awardPractice(gameRun.skill,games[gameRun.index].variant,helped,d.mistake,'game:'+games[gameRun.index].title);
+    const earned=awardPractice(gameRun.skill,games[gameRun.index].variant,helped,d.mistake,'game:'+games[gameRun.index].title,gameEvidenceKey(d,gameRun.skill),gameRun.level);
     d.done=true;
     $('gameSupport').innerHTML='';
     $('hint').disabled=true;
@@ -1378,7 +1376,7 @@ function logShopEvidence(d,skill,correct){
     response:skill==='add'?Number(d.totalEntry):sumCoins(d.change),
     expected:skill==='add'?shopTotal(d):d.bill-shopTotal(d),outcome
   });
-  const earned=awardPractice(skill,skill==='add'?1:2,Boolean(part.helped),Boolean(part.retried),'game:سوق الحي');
+  const earned=awardPractice(skill,skill==='add'?1:2,Boolean(part.helped),Boolean(part.retried),'game:سوق الحي',gameEvidenceKey(d,skill),gameRun.level);
   d.soundOutcome=earned?'mastery':part.retried?'retrySuccess':'correct';
   if(earned)celebrate();
   return true;
@@ -2176,7 +2174,7 @@ function home(){screen='home';render(`<section class="home"><div class="home-cop
   </g>
   <path d="M455 244.5H476M213 333H233M223 323V343M465 393.5H486M465 404.5H486" fill="none" stroke="#a57430" stroke-width="5" stroke-linecap="round"/>
   <path fill="#a57430" d="M265 239L268.6 238.2L271 254.6L267.6 255.4ZM488 320L491 319.3L492.2 323.1C494.2 323.4 495.2 321.8 496.2 318.8L499.2 319.7C498.1 324.4 495.7 326 492.6 326.2L494.4 335.7L491 336.3ZM229.1 382.7L232.1 382L233.1 385.8C234.1 386 234.7 385.6 234.7 384.7L234.3 382L237.2 381.3L238 385C239 385.2 239.6 384.5 239.5 383.5L239.1 381.2L242 380.5L242.9 384.2C243.4 387.5 240.3 389.4 237.5 388C236.9 389 235.7 389.5 234.3 389.3L236.2 398L232.8 398.8Z"/>
-</svg></div></section>${sitePurpose()}`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(diagnosticReady())goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:Math.min(95,((k.level-1)*3+k.streak)/9*100)}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
+</svg></div></section>${sitePurpose()}`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(diagnosticReady())goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:masteryProgress(id)/3*100}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
 
 function branchGrowth(id){
   const skill=state.skills[id];
@@ -2255,6 +2253,7 @@ function startSkill(id,fullLesson=false){
   if(!skills.some(skill=>skill[0]===id))return;
   startBranch(id);
   activeLesson=id;
+  if(!fullLesson&&!state.skills[id].mastered&&(state.practicePending[id]||state.lessons[id])){lessonFlow=null;beginPractice(id);return}
   const route=!fullLesson&&!state.lessons[id]&&!state.skills[id].mastered?diagnosticRoute(id):'foundation';
   if(route==='challenge'){
     lessonFlow=null;
@@ -2516,7 +2515,7 @@ function lessonMasteryMessage(){
   const d=lessonFlow;
   const skill=state.skills[d.id];
   const outcome=d.applicationIndependent?'طبّقت الفكرة باستقلال.':'طبّقت الفكرة، ويمكنك الآن التدرّب على حلّها باستقلال.';
-  return skill.mastered?'أتقنت هذه المهارة. ظهرت ثمرة الإتقان على شجرتك.':outcome+' يرتفع مستواك بعد ثلاث إجابات مستقلة في ثلاثة أنماط مختلفة. تنمو ثمرة الإتقان عندما تحقق ذلك في المستوى الأعلى.';
+  return skill.mastered?'أتقنت هذه المهارة. ظهرت ثمرة الإتقان على شجرتك.':outcome+' تنمو ثمرة الإتقان بعد ثلاثة تحديات مختلفة تحلّها باستقلال في سياقين على الأقل.';
 }
 
 function showLessonStage(){
@@ -2535,8 +2534,8 @@ function showLessonStage(){
     <div id="lessonActivity"></div><div id="lessonMath" class="lesson-notation"></div><p id="lessonMessage" role="status"></p>
     <button class="outline" type="button" onclick="resetLessonExperiment()">إعادة التجربة</button></div>`;
   if(d.stage===4)content=`<div class="lesson-mastery"><p>${lessonMasteryMessage()}</p>
-    <p>مستواي الآن: ${ar(state.skills[id].level)} من ٣ · أنماط حللتها باستقلال في هذا المستوى: ${ar(state.skills[id].streak)} من ٣.</p>
-    <div class="controls"><button class="primary" onclick="continueLessonMastery()">تابع تحديات الإتقان ←</button>
+    <p>${masteryStatus(id)}</p>
+    <div class="controls">${state.skills[id].mastered?'<button class="primary" onclick="goMap()">العودة إلى شجرتي ←</button>':'<button class="primary" onclick="continueLessonMastery()">تابع تحديات الإتقان ←</button>'}
     <button class="outline" onclick="reviewLessonExperiment()">راجع التجربة</button><button class="outline" onclick="report()">إنجازاتي</button></div></div>`;
   render(`<section class="panel guided-lesson" aria-labelledby="lessonTitle">
     <div class="lesson-head"><button class="outline" onclick="goMap()">↩ شجرتي</button></div>
@@ -2567,9 +2566,11 @@ function beginLessonApplication(){
   mode='practice';
   if(d.applicationComplete){d.stage=4;showLessonStage();return}
   d.application=true;
-  current=d.applicationQuestion||{...modernQ(d.id,state.skills[d.id].level,lessonVariants[d.id]),...lessonModels[d.id].apply()};
+  const pending=state.practicePending[d.id];
+  current=d.applicationQuestion||pending?.q||{...modernQ(d.id,state.skills[d.id].level,lessonVariants[d.id]),...lessonModels[d.id].apply()};
   d.applicationQuestion=current;
   resetQ();
+  if(pending&&practiceEvidenceKey(pending.q)===practiceEvidenceKey(current)){assisted=pending.assisted;wrong=pending.wrong;practiceErrors=pending.errors||0;practiceHintLevel=pending.hints||0}
   if(d.applicationAttempt){
     ({assisted,wrong,practiceErrors,practiceHintLevel}=d.applicationAttempt);
   }
@@ -2612,7 +2613,7 @@ function endLessonApplication(){
   return true;
 }
 
-function legacyBeginPractice(id){gameRun=null;state.lessons[id]=true;save();mode='practice';current=makeQ(id,state.skills[id].level);resetQ();question()}
+function legacyBeginPractice(id){resumeSkillPractice(id)}
 function legacyResetQ(){selected=null;assisted=false;wrong=false;finished=false;tapped=new Set();fractions=new Set();distribution=Array(current.b||0).fill(0);traceCount=0}function obj(i,click=true){return click?`<button class="object" id="obj${i}" onclick="touchApple(${i})" aria-label="تفاحة ${ar(i+1)}">${img('apple')}</button>`:img('apple')}
 function legacyScene(){let q=current;if(mode!=='practice'){if(q.kind==='count')return Array.from({length:q.n},()=>img('apple','example-art')).join('');if(['add','subtract','multiply','divide'].includes(q.kind))return '';if(q.kind==='write')return '<p class="muted">اختر رمز العدد المكتوب بالكلمات.</p>';}switch(q.kind){case'count':return Array.from({length:q.n},(_,i)=>obj(i)).join('');case'write':return `<div class="canvas-box"><div class="trace"><span>${mode==='practice'&&q.l===1?ar(q.n):''}</span><canvas id="trace" width="360" height="340" aria-label="لوحة تدريب على كتابة العدد"></canvas></div><button class="soft" onclick="clearTrace()">امسح وأعد الكتابة</button><small>تدريب حر؛ الاختيار أدناه هو الجزء المصحح آليًا.</small></div>`;case'add':return `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%">${[q.a,q.b].map((n,j)=>`<div class="group">${img('basket','basket-img')}${Array.from({length:n},(_,i)=>obj(i+(j?q.a:0))).join('')}</div>`).join('')}</div><div class="group" id="merged" style="width:100%;max-width:420px;min-height:85px" aria-label="سلة المجموع">${img('basket','basket-img')}<span id="mergeApples" style="display:flex;flex-wrap:wrap;justify-content:center;z-index:1"></span><small id="mergeHint" style="z-index:1">سلة المجموع</small></div>`;case'subtract':return Array.from({length:q.a},(_,i)=>obj(i)).join('');case'multiply':return Array.from({length:q.a},()=>`<div class="group">${img('basket','basket-img')}${Array.from({length:q.b},()=>obj(0,false)).join('')}</div>`).join('');case'divide':return `<div style="width:100%;text-align:center">متبقّي للتوزيع: <b id="remain">${ar(q.a)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%">${Array.from({length:q.b},(_,i)=>`<button class="group" onclick="give(${i})" aria-label="أضف تفاحة إلى السلة ${ar(i+1)}">${img('basket','basket-img')}<span id="basket${i}" style="display:flex;flex-wrap:wrap;justify-content:center;z-index:1"></span><strong id="basketN${i}" style="z-index:1">٠</strong></button>`).join('')}</div><button class="outline" onclick="resetDistribution()">إعادة التوزيع</button>`;case'fraction':return `<div class="fraction-disc">${Array.from({length:q.d},(_,i)=>{let ang=-Math.PI/2+2*Math.PI*(i+.5)/q.d;return `<img id="sector${i}" src="${A[`f${q.d}_${i}_${mode!=='practice'&&i<q.n?1:0}`]}" alt="">${mode!=='practice'?'':`<button class="sector-label" style="left:${50+29*Math.cos(ang)}%;top:${50+29*Math.sin(ang)}%" onclick="shade(${i})" aria-label="الجزء ${ar(i+1)}">${ar(i+1)}</button>`}`}).join('')}</div>`;case'identify':return img(q.art,'large-art','الشكل المطلوب تحديد اسمه')}}
 function legacyQuestion(){screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="panel"><div class="qtop"><button class="outline" onclick="goMap()">↩ شجرتي</button><span class="pill">${mode!=='practice'?`${mode==='diagnosis'?'الاختبار القبلي':'الاختبار البعدي'} · ${ar(di+1)} / ${ar(assessmentRun.items.length)}`:title+' · المستوى '+ar(k.level)}</span></div><div class="progress"><i style="width:${mode!=='practice'?(di+1)/assessmentRun.items.length*100:Math.min(100,((k.level-1)*3+k.streak+1)/9*100)}%"></i></div><div class="question"><h2>${q.prompt}</h2><p class="sub">${mode==='practice'?q.sub:assessmentInstruction(q)}</p>${q.eq?`<div class="math">${q.eq}</div>`:''}<div class="scene" id="scene">${scene()}</div><p id="actionInfo" class="muted" aria-live="polite"></p><div class="choices">${q.options.map((v,i)=>`<button class="choice" id="ch${i}" onclick="choose(${i})">${typeof v==='number'?ar(v):names[v]||`<span dir="ltr">${ar(v)}</span>`}</button>`).join('')}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div class="controls"><button id="check" class="primary" onclick="check()" disabled>تحقّق من إجابتي</button>${mode==='practice'?`<button id="hint" class="soft" onclick="hint()">؟ تلميح</button>`:''}<button id="next" class="primary hidden" onclick="nextQ()">${mode!=='practice'?(di+1===assessmentRun.items.length?'عرض النتيجة':'السؤال التالي'):'التحدّي التالي'} ←</button></div></div></section>`);if(q.kind==='write'&&mode==='practice')initTrace()}
@@ -2624,7 +2625,7 @@ showAction('');
 updateBaskets()}function shade(i){if(finished)return;if(fractions.has(i))fractions.delete(i);else fractions.add(i);$('sector'+i).src=A[`f${current.d}_${i}_${fractions.has(i)?1:0}`];showAction(`الأجزاء الملوّنة: ${ar(fractions.size)}`);tone()}function legacyChoose(i){if(finished)return;selected=i;current.options.forEach((_,j)=>$('ch'+j).classList.toggle('selected',i===j));$('check').disabled=false}function feedback(t,type){let f=$('feedback');f.textContent=t;f.className='feedback '+type}
 function legacySimOK(){let q=current;switch(q.kind){case'count':return tapped.size===q.n;case'add':return tapped.size===q.a+q.b;case'subtract':return tapped.size===q.b;case'divide':return distribution.every(n=>n===q.a/q.b);case'fraction':return fractions.size===q.n;default:return true}}function legacyCheck(){if(selected===null||finished)return;let q=current,k=state.skills[q.id],ok=q.options[selected]===q.answer&&(mode!=='practice'||simOK());if(mode!=='practice'){assessmentRun.answers.push({id:q.id,correct:ok,prompt:q.prompt,detail:q.eq||'',kind:q.kind,art:q.art,n:q.n,d:q.d,chosen:assessmentLabel(q.options[selected]),expected:assessmentLabel(q.answer),
 error:ok?null:supportFinding(q,q.options[selected])?.code||'unknown',support:ok?null:(supportFinding(q,q.options[selected])?.code||defaultSupport(q)||null)});if(!ok)recordError(q.id,supportFinding(q,q.options[selected]));save();finished=true;current.options.forEach((_,i)=>$('ch'+i).disabled=true);feedback('تم تسجيل إجابتك. انتقل إلى السؤال التالي.','hint');$('check').classList.add('hidden');$('next').classList.remove('hidden');return}k.attempts++;if(!ok){wrong=true;k.streak=0;if(!k.mastered)k.level=Math.max(1,k.level-1);save();$('ch'+selected).classList.add('wrong');feedback(q.options[selected]===q.answer?'الاختيار صحيح، لكن أكمل المحاكاة أولًا.':'جرّب مرة أخرى؛ فكّر في الكميات أو استخدم التلميح.','bad');tone(false);return}k.correct++;state.points+=assisted||wrong?1:3;let earned=false;if(!assisted&&!wrong&&!k.mastered){k.streak++;if(k.streak>=3){k.streak=0;if(k.level<3)k.level++;else{k.mastered=true;earned=true;state.pendingAudioGrowth={...state.pendingAudioGrowth,[q.id]:'fruit'}}}}save();endQ(true,earned?'ما شاء الله! نمت ثمرة جديدة على شجرتك!':assisted||wrong?'أحسنت المثابرة! لنجرّب سؤالًا مستقلًا جديدًا.':'ما شاء الله! إجابة صحيحة، استمر!');if(earned)celebrate()}
-function endQ(ok,msg){finished=true;feedback(msg,ok?'good':'hint');current.options.forEach((_,i)=>{$('ch'+i).disabled=true});if(ok)$('ch'+selected).classList.add('correct');$('check').classList.add('hidden');if($('hint'))$('hint').classList.add('hidden');$('next').classList.remove('hidden');tone(ok);speak(msg)}function nextQ(){if(mode==='practice'&&endLessonApplication())return;if(mode!=='practice'){di++;if(di>=assessmentRun.items.length){finishAssessment();return}current=assessmentRun.items[di]}else current=makeQ(current.id,state.skills[current.id].level);resetQ();question()}function celebrate(){for(let i=0;i<25;i++){let e=document.createElement('i');e.className='confetti';e.style.left=rnd(5,95)+'%';e.style.background=pick(['#86a56d','#e1aa4e','#4e744c']);e.style.setProperty('--dx',rnd(-90,90)+'px');e.style.animationDelay=rnd(0,40)/100+'s';document.body.append(e);setTimeout(()=>e.remove(),2000)}}
+function endQ(ok,msg){finished=true;feedback(msg,ok?'good':'hint');current.options.forEach((_,i)=>{$('ch'+i).disabled=true});if(ok)$('ch'+selected).classList.add('correct');$('check').classList.add('hidden');if($('hint'))$('hint').classList.add('hidden');$('next').classList.remove('hidden');tone(ok);speak(msg)}function nextQ(){if(mode==='practice'&&endLessonApplication())return;if(mode!=='practice'){di++;if(di>=assessmentRun.items.length){finishAssessment();return}current=assessmentRun.items[di]}else {continuePracticeRound(current.id);return}resetQ();question()}function celebrate(){for(let i=0;i<25;i++){let e=document.createElement('i');e.className='confetti';e.style.left=rnd(5,95)+'%';e.style.background=pick(['#86a56d','#e1aa4e','#4e744c']);e.style.setProperty('--dx',rnd(-90,90)+'px');e.style.animationDelay=rnd(0,40)/100+'s';document.body.append(e);setTimeout(()=>e.remove(),2000)}}
 
 const journeyBadges = [
   {title:'مستكشف الجذور', art:'leaf', criterion:'اكتشف نقطة بدايتك', earned:()=>diagnosticReady()},
@@ -2707,7 +2708,7 @@ function report(){
     <section class="panel report-section">
       <h2 id="overall-progress">تقدّمي في الرحلة</h2>
       <div class="achievement-progress">
-        ${[['initial','إتقان أولي'],['confirmed','إتقان مؤكّد']].map(([status,label])=>`<div>
+        ${[['initial','أتقدّم باستقلال'],['confirmed','مهارات متقنة']].map(([status,label])=>`<div>
           <label for="skills-${status}">${label} · ${ar(countStatus(status))} من ${ar(skills.length)}</label>
           <progress id="skills-${status}" max="${skills.length}" value="${countStatus(status)}"></progress>
         </div>`).join('')}
@@ -2715,11 +2716,11 @@ function report(){
     </section>
     <section class="report-section"><h2>مهاراتي الرياضية</h2>
       <div class="report achievement-skill-grid">${skills.map(([id,title,,art])=>{
-        const k=state.skills[id],status=evaluationOf(id),streak=k.streak||0;
+        const k=state.skills[id],status=evaluationOf(id),streak=masteryProgress(id);
         return `<article class="report-card"><div class="achievement-skill-title">
           ${A[art]?img(art,'achievement-icon',''):`<span class="achievement-icon" aria-hidden="true">${art}</span>`}<h3>${title}</h3>
         </div><span class="evaluation-badge evaluation-${status}">${friendly[status]||evaluationLevels[status].label}</span>
-        ${k.mastered?'<p>أكملت تحدّيات الإتقان ✓</p>':`<label for="skill-progress-${id}">المستوى ${ar(k.level)} · ${ar(streak)} من ٣ أنماط مستقلة</label>
+        ${k.mastered?'<p>أكملت تحدّيات الإتقان ✓</p>':`<label for="skill-progress-${id}">${masteryStatus(id)}</label>
           <progress id="skill-progress-${id}" max="3" value="${streak}"></progress>`}
         <button class="soft" aria-label="${k.mastered?'راجع':'تابع'} ${title}" onclick="startSkill('${id}')">${k.mastered?'راجع المهارة':'تابع التعلّم'}</button></article>`;
       }).join('')}</div>
@@ -2962,13 +2963,13 @@ function methodPage() {
     <h2>التصميم التعليمي وفق نموذج ADDIE</h2>
     <div class="method-grid">
       <article><h3>١ · التحليل</h3><p>يستكشف الطفل نقطة بدايته بتسعة أسئلة قصيرة، سؤال لكل مهارة، مع ما لا يزيد عن ثلاثة أسئلة تحقق إضافية بحسب إجاباته. توجه النتيجة مسار التعلم دون أن تُعد دليلًا على الإتقان.</p></article>
-      <article><h3>٢ · التصميم</h3><p>تتكون الدروس من خمس مراحل: الاكتشاف والفهم والتجربة والتطبيق والإتقان. يحدد التشخيص نقطة البداية المناسبة منها، ويتدرج التدريب عبر ثلاثة مستويات لكل مهارة، مع إتاحة مراجعة الأساس.</p></article>
+      <article><h3>٢ · التصميم</h3><p>تتكون الدروس من خمس مراحل: الاكتشاف والفهم والتجربة والتطبيق والإتقان. يحدد التشخيص نقطة البداية المناسبة منها، وتُقدّم التحديات في جولات قصيرة، مع إتاحة مراجعة الأساس واستكمال التقدّم لاحقًا.</p></article>
       <article><h3>٣ · التطوير</h3><p>تضم الدروس أنشطة مثل عدّ العناصر باللمس، ودفع قيمة مشتريات، وتوزيع علب العصير، واختيار حصص من الشوكولاتة. يمكن الاستماع إلى النص عند توفر قارئ صوتي عربي في الجهاز.</p></article>
       <article><h3>٤ · التنفيذ</h3><p>يكتشف الطفل نقطة بدايته، ثم يبدأ خطة تعلم مناسبة له ويختار من شجرة المعرفة ما يريد مراجعته. يكسب نقاطًا خلال التدريب، وتظهر ثمار الإتقان والشارات في «إنجازاتي».</p></article>
       <article><h3>٥ · التقييم</h3><p>تعطي التدريبات تغذية راجعة فورية. تُظهر إنجازات الطفل تقدمه في المهارات وأدلة تطبيقه المستقل، ويُتحقق من الإتقان داخل تحديات كل مهارة دون اختبار ختامي إلزامي.</p></article>
     </div>
     <h2>كيف يتكيّف التدريب؟</h2>
-    <p>يقترح البرنامج نشاطًا علاجيًا عند رصد نمط مثل تبديل الآحاد والعشرات أو اختيار ناتج العملية الأخرى، وعند تكرار الخطأ يقترح مراجعة مفتوحة للمهارة. تُعامل هذه المؤشرات بوصفها ملاحظات من التفاعل، وقد يكون للخطأ أكثر من سبب. قد تنخفض صعوبة التحدي التالي إذا لم يتوفر نشاط مناسب. ترفع ثلاث إجابات صحيحة مستقلة في ثلاثة أنماط مختلفة مستوى المهارة، وتظهر ثمرة عند تحقيق الشرط في المستوى الأعلى. تعرض المساعدة خمس درجات عند الطلب، من سؤال يوجّه التفكير إلى نشاط علاجي مستقل. تكسب الإجابة المستقلة الصحيحة ثلاث نقاط؛ والإجابة بمساعدة أو بعد محاولة خاطئة نقطة واحدة. يعرض سجل الأداء هذه الحالات، ويحتسب الحل المستقل من المحاولة الأولى فقط ضمن سلسلة الإتقان.</p>
+    <p>يقترح البرنامج نشاطًا علاجيًا عند رصد نمط مثل تبديل الآحاد والعشرات أو اختيار ناتج العملية الأخرى، وعند تكرار الخطأ يقترح مراجعة مفتوحة للمهارة. تُعامل هذه المؤشرات بوصفها ملاحظات من التفاعل، وقد يكون للخطأ أكثر من سبب. قد تنخفض صعوبة التحدي التالي إذا لم يتوفر نشاط مناسب. تظهر ثمرة الإتقان بعد ثلاثة تحديات مختلفة تُحل باستقلال، في سياقين على الأقل، بينها تحدٍ بصعوبة مناسبة. لا يمحو الخطأ أدلة الإتقان السابقة. تعرض المساعدة خمس درجات عند الطلب، من سؤال يوجّه التفكير إلى نشاط علاجي مستقل. تكسب الإجابة المستقلة الصحيحة ثلاث نقاط؛ والإجابة بمساعدة أو بعد محاولة خاطئة نقطة واحدة. يعرض سجل الأداء هذه الحالات، ويحتسب الحل المستقل من المحاولة الأولى في تحدٍ جديد فقط ضمن أدلة الإتقان.</p>
     <div class="controls"><button class="primary" onclick="startDiag()">عرض خطتي التعليمية</button><button class="outline" onclick="goMap()">العودة إلى شجرتي</button></div>
   </section>`);
 }
@@ -2983,7 +2984,16 @@ const opts=(answer,others)=>shuffle([...new Set([answer,...others])]);
 const item=(key,n,cls='miniart')=>Array.from({length:n},()=>img(key,cls)).join('');
 const fractionOpts=(n,d)=>opts(n+'/'+d,[d+'/'+n,(n===1?2:1)+'/'+d,n+'/'+(d+1)]);
 const worldLabels=['أكتشف','أفكّر','أطبّق','أتحدّى'];
-function makeQ(id,l,diagnostic=false){if(diagnostic)return originalMakeQ(id,l,true);let k=state.skills[id];k.turn=(k.turn||0);let v=k.turn++%4;save();return modernQ(id,l,v)}
+function makeQ(id,l,diagnostic=false){
+  if(diagnostic)return originalMakeQ(id,l,true);
+  const k=state.skills[id];k.turn=k.turn||0;let q;
+  for(let i=0;i<32;i++){
+    q=modernQ(id,l,k.turn++%4);
+    if(!(k.completedPracticeKeys||[]).includes(practiceEvidenceKey(q))&&
+       !(k.assistedPracticeKeys||[]).includes(practiceEvidenceKey(q)))break;
+  }
+  return q;
+}
 function numberCardChoices(n){
   const reversed=Number(String(n).split('').reverse().join(''));
   if(n<10||reversed===n)return numberOptions(n);
@@ -3117,7 +3127,7 @@ function practiceInstruction(q) {
   };
   return q.sub || instructions[q.sceneType] || (q.format.startsWith('visual')?'قارن الرسوم، والمس الرسم الذي يطابق الوصف.':'استخدم البطاقات ولوحة الأرقام للإجابة.');
 }
-function question(){if(!current.modern){originalQuestion();narrateQuestion();return}screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="mission-shell"><div class="mission-top"><button class="outline" onclick="goMap()">↩ شجرتي</button><div class="mission-title"><span>${title}</span><b>${q.context}</b></div>${lessonFlow?.application?'<button class="outline" onclick="reviewLessonExperiment()">→ راجع التجربة</button>':''}</div>${lessonFlow?.id===q.id?`<div class="mission-lesson-progress">${lessonPhaseBar(lessonFlow.stage)}</div>`:''}<div class="mission-progress"><span>المستوى ${ar(k.level)} / ٣</span><div class="progress"><i style="width:${Math.min(100,((k.level-1)*3+k.streak)/9*100)}%"></i></div><span>${ar(state.points)} نقطة</span></div><div class="mission-body"><article class="mission-task"><div class="eyebrow">${lessonFlow?.application?'تطبيق مستقل · مثال جديد':`${worldLabels[q.v]} · تحدّي ${ar(q.v+1)}`}</div><h2>${q.prompt}</h2><p class="sub">${practiceInstruction(q)}</p><div id="scene" class="live-stage">${newScene(q)}</div>${q.eq?`<div class="equation-display" dir="ltr">${q.eq}</div>`:''}<p id="actionInfo" aria-live="polite" class="muted"></p></article><aside class="mission-answer"><span class="eyebrow">مساحة الإجابة</span><h3>${q.format==='keypad'?'اكتب الناتج':q.format==='order'?'رتّب البطاقات':q.format==='build'?'اختر الأجزاء في المشهد':q.format==='line'?'اختر نقطة على المسار':'اختر الإجابة'}</h3><div id="answers">${answerMarkup(q)}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div>${hintRegion()}<div id="practiceSupport"></div><div class="mission-actions"><button id="check" class="primary" onclick="check()" ${q.format==='build'?'':'disabled'}>تحقّق من إجابتي</button><button id="next" class="primary hidden" onclick="nextQ()">${lessonFlow?.application?'أتقن':'التحدّي التالي'} ←</button></div></aside></div></section>`);if(q.sceneType==='trace')initTrace();narrateQuestion()}
+function question(){if(!current.modern){originalQuestion();narrateQuestion();return}screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="mission-shell"><div class="mission-top"><button class="outline" onclick="goMap()">↩ شجرتي</button><div class="mission-title"><span>${title}</span><b>${q.context}</b></div>${lessonFlow?.application?'<button class="outline" onclick="reviewLessonExperiment()">→ راجع التجربة</button>':`<button class="outline" onclick="startSkill('${q.id}',true)">راجع الشرح</button>`}</div>${lessonFlow?.id===q.id?`<div class="mission-lesson-progress">${lessonPhaseBar(lessonFlow.stage)}</div>`:''}<div class="mission-progress"><span>${masteryStatus(q.id)}</span><div class="progress"><i style="width:${masteryProgress(q.id)/3*100}%"></i></div><span>${ar(state.points)} نقطة</span></div><div class="mission-body"><article class="mission-task"><div class="eyebrow">${lessonFlow?.application?'تطبيق مستقل · مثال جديد':`تحدّي ${ar(Math.min(3,(state.practiceSessions[q.id]||0)+1))} من ٣`}</div><h2>${q.prompt}</h2><p class="sub">${practiceInstruction(q)}</p><div id="scene" class="live-stage">${newScene(q)}</div>${q.eq?`<div class="equation-display" dir="ltr">${q.eq}</div>`:''}<p id="actionInfo" aria-live="polite" class="muted"></p></article><aside class="mission-answer"><span class="eyebrow">مساحة الإجابة</span><h3>${q.format==='keypad'?'اكتب الناتج':q.format==='order'?'رتّب البطاقات':q.format==='build'?'اختر الأجزاء في المشهد':q.format==='line'?'اختر نقطة على المسار':'اختر الإجابة'}</h3><div id="answers">${answerMarkup(q)}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div>${hintRegion()}<div id="practiceSupport"></div><div class="mission-actions"><button id="check" class="primary" onclick="check()" ${q.format==='build'?'':'disabled'}>تحقّق من إجابتي</button><button id="next" class="primary hidden" onclick="nextQ()">${lessonFlow?.application?'أتقن':'التحدّي التالي'} ←</button></div></aside></div></section>`);if(q.sceneType==='trace')initTrace();checkpointPractice();storeStudent(state);narrateQuestion()}
 function choose(i){if(!current.modern){originalChoose(i);return}if(finished)return;selected=i;current.options.forEach((_,j)=>{$('ch'+j)?.classList.toggle('selected',i===j);$('ch'+j)?.classList.remove('wrong')});$('check').disabled=false;tapSound();if(typeof current.options[i]==='number')experienceAudio.number(current.options[i])}
 function tapSound(){experienceAudio.effect('move')}
 function payCoin(n){if(finished||payment.length>=60)return;payment.push(n);refreshPay();experienceAudio.effect('coin');experienceAudio.number(n)}function undoPay(){if(finished)return;payment.pop();refreshPay()}function refreshPay(){
@@ -3659,11 +3669,34 @@ function assessmentSupport(pre,post){
     <div id="assessmentSupport"></div></section>`;
 }
 
-function awardPractice(id,variant,helped,retried=false,context='practice'){const badgesBefore=journeyBadges.filter(b=>b.earned()).length;const k=state.skills[id];k.attempts++;k.correct++;
-const category=helped?'assistedCorrect':retried?'retriedCorrect':'independentCorrect';
-k[category]=(k[category]||0)+1;
-const independent=!helped&&!retried;
-state.points+=independent?3:1;let earned=false;if(independent&&!k.mastered){k.formats=[...new Set([...(k.formats||[]),variant])];k.streak=k.formats.length;if(k.streak>=3){k.formats=[];k.streak=0;if(k.level<3)k.level++;else{k.mastered=true;earned=true;state.pendingAudioGrowth={...state.pendingAudioGrowth,[id]:'fruit'}}}}if(independent)rememberIndependent(id,context);k.growth=branchGrowth(id);if(journeyBadges.filter(b=>b.earned()).length>badgesBefore)experienceAudio.effect('badge');save();return earned}
+function awardPractice(id,variant,helped,retried=false,context='practice',key=null,level=1){
+  const badgesBefore=journeyBadges.filter(b=>b.earned()).length,k=state.skills[id];
+  k.attempts++;k.correct++;
+  k.completedPracticeKeys=k.completedPracticeKeys||[];
+  k.assistedPracticeKeys=k.assistedPracticeKeys||[];
+  k.masteryEvidence=k.masteryEvidence||[];
+  const repeated=key&&k.completedPracticeKeys.includes(key);
+  const previouslyHelped=key&&k.assistedPracticeKeys.includes(key);
+  const independent=!helped&&!retried&&!previouslyHelped&&!repeated&&Boolean(key);
+  const category=independent?'independentCorrect':helped||previouslyHelped?'assistedCorrect':'retriedCorrect';
+  k[category]=(k[category]||0)+1;
+  if(key&&!repeated)k.completedPracticeKeys.push(key);
+  if(!repeated)state.points+=independent?3:1;
+  let earned=false;
+  if(independent){
+    const place=context.replace(/^(practice|game):/,'');
+    k.masteryEvidence.push({key,context:place,variant,level:Number(level)||1,date:new Date().toISOString()});
+    k.level=Math.max(k.level,2);
+    if(!k.mastered&&masterySatisfied(id)){
+      k.mastered=true;earned=true;state.pendingAudioGrowth={...state.pendingAudioGrowth,[id]:'fruit'};
+    }
+    rememberIndependent(id,context);
+  }
+  k.growth=branchGrowth(id);
+  if(journeyBadges.filter(b=>b.earned()).length>badgesBefore)experienceAudio.effect('badge');
+  save();return earned;
+}
+
 function check(){if(!current.modern){originalCheck();return}if(finished)return;let q=current,k=state.skills[q.id],value=q.format==='keypad'?(inputValue?Number(inputValue):null):q.format==='order'?ordered.join(','):q.format==='build'?built.size:q.options[selected];if(value===null||value===undefined)return;const simulationOK=simOK();
 if(value!==q.answer||!simulationOK){
   const unequal=q.sceneType==='share'&&!q.openShelves&&distribution.reduce((sum,n)=>sum+n,0)===q.a&&distribution.some(n=>n!==distribution[0]);
@@ -3678,8 +3711,6 @@ if(value!==q.answer||!simulationOK){
   practiceErrors++;
   trackAdaptiveResponse(hintContext(),false,value,finding,assisted,true);
   wrong=true;
-  k.streak=0;
-  k.formats=[];
   const fallback=defaultSupport(q);
   const suggestion=finding||(practiceErrors>=2&&fallback?{code:fallback,note:'جرّب هذا النشاط، ثم عُد إلى التحدّي.'}:null);
   if(!suggestion&&!k.mastered&&(!fallback||practiceErrors>=2))k.level=Math.max(1,k.level-1);
@@ -3693,7 +3724,7 @@ if(value!==q.answer||!simulationOK){
 $('practiceSupport').innerHTML='';
 if(practiceErrors===0&&!assisted)k.independentAttempts=(k.independentAttempts||0)+1;
 trackAdaptiveResponse(hintContext(),true,value,null,assisted,wrong);
-const earned=awardPractice(q.id,q.v,assisted,wrong,'practice:'+q.context);finished=true;document.querySelectorAll('.mission-body button').forEach(b=>b.disabled=true);$('check').classList.add('hidden');$('hint').classList.add('hidden');$('next').classList.remove('hidden');$('next').disabled=false;let msg=earned?'ما شاء الله! نمت ثمرة جديدة على شجرتك!':assisted?'أحسنت الحلّ بمساعدة. جرّب التحدّي التالي باستقلال.':wrong?'أكملت الحلّ بعد إعادة المحاولة.':'أحسنت! حللت التحدّي باستقلال.';feedback(msg,'good');experienceAudio.feedback(earned?'mastery':wrong?'retrySuccess':'correct');if(earned)celebrate()}
+const earned=awardPractice(q.id,q.v,assisted,wrong,'practice:'+q.context,practiceEvidenceKey(q),lessonFlow?.application?1:q.l);finished=true;delete state.practicePending[q.id];state.practiceSessions[q.id]=(state.practiceSessions[q.id]||0)+1;save();document.querySelectorAll('.mission-body button').forEach(b=>b.disabled=true);$('check').classList.add('hidden');$('hint').classList.add('hidden');$('next').classList.remove('hidden');$('next').disabled=false;let msg=earned?'ما شاء الله! نمت ثمرة جديدة على شجرتك!':assisted?'أحسنت الحلّ بمساعدة. جرّب التحدّي التالي باستقلال.':wrong?'أكملت الحلّ بعد إعادة المحاولة.':'أحسنت! حللت التحدّي باستقلال.';feedback(msg,'good');experienceAudio.feedback(earned?'mastery':wrong?'retrySuccess':'correct');if(earned)celebrate();if(!lessonFlow?.application&&(k.mastered||state.practiceSessions[q.id]>=3))$('next').textContent='إنهاء الجولة ←'}
 // New assessment item structure: no hint or interactive manipulation, equivalent templates.
 function assessmentItem(id,variant){if(variant===0){let q=originalMakeQ(id,2,true);if(['add','subtract','multiply','divide'].includes(q.kind)){q.prompt='ما ناتج العملية؟';q.sub=''}return q}let q=originalMakeQ(id,2,true);if(['add','subtract','multiply','divide'].includes(q.kind)){q.prompt='ما ناتج العملية؟';q.sub=''}if(id==='numbers'){q.kind='assessText';q.prompt=`أي عدد يأتي بعد ${ar(q.n)}؟`;q.answer=q.n+1;q.options=numberOptions(q.answer);q.sub=''}if(id==='writing'){q.kind='assessText';q.prompt='أي عدد يتكوّن من عشرتين وثلاثة آحاد؟';let n=rnd(21,29);q.prompt=`أي عدد يتكوّن من عشرتين و${ar(n%10)} آحاد؟`;q.answer=n;q.options=numberOptions(n);q.sub=''}return q}
 function scene(){if(current.modern)return newScene(current);if(current.kind==='assessText')return '';return originalScene()}
@@ -3872,6 +3903,80 @@ function diagnosticResults(){
   }).join('');
   render('<section class="panel center"><h2>أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p>هذه نقطة بدايتك، وليست حكمًا نهائيًا على مستواك. تنمو شجرتك عندما تتقن المهارات بالتدريب.</p>'+
     '<div class="controls"><button class="primary" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
+}
+
+
+/* A short, cumulative mastery journey; previous fruits remain intact. */
+function practiceEvidenceKey(q){
+  return JSON.stringify(['practice',q.id,q.sceneType,q.format,q.prompt,q.eq,q.a,q.b,q.n,q.d,q.e,q.art,q.description,q.answer]);
+}
+function gameEvidenceKey(d,id){
+  const purchased=d.order?.map((count,i)=>[count,d.prices?.[i]]).filter(([count])=>count>0)||[];
+  const fields={numbers:[d.target],writing:[d.codes?.slice().sort((a,b)=>a-b)],add:[purchased],subtract:d.type==='add'?[d.bill,d.order.reduce((sum,count,i)=>sum+count*d.prices[i],0)]:[d.products,d.stock,d.order],
+    multiply:[d.rows,d.cols],divide:[d.type,d.groups,d.capacity,d.stock],fractions:[d.parts,d.share],shapes:[d.design],solids:[d.model?.kind]};
+  return JSON.stringify(['game',id,d.type,fields[id]]);
+}
+function checkpointGameAssistance(){
+  if(screen!=='gameMission'||!gameRun?.mission)return;
+  const d=gameRun.mission;
+  const flag=(id)=>{const k=state.skills[id],key=gameEvidenceKey(d,id);k.assistedPracticeKeys=k.assistedPracticeKeys||[];if(!k.assistedPracticeKeys.includes(key))k.assistedPracticeKeys.push(key)};
+  if(d.type==='add'){
+    for(const id of ['add','subtract']){const part=d.evidence?.[id];if(part&&(part.hintLevel||part.usedSupport||part.retried))flag(id)}
+  }else if(d.hintLevel||d.usedSupport||d.mistake)flag(gameRun.skill);
+}
+function masterySatisfied(id){
+  const evidence=state.skills[id].masteryEvidence||[];
+  return new Set(evidence.map(e=>e.key)).size>=3&&new Set(evidence.map(e=>e.context)).size>=2&&evidence.some(e=>e.level>=2);
+}
+function masteryProgress(id){
+  const k=state.skills[id];
+  return k.mastered?3:Math.min(2,(k.masteryEvidence||[]).length);
+}
+function masteryStatus(id){
+  const k=state.skills[id],e=k.masteryEvidence||[];
+  if(k.mastered)return 'أتقنت المهارة ✓';
+  if(e.length>=3&&new Set(e.map(x=>x.context)).size<2)return 'أحتاج تحديًا في موقف آخر';
+  if(e.length>=3&&!e.some(x=>x.level>=2))return 'أحتاج تحديًا أصعب قليلًا';
+  return ar(Math.min(3,e.length))+' من ٣ تحديات مستقلة';
+}
+function checkpointPractice(){
+  if(typeof current==='undefined'||!current?.modern||mode!=='practice'||screen!=='question')return;
+  const k=state.skills[current.id];if(!k)return;
+  const key=practiceEvidenceKey(current);
+  if(finished||(k.completedPracticeKeys||[]).includes(key)){delete state.practicePending[current.id];return}
+  if(assisted||wrong){
+    k.assistedPracticeKeys=k.assistedPracticeKeys||[];
+    if(!k.assistedPracticeKeys.includes(key))k.assistedPracticeKeys.push(key);
+  }
+  state.practicePending[current.id]={q:current,assisted:Boolean(assisted),wrong:Boolean(wrong),errors:practiceErrors||0,hints:practiceHintLevel||0,application:Boolean(lessonFlow?.application)};
+}
+function resumeSkillPractice(id,newRound=false){
+  gameRun=null;mode='practice';
+  const pending=state.practicePending[id];
+  if(newRound)state.practiceSessions[id]=0;
+  if(!pending&&(state.practiceSessions[id]||0)>=3&&!newRound){practiceBreak(id);return}
+  state.lessons[id]=true;
+  lessonFlow=null;
+  current=pending?.q||makeQ(id,state.skills[id].level);
+  resetQ();
+  if(pending){
+    assisted=pending.assisted;wrong=pending.wrong;practiceErrors=pending.errors||0;practiceHintLevel=pending.hints||0;
+    if(pending.application)lessonFlow={id,stage:3,placed:[],counts:[],application:true,applicationQuestion:current};
+  }
+  question();
+}
+function continuePracticeRound(id){
+  if(state.skills[id].mastered||(state.practiceSessions[id]||0)>=3){practiceBreak(id);return}
+  resumeSkillPractice(id);
+}
+function practiceBreak(id){
+  screen='practiceBreak';mode='practice';current=null;lessonFlow=null;delete state.practicePending[id];
+  const k=state.skills[id],n=state.practiceSessions[id]||0,wasMastered=k.mastered;
+  state.practiceSessions[id]=0;save();
+  render('<section class="panel center"><h2>'+(wasMastered?'ما شاء الله! أتقنت المهارة 🌿':'أحسنت! انتهت جولتك القصيرة 🌱')+'</h2><p>'+
+    (wasMastered?'نمت ثمرة الإتقان على شجرتك. يمكنك الانتقال إلى مهارة أخرى أو المراجعة لاحقًا.':'أنجزت '+ar(n)+' تحديات. حفظنا تقدّمك، ويمكنك المتابعة وقتما تشاء.')+
+    '</p><p>'+masteryStatus(id)+'</p><div class="controls"><button class="primary" onclick="goMap()">شجرتي ←</button>'+
+    '<button class="soft" onclick="gamesPage()">العب في موقف آخر</button><button class="outline" onclick="resumeSkillPractice(\''+id+'\',true)">'+(wasMastered?'راجع المهارة':'جولة جديدة')+'</button><button class="outline" onclick="report()">إنجازاتي</button></div></section>');
 }
 
 home();
