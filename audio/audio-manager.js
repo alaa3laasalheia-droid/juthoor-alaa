@@ -277,7 +277,7 @@ class AudioManager {
   }
 
   numberEntry(n){
-    return {id:n>=0&&n<=20?'number_'+String(n).padStart(2,'0'):undefined,text:String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])};
+    return {id:this.asset('number_'+String(n).padStart(2,'0'))?'number_'+String(n).padStart(2,'0'):undefined,text:String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])};
   }
 
   number(n,onStart){

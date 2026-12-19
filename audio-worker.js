@@ -1,10 +1,10 @@
 'use strict';
 
 const scope=new URL(self.registration.scope);
-const shellCache='juthoor-shell-v5:'+scope.pathname;
+const shellCache='juthoor-shell-v6:'+scope.pathname;
 // Keep Phase 01 downloads available under their original cache key.
 const recordingCache='juthoor-audio-v1:'+scope.pathname;
-const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js','audio/adaptive-hints.js'];
+const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js','audio/adaptive-hints.js','audio/diagnostic-audio.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(installAudioUpdate());

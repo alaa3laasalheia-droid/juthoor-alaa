@@ -3861,7 +3861,6 @@ function advanceDiagnostic(){
   diagnosticCountQueue=[];
   diagnosticCountActive=null;
   $('diag-prompt')?.focus({preventScroll:true});
-  readDiagnosticPrompt();
 }
 let diagnosticCountQueue=[],diagnosticCountActive=null;
 function diagnosticAudioMissing(){
@@ -3949,7 +3948,7 @@ function submitDiagnosticChoice(){
   $('diag-submit').classList.add('hidden');
   $('diag-next').classList.remove('hidden');
   experienceAudio.stopVoice();
-  experienceAudio.say([correct?{id:'correct_01',text:message}:{text:message}],{priority:7,assessmentSafe:true,unique:false,onMissing:diagnosticAudioMissing});
+
 }
 function diagnosticResults(){
   if(!diagnosticReady()){startDiag();return}
@@ -4049,4 +4048,4 @@ function practiceBreak(id){
 
 home();
 installAudioWorker();
-</script></body></html>
+</script><script src="./audio/diagnostic-audio.js"></script></body></html>

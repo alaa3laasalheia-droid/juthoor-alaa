@@ -1,0 +1,123 @@
+'use strict';
+// Use the recorded clips for the diagnostic without granting practice or mastery evidence.
+function diagPlay(items,options={}){
+  const fallback={diag_question:'السؤال',diag_check:'تحقّق من إجابتك',diag_sphere:'كرة'};
+  return experienceAudio.say(items.map(x=>typeof x==='string'?{id:x,text:fallback[x]}:x),{priority:5,assessmentSafe:true,unique:false,onMissing:diagnosticAudioMissing,onBlocked:diagnosticAudioMissing,...options});
+}
+const diagNum=n=>experienceAudio.numberEntry(n);
+function diagBindLabels(){
+  document.querySelectorAll('[data-diag-audio]').forEach(el=>{
+    const play=()=>diagPlay(el.dataset.diagAudio.split(' '));
+    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!el.disabled)play()});
+    el.addEventListener('focus',()=>{if(el.matches(':focus-visible')&&!el.disabled)play()});
+    if(!el.matches('button'))el.addEventListener('click',play);
+  });
+}
+function diagProgress(){
+  const index=state.diagnosticPending?.answers.length||0;
+  return index>=skills.length?['diag_followup','diag_question',diagNum(index-skills.length+1),'diag_out_of',diagNum(state.diagnosticPending.questions.length-skills.length)]:['diag_question',diagNum(index+1),'diag_out_of',diagNum(skills.length)];
+}
+function diagPrompt(q){
+  if(q.kind==='count')return ['diag_count_question'];
+  if(q.kind==='write')return ['diag_write_question',diagNum(q.n)];
+  if(q.kind==='assessText'){
+    if(q.id==='numbers')return ['diag_next_number',diagNum(q.n),'diag_choose'];
+    if(q.id==='writing')return ['diag_place_value',diagNum(q.answer%10),'diag_choose'];
+  }
+  if(q.eq){
+    const entries=['diag_operation_question'];
+    for(const t of normalizeDigits(q.eq).match(/\d+|[+−×÷=]/g)||[]){
+      if(/^\d+$/.test(t))entries.push(diagNum(Number(t)));
+      else if(JuthoorAudioManifest.symbols[t]){const [id,text]=JuthoorAudioManifest.symbols[t];entries.push({id,text});}
+    }
+    return [...entries,'diag_select_result'];
+  }
+  if(q.kind==='fraction')return ['diag_fraction_question','diag_select_fraction'];
+  if(q.kind==='identify')return [q.id==='shapes'?'diag_shape_question':'diag_solid_question','diag_select_name'];
+  return [{text:q.prompt},'diag_choose'];
+}
+readDiagnosticPrompt=function(withProgress=false){
+  if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
+  diagPlay([...(withProgress?diagProgress():[]),...diagPrompt(current),'diag_check']);
+};
+readDiagnosticChoice=function(i){
+  if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
+  const value=current.options[i];
+  if(value===undefined)return;
+  let entries;
+  if(typeof value==='number')entries=[diagNum(value)];
+  else if(names[value])entries=['diag_'+value];
+  else if(/^\d+\/\d+$/.test(value)){const [a,b]=value.split('/').map(Number);entries=[diagNum(a),'diag_fraction_over',diagNum(b)];}
+  else entries=[{text:String(value)}];
+  diagPlay(entries,{channel:'pronunciation',unique:true});
+};
+const makeDiagnosticQuestionOriginal=makeDiagnosticQuestion;
+makeDiagnosticQuestion=function(...args){
+  const q=makeDiagnosticQuestionOriginal(...args);
+  // Number 34 is only a distractor; use an available alternative for new runs until recorded.
+  if(q&&q.answer!==34&&q.options.includes(34)){
+    const substitute=[33,32,31,30,29,28].find(n=>!q.options.includes(n)&&n!==q.answer);
+    if(substitute!==undefined)q.options=q.options.map(v=>v===34?substitute:v);
+  }
+  return q;
+};
+diagnosticIntro=function(){
+  screen='diagnosticIntro';
+  const done=state.diagnosticPending?.answers?.length||0;
+  render('<section class="panel center"><h2 data-diag-audio="diag_welcome">🌱 اكتشف نقطة بدايتك</h2><p data-diag-audio="diag_welcome">هيّا نكتشف معًا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة!</p>'+
+    (done?'<p class="muted" data-diag-audio="diag_resume">حفظنا إجاباتك. يمكنك المتابعة من حيث توقفت.</p>':'')+
+    '<div class="controls"><button class="primary" data-diag-audio="'+(done?'diag_continue':'diag_start')+'" onclick="launchDiagnostic()">'+(done?'تابع رحلتي':'هيّا نبدأ')+' ←</button><button class="outline" data-diag-audio="diag_pause" onclick="goMap()">أكمل لاحقًا</button></div></section>',false);
+  experienceAudio.prepareActivity('question');
+  diagBindLabels();
+  diagPlay([done?'diag_resume':'diag_welcome',done?'diag_continue':'diag_start','diag_pause']);
+};
+const advanceDiagnosticOriginal=advanceDiagnostic;
+advanceDiagnostic=function(){
+  advanceDiagnosticOriginal();
+  if(screen!=='question'||mode!=='diagnosis'||!current?.diagnosticId)return;
+  $('audioToolbar')?.querySelector('[data-audio-replay]')?.remove();
+  const tag=(el,id)=>{if(el)el.dataset.diagAudio=id;};
+  tag(document.querySelector('.qtop button'),'diag_pause');
+  tag(document.querySelector('.question button[data-audio-replay]'),'diag_listen');
+  tag($('diag-submit'),'diag_check');tag($('diag-next'),'diag_continue');
+  const progress=document.querySelector('.qtop .pill');
+  progress?.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!finished)diagPlay(diagProgress());});
+  progress?.addEventListener('click',()=>{if(!finished)diagPlay(diagProgress());});
+  $('diag-prompt')?.addEventListener('click',()=>readDiagnosticPrompt());
+  document.querySelector('.question .sub')?.addEventListener('click',()=>readDiagnosticPrompt());
+  diagBindLabels();
+  readDiagnosticPrompt(true);
+};
+const submitDiagnosticOriginal=submitDiagnosticChoice;
+submitDiagnosticChoice=function(){
+  const before=state.diagnosticPending?.answers.length;
+  submitDiagnosticOriginal();
+  const run=state.diagnosticPending;
+  if(run&&run.answers.length===before+1&&finished){
+    const answer=run.answers.at(-1);
+    experienceAudio.stopVoice();
+    diagPlay([answer.correct?'diag_correct':'diag_incorrect','diag_continue'],{priority:7});
+  }
+};
+diagnosticResults=function(){
+  if(!diagnosticReady()){startDiag();return;}
+  screen='diagnosticResults';mode='practice';current=null;
+  const groups=[['foundation','🌱 مهارات سنكتشفها معًا'],['application','🌿 مهارات سنتدرّب عليها'],['challenge','⭐ مهارات سننتقل فيها إلى تحدّيات الإتقان']];
+  const overview=['diag_complete','diag_learning_plan','diag_tree_growth','diag_begin_journey','diag_first_activity'];
+  const sections=groups.map(([route,title])=>{
+    const entries=skills.filter(([id])=>diagnosticRoute(id)===route);
+    if(!entries.length)return '';
+    overview.push('diag_'+route,...entries.map(([id])=>'diag_skill_'+id));
+    return '<section class="panel report-section"><h2 data-diag-audio="diag_'+route+'">'+title+'</h2><div class="report achievement-skill-grid">'+entries.map(([id,label,,art])=>{
+      const mastered=state.skills[id].mastered;
+      return '<article class="report-card"><div class="achievement-skill-title">'+(A[art]?img(art,'achievement-icon',''):'<span class="achievement-icon" aria-hidden="true">'+art+'</span>')+
+        '<h3 data-diag-audio="diag_skill_'+id+'">'+label+'</h3></div><p data-diag-audio="'+(mastered?'diag_mastered':'diag_'+route)+'">'+(mastered?'أُتقنت ✓':route==='foundation'?'نكتشف المهارة معًا':route==='application'?'نتدرّب على المهارة':'ننتقل إلى تحديات الإتقان')+'</p>'+
+        '<button class="soft" data-diag-audio="'+(mastered?'diag_review_skill':'diag_start_activity')+'" onclick="startSkill(\''+id+'\')">'+(mastered?'راجع المهارة':'ابدأ النشاط')+' ←</button>'+
+        (route!=='foundation'&&!mastered?'<button class="outline" data-diag-audio="diag_review" onclick="startSkill(\''+id+'\',true)">راجع الشرح</button>':'')+'</article>';
+    }).join('')+'</div></section>';
+  }).join('');
+  render('<section class="panel center"><h2 data-diag-audio="diag_complete">أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p data-diag-audio="diag_learning_plan">اخترنا لك أنشطة تناسب مستواك، لتتعلّم خطوة بخطوة.</p><p data-diag-audio="diag_tree_growth">كلّما أتقنت مهارة، نمت شجرة معرفتك.</p>'+
+    '<div class="controls"><button class="primary" data-diag-audio="diag_begin_journey" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" data-diag-audio="diag_first_activity" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
+  diagBindLabels();
+  diagPlay(overview);
+};
