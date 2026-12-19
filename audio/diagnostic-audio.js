@@ -139,7 +139,7 @@ diagnosticResults=function(){
     const entries=skills.filter(([id])=>diagnosticRoute(id)===route);
     if(!entries.length)return '';
     overview.push('diag_'+route,...entries.map(([id])=>'diag_skill_'+id));
-    return '<section class="panel report-section"><h2 data-diag-audio="diag_'+route+'">'+title+'</h2><div class="report achievement-skill-grid">'+entries.map(([id,label,,art])=>{
+    return '<section class="panel report-section diag-plan-section"><h2 data-diag-audio="diag_'+route+'">'+title+'</h2><div class="report achievement-skill-grid">'+entries.map(([id,label,,art])=>{
       const mastered=state.skills[id].mastered;
       return '<article class="report-card"><div class="achievement-skill-title">'+(A[art]?img(art,'achievement-icon',''):'<span class="achievement-icon" aria-hidden="true">'+art+'</span>')+
         '<h3 data-diag-audio="diag_skill_'+id+'">'+label+'</h3></div><p data-diag-audio="'+(mastered?'diag_mastered':'diag_'+route)+'">'+(mastered?'أُتقنت ✓':route==='foundation'?'نكتشف المهارة معًا':route==='application'?'نتدرّب على المهارة':'ننتقل إلى تحديات الإتقان')+'</p>'+
@@ -150,5 +150,20 @@ diagnosticResults=function(){
   render('<section class="panel center"><h2>أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p>اخترنا لك أنشطة تناسب مستواك، لتتعلّم خطوة بخطوة.</p><p>كلّما أتقنت مهارة، نمت شجرة معرفتك.</p>'+
     '<div class="controls"><button class="primary" data-diag-audio="diag_begin_journey" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" data-diag-audio="diag_first_activity" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
   diagBindLabels();
+  if(!document.getElementById('diag-plan-card-effect')){
+    const style=document.createElement('style');style.id='diag-plan-card-effect';style.textContent=".diag-plan-section .report-card{\n  position:relative;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease;\n  box-shadow:0 3px 0 #d4dfcc,0 5px 11px #31503b14;\n}\n@media(hover:hover) and (pointer:fine){\n  .diag-plan-section .report-card:hover{\n    transform:translateY(-5px) scale(1.025);z-index:2;background:#fffdf3;border-color:#b5bd78;\n    box-shadow:0 5px 0 #b4c5a0,0 12px 24px #31503b2c,0 0 0 3px #e9ce792d,0 0 22px #e7c85b35;\n  }\n}\n.diag-plan-section .report-card:is(.is-touched,:active,:focus-within){\n  transform:translateY(-4px) scale(1.02);z-index:2;background:#fffdf3;border-color:#b5bd78;\n  box-shadow:0 5px 0 #b4c5a0,0 12px 24px #31503b2c,0 0 0 3px #e9ce792d,0 0 22px #e7c85b35;\n}\n@media(prefers-reduced-motion:reduce){.diag-plan-section .report-card{transition:none}.diag-plan-section .report-card:is(:hover,.is-touched,:active,:focus-within){transform:none}}\n";document.head.append(style);
+  }
+  // On touch screens keep the visual response long enough to be noticed.
+  document.querySelectorAll('.diag-plan-section .report-card').forEach(card=>{
+    let clearTouch;
+    card.addEventListener('pointerdown',event=>{
+      if(event.pointerType!=='touch')return;
+      document.querySelectorAll('.diag-plan-section .report-card.is-touched').forEach(other=>other.classList.remove('is-touched'));
+      card.classList.add('is-touched');
+      clearTimeout(clearTouch);
+      clearTouch=setTimeout(()=>card.classList.remove('is-touched'),850);
+    },{passive:true});
+    card.addEventListener('pointercancel',()=>card.classList.remove('is-touched'),{passive:true});
+  });
   diagPlay(overview);
 };
