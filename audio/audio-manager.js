@@ -80,17 +80,22 @@ class AudioManager {
     return new URL(this.manifest.files[id],this.manifest.base).href;
   }
 
-  prepareActivity(scene){
-    if(this.assessing()||!['lesson','question','lab','gameMission'].includes(scene))return;
-    const prepare=id=>{
-      if(this.preparedMedia.has(id))return;
+  prepareClips(ids){
+    for(const id of new Set(ids)){
+      if(!id||this.preparedMedia.has(id))continue;
       const url=this.asset(id);
-      if(!url)return;
+      if(!url)continue;
       const media=new Audio();
       media.preload='auto';
-      media.src=url;
       this.preparedMedia.set(id,media);
-    };
+      media.src=url;
+      media.load();
+    }
+  }
+
+  prepareActivity(scene){
+    if(this.assessing()||!['lesson','question','lab','gameMission'].includes(scene))return;
+    const prepare=id=>this.prepareClips([id]);
     if(this.volume('pronunciation')){
       for(let n=0;n<=20;n++)prepare('number_'+String(n).padStart(2,'0'));
     }

@@ -38,17 +38,35 @@ function diagPrompt(q){
 }
 readDiagnosticPrompt=function(withProgress=false){
   if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
-  diagPlay([...(withProgress?diagProgress():[]),...diagPrompt(current),'diag_check']);
+  // Progress is only spoken on request, never on automatic question entry.
+  diagPlay([...diagPrompt(current),'diag_check']);
 };
+function diagChoiceEntries(value){
+  if(typeof value==='number')return [diagNum(value)];
+  if(names[value])return ['diag_'+value];
+  if(/^\d+\/\d+$/.test(value)){const [a,b]=value.split('/').map(Number);return [diagNum(a),'diag_fraction_over',diagNum(b)];}
+  return [{text:String(value)}];
+}
+function diagPrepare(items){
+  if(!experienceAudio.volume('voice')&&!experienceAudio.volume('pronunciation'))return;
+  experienceAudio.prepareClips(items.map(x=>typeof x==='string'?x:x?.id).filter(Boolean));
+}
+function diagPrepareQuestion(q){
+  const choices=q.options.flatMap(diagChoiceEntries);
+  // Warm the exact choices and tap sounds before the child interacts.
+  diagPrepare([...diagPrompt(q),...choices,...(q.kind==='count'?Array.from({length:q.n},(_,i)=>diagNum(i+1)):[]),'diag_check','diag_listen','diag_continue','diag_correct','diag_incorrect',...JuthoorAudioManifest.correct,...JuthoorAudioManifest.retry]);
+}
+function diagWarmUpcoming(){
+  const run=state.diagnosticPending;
+  if(run?.questions?.length){for(const q of run.questions.slice(run.answers.length,run.answers.length+2))diagPrepareQuestion(q);}
+  else diagPrepare([...Array.from({length:21},(_,i)=>diagNum(i)),...JuthoorAudioManifest.correct,...JuthoorAudioManifest.retry,'diag_count_question','diag_check','diag_listen','diag_continue','diag_correct','diag_incorrect']);
+}
 readDiagnosticChoice=function(i){
   if(mode!=='diagnosis'||!current?.diagnosticId||screen!=='question'||finished)return;
   const value=current.options[i];
   if(value===undefined)return;
-  let entries;
-  if(typeof value==='number')entries=[diagNum(value)];
-  else if(names[value])entries=['diag_'+value];
-  else if(/^\d+\/\d+$/.test(value)){const [a,b]=value.split('/').map(Number);entries=[diagNum(a),'diag_fraction_over',diagNum(b)];}
-  else entries=[{text:String(value)}];
+  const entries=diagChoiceEntries(value);
+  diagPrepare(entries);
   diagPlay(entries,{channel:'pronunciation',unique:true});
 };
 const makeDiagnosticQuestionOriginal=makeDiagnosticQuestion;
@@ -67,9 +85,9 @@ diagnosticIntro=function(){
   render('<section class="panel center"><h2 data-diag-audio="diag_welcome">🌱 اكتشف نقطة بدايتك</h2><p data-diag-audio="diag_welcome">هيّا نكتشف معًا ما تعرفه في الرياضيات، لنختار لك المغامرات المناسبة!</p>'+
     (done?'<p class="muted" data-diag-audio="diag_resume">حفظنا إجاباتك. يمكنك المتابعة من حيث توقفت.</p>':'')+
     '<div class="controls"><button class="primary" data-diag-audio="'+(done?'diag_continue':'diag_start')+'" onclick="launchDiagnostic()">'+(done?'تابع رحلتي':'هيّا نبدأ')+' ←</button><button class="outline" data-diag-audio="diag_pause" onclick="goMap()">أكمل لاحقًا</button></div></section>',false);
-  experienceAudio.prepareActivity('question');
   diagBindLabels();
   diagPlay([done?'diag_resume':'diag_welcome',done?'diag_continue':'diag_start','diag_pause']);
+  diagWarmUpcoming();
 };
 const advanceDiagnosticOriginal=advanceDiagnostic;
 advanceDiagnostic=function(){
@@ -86,7 +104,12 @@ advanceDiagnostic=function(){
   $('diag-prompt')?.addEventListener('click',()=>readDiagnosticPrompt());
   document.querySelector('.question .sub')?.addEventListener('click',()=>readDiagnosticPrompt());
   diagBindLabels();
-  readDiagnosticPrompt(true);
+  diagPrepareQuestion(current);
+  readDiagnosticPrompt();
+  // Prepare the next question after the current prompt has started.
+  const activeId=current.diagnosticId;
+  if(typeof requestIdleCallback==='function')requestIdleCallback(()=>{if(current?.diagnosticId===activeId&&!finished)diagWarmUpcoming();},{timeout:2000});
+  else setTimeout(()=>{if(current?.diagnosticId===activeId&&!finished)diagWarmUpcoming();},300);
 };
 const submitDiagnosticOriginal=submitDiagnosticChoice;
 submitDiagnosticChoice=function(){
@@ -96,7 +119,10 @@ submitDiagnosticChoice=function(){
   if(run&&run.answers.length===before+1&&finished){
     const answer=run.answers.at(-1);
     experienceAudio.stopVoice();
-    diagPlay([answer.correct?'diag_correct':'diag_incorrect','diag_continue'],{priority:7});
+    // Reuse the same varied feedback bank as practice; keep the diagnostic answer fixed.
+    const feedback=experienceAudio.fromPool(answer.correct?'correct':'retry');
+    const entries=answer.correct?[feedback||'diag_correct']:[feedback,'diag_incorrect'].filter(Boolean);
+    diagPlay(entries,{priority:7});
   }
 };
 diagnosticResults=function(){
