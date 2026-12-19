@@ -8,7 +8,7 @@ const diagNum=n=>experienceAudio.numberEntry(n);
 function diagBindLabels(){
   document.querySelectorAll('[data-diag-audio]').forEach(el=>{
     const play=()=>diagPlay(el.dataset.diagAudio.split(' '));
-    if(el.matches('button')){
+    if(el.matches('button')||screen==='diagnosticResults'){
       // Require real mouse movement: layout changes alone must not speak a button.
       let spoken=false;
       el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!el.disabled&&!spoken){spoken=true;play()}});
@@ -147,7 +147,7 @@ diagnosticResults=function(){
         (route!=='foundation'&&!mastered?'<button class="outline" data-diag-audio="diag_review" onclick="startSkill(\''+id+'\',true)">راجع الشرح</button>':'')+'</article>';
     }).join('')+'</div></section>';
   }).join('');
-  render('<section class="panel center"><h2 data-diag-audio="diag_complete">أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p data-diag-audio="diag_learning_plan">اخترنا لك أنشطة تناسب مستواك، لتتعلّم خطوة بخطوة.</p><p data-diag-audio="diag_tree_growth">كلّما أتقنت مهارة، نمت شجرة معرفتك.</p>'+
+  render('<section class="panel center"><h2>أحسنت! أصبحت رحلتك جاهزة 🌱</h2><p>اخترنا لك أنشطة تناسب مستواك، لتتعلّم خطوة بخطوة.</p><p>كلّما أتقنت مهارة، نمت شجرة معرفتك.</p>'+
     '<div class="controls"><button class="primary" data-diag-audio="diag_begin_journey" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" data-diag-audio="diag_first_activity" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
   diagBindLabels();
   diagPlay(overview);
