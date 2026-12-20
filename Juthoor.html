@@ -1560,7 +1560,7 @@ function numberGameHint(){
 function numberGameBindAudio(){
   const panel=$('missionBoard').closest('.story-game');
   panel.addEventListener('click',e=>{const el=e.target.closest('button[data-ng-value]:not([data-move])');if(el)numberWorkshopPlay([Number(el.dataset.ngValue)],4)});
-  experienceAudio.prepareClips(Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_game_')||id.startsWith('numbers_apply_')||id.startsWith('numbers_hint_')));
+  experienceAudio.prepareClips(Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_game_')||id.startsWith('numbers_apply_')||id.startsWith('numbers_hint_')||id.startsWith('ui_')));
 }
 
 function orchardMission(d,move,i,fruit){
@@ -3014,6 +3014,33 @@ function numberWorkshopNarration(){
 }
 
 const numberWorkshopRecorded={
+  ui_lab_number_quantity:"العدد والكمية",
+  ui_lab_number_line:"خطّ الأعداد",
+  ui_lab_compare:"مقارنة الكميات",
+  ui_lab_order:"ترتيب الأعداد",
+  ui_lab_place_value:"الآحاد والعشرات",
+  ui_empty_basket:"أفرغ السلّة",
+  ui_range_20:"من صفر إلى عشرين",
+  ui_range_99:"من صفر إلى تسعة وتسعين",
+  ui_shuffle_cards:"اخلط البطاقات",
+  ui_ascending:"تصاعديًا",
+  ui_descending:"تنازليًا",
+  ui_combine_ten:"جمّع عشرة آحاد في عشرة",
+  ui_split_ten:"فكّ عشرة",
+  ui_open_number_lab:"افتح مختبر الأعداد",
+  ui_play_olive_game:"العب مغامرة موسم الزيتون",
+  ui_listen_mission:"استمع إلى المهمّة",
+  ui_submit_crates:"سلّم الصندوقين",
+  ui_prepare_shipment:"جهّز الشحنة",
+  ui_submit_order:"سلّم الطلب",
+  ui_return_olive:"أعد ثمرة زيتون",
+  ui_return_apple:"أعد ثمرة تفاح",
+  ui_reorder_crates:"أعد ترتيب الصناديق",
+  ui_next_mission:"المهمّة التالية",
+  ui_show_game_result:"اعرض إنجاز الجولة",
+  ui_choose_another_game:"اختر لعبة أخرى",
+  ui_play_again:"العب مرّة أخرى",
+
   numbers_discover_welcome:'أهلًا بك في بستان الزيتون في فلسطين! هيّا نقطف الزيتون ونكتشف الأعداد معًا.',
   numbers_pick_instruction:'المس حبّات الزيتون لتضعها في السلّة.',
   numbers_return_instruction:'المس حبّة الزيتون في السلّة لتعيدها إلى الشجرة.',
@@ -3173,7 +3200,7 @@ function numberWorkshopHover(event){
  if(!label)return;
  const num=label.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
  if(/^\d+$/.test(num)){numberWorkshopPlay([Number(num)],3);return}
- const map={'أفرغ السلّة':'numbers_return_instruction','أعد العدّ':'numbers_touch_once','اخلط العربات':'numbers_shuffle_train','تصاعديًا':'numbers_explain_ascending','تنازليًا':'numbers_explain_descending','أحتاج تلميحًا':'ui_hint','إعادة التجربة':'ui_reset_experiment','استمع إلى النتيجة':'ui_listen_result','استمع إلى التعليمات':'ui_listen_instructions','أكمل لاحقًا':'ui_continue_later','أعداد جديدة':'ui_new_numbers','تراجع عن آخر بطاقة':'ui_undo','تراجع عن آخر خطوة':'ui_undo','أعد الترتيب':'ui_undo','مسح':'ui_clear','⌫':'ui_delete_digit','أنا مستعدّ':'ui_ready','ابدأ التحقّق':'ui_start_verification','راجع المحاكاة المناسبة':'ui_review_simulation'};
+ const map={'أفرغ السلّة':'ui_empty_basket','أعد العدّ':'numbers_touch_once','اخلط العربات':'numbers_shuffle_train','تصاعديًا':'ui_ascending','تنازليًا':'ui_descending','أحتاج تلميحًا':'ui_hint','إعادة التجربة':'ui_reset_experiment','استمع إلى النتيجة':'ui_listen_result','استمع إلى التعليمات':'ui_listen_instructions','أكمل لاحقًا':'ui_continue_later','أعداد جديدة':'ui_new_numbers','تراجع عن آخر بطاقة':'ui_undo','تراجع عن آخر خطوة':'ui_undo','أعد الترتيب':'ui_undo','مسح':'ui_clear','⌫':'ui_delete_digit','أنا مستعدّ':'ui_ready','ابدأ التحقّق':'ui_start_verification','راجع المحاكاة المناسبة':'ui_review_simulation'};
  if(!map[label]&&label.startsWith('راجع '))map[label]='ui_review_simulation';
  if(map[label])numberWorkshopPlay([map[label]],3);
  else if(['تحقّق من إجابتي','استمع إلى السؤال','تابع','السؤال التالي'].includes(label)){const id=label==='تحقّق من إجابتي'?'diag_check':label==='استمع إلى السؤال'?'diag_listen':'diag_continue';experienceAudio.say([{id,text:label}],{priority:3,unique:false})}
@@ -5693,7 +5720,8 @@ function gameLabButtonVoice(button){
   const aliases={'أفرغ السلة':'numbers_return_instruction','أعد العد':'numbers_touch_once','اخلط العربات':'numbers_shuffle_train','تصاعديا':'numbers_explain_ascending','تنازليا':'numbers_explain_descending','تراجع عن آخر بطاقة':'ui_undo','تراجع عن آخر خطوة':'ui_undo','أعد الترتيب':'ui_undo','⌫':'ui_delete_digit','تحقق من إجابتي':'diag_check','استمع إلى السؤال':'diag_listen','السؤال التالي':'diag_continue','تابع':'diag_continue'};
   const key=canonical(label);
   const exact=Object.keys(numberWorkshopRecorded).find(id=>id.startsWith('ui_')&&canonical(numberWorkshopRecorded[id])===key);
-  const id=aliases[key]||exact;
+  const special={'range20':'ui_range_20','range99':'ui_range_99','combine':'ui_combine_ten','split':'ui_split_ten'};
+  const id=special[button.dataset.labKey]||exact||aliases[key];
   return [{id,text:numberWorkshopRecorded[id]||raw}];
 }
 function installGameLabButtonVoice(){
