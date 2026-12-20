@@ -151,7 +151,9 @@ diagnosticResults=function(){
     '<div class="controls"><button class="primary" data-diag-audio="diag_begin_journey" onclick="goMap()">ابدأ رحلتي ←</button><button class="outline" data-diag-audio="diag_first_activity" onclick="continueDiagnosticJourney()">ابدأ نشاطي الأول</button></div></section>'+sections);
   diagBindLabels();
   bindJuthoorRaisedCards('.diag-plan-section .report-card');
-  diagPlay(overview);
+  // The learning-plan introduction owns the voice channel until the whole overview ends.
+  // Lower-priority hover/touch labels cannot interrupt it, and are not queued.
+  diagPlay(overview,{priority:8});
 };
 
 function bindJuthoorRaisedCards(selector){
