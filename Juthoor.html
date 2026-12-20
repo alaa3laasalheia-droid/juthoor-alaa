@@ -5670,7 +5670,7 @@ function practiceBreak(id){
 /* Read controls in the game/lab menus and every activity, including dynamically repainted boards.
    Fruit taps keep their existing sequential count; diagnostics retain their own audio rules. */
 
-/* A mouse must remain over a button for one second before its label is narrated.
+/* A mouse must remain over a button for 600 milliseconds before its label is narrated.
    Touch activation, keyboard access, counting, feedback and question playback stay immediate. */
 let hoverVoicePending=null;
 function cancelButtonHoverVoice(){
@@ -5687,7 +5687,7 @@ function buttonHoverDelay(button,play){
     if(hoverVoicePending!==pending)return;
     hoverVoicePending=null;
     if(screen===pending.screen&&button.isConnected&&!button.disabled&&!button.hidden&&button.matches(':hover'))play();
-  },1000);
+  },600);
 }
 function installButtonHoverDelay(){
   const app=$('app');
