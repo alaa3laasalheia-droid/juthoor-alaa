@@ -178,7 +178,7 @@ class AudioManager {
         if(this.playback!==control)break;
         if(result==='blocked'){options.onBlocked?.();break}
         if(result==='cancelled')break;
-        if(result==='missing'&&entry.text)result=await this.playSpeech(control,entry.text,options.onStart);
+        // Recorded audio only: unrecorded phrases must never use the device's synthesized voice.
         if(result==='missing')options.onMissing?.();
       }
     }finally{
