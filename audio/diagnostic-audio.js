@@ -11,7 +11,7 @@ function diagBindLabels(){
     if(el.matches('button')||screen==='diagnosticResults'){
       // Require real mouse movement: layout changes alone must not speak a button.
       let spoken=false;
-      el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!el.disabled&&!spoken){spoken=true;play()}});
+      el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!el.disabled&&!spoken){spoken=true;if(el.matches('button'))buttonHoverDelay(el,play);else play()}});
       el.addEventListener('pointerleave',()=>{spoken=false;});
     }else el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!el.disabled)play()});
     el.addEventListener('focus',()=>{if(el.matches(':focus-visible')&&!el.disabled)play()});

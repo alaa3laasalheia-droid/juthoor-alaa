@@ -2551,6 +2551,7 @@ function highlightNumbers(page){
   }
 }
 function render(content,head=true){
+  cancelButtonHoverVoice();
   if(screen!=='gameMission')gameRun=null;
   if(screen!=='lesson'&&screen!=='question'){if(lessonFlow?.id==='numbers')numberWorkshopClearQueue();lessonFlow=null;}
   experienceAudio.setProfile(studentId,state);
@@ -3251,7 +3252,7 @@ function showNumberWorkshop(){
   const d=numberWorkshopState(), stage=lessonFlow.stage;
   screen='lesson';
   render(`<section class="panel guided-lesson number-workshop" aria-labelledby="lessonTitle"><div class="lesson-head"><button class="outline" onclick="goMap()">↩ شجرتي</button></div>${lessonPhaseBar(stage)}<h2 id="lessonTitle" tabindex="-1">معرفة الأعداد · ${lessonPhases[stage]}</h2><h3>${stage===0?'رحلة في بستان الزيتون':'اكتشف معنى الأعداد'}</h3>${stage===1?`<div class="number-tabs" aria-label="مفاهيم الأعداد">${numberWorkshopTitles.map((title,i)=>`<button class="outline" aria-pressed="${i===d.concept}" onclick="numberWorkshopSelect(${i})">${title}</button>`).join('')}</div>`:''}<p id="numberWorkshopText">${numberWorkshopNarration()}</p><button class="outline" onclick="numberWorkshopReplay(false)">🔊 استمع</button><div class="number-stage" id="numberWorkshopStage"></div><div class="controls lesson-navigation">${stage===1?'<button class="outline" onclick="moveLessonStage(-1)">→ أكتشف</button>':''}<button class="primary" id="lessonForward" onclick="moveLessonStage(1)">${lessonPhases[stage+1]} ←</button></div>${curriculumNote('numbers')}</section>`);
-  numberWorkshopPaint();const panel=$('lessonTitle').closest('.number-workshop');panel.addEventListener('pointerover',numberWorkshopHover);panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))numberWorkshopHover(e)});experienceAudio.prepareClips(Object.keys(numberWorkshopRecorded).filter(id=>/^(numbers_(discover|understand|explain|pick|return|basket|empty|touch|remove|train_instruction|shuffle|zero_previous)_?|ui_)/.test(id)));numberWorkshopReplay(true);
+  numberWorkshopPaint();const panel=$('lessonTitle').closest('.number-workshop');panel.addEventListener('pointerover',numberWorkshopDwell);panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))numberWorkshopHover(e)});experienceAudio.prepareClips(Object.keys(numberWorkshopRecorded).filter(id=>/^(numbers_(discover|understand|explain|pick|return|basket|empty|touch|remove|train_instruction|shuffle|zero_previous)_?|ui_)/.test(id)));numberWorkshopReplay(true);
 }
 
 
@@ -3360,7 +3361,7 @@ function numberTrainingOption(value){
 function numberTrainingSayOption(el){
   const raw=el.dataset.ntVoice;numberTrainingOption(/^[0-9]+$/.test(raw)?Number(raw):raw);
 }
-function numberTrainingVoiceAttrs(v){return `data-nt-voice="${esc(v)}" onpointerenter="if(event.pointerType==='mouse')numberTrainingSayOption(this)" onfocus="if(this.matches(':focus-visible'))numberTrainingSayOption(this)"`}
+function numberTrainingVoiceAttrs(v){return `data-nt-voice="${esc(v)}" onpointerenter="if(event.pointerType==='mouse')buttonHoverDelay(this,()=>numberTrainingSayOption(this))" onfocus="if(this.matches(':focus-visible'))numberTrainingSayOption(this)"`}
 function numberTrainingOrchard(q){
   const trees=Math.ceil(q.stock/10);
   return `<div class="nt-orchard" style="--trees:${trees}">${Array.from({length:trees},(_,j)=>`<div class="number-tree">${orchardTree(true)}${orchardPositions.map(([x,y],i)=>{const n=j*10+i;return `<button type="button" data-nt-key="pick-${n}" aria-label="اقطف حبّة زيتون" style="--fruit-x:${x}%;--fruit-y:${y}%" onclick="numberTrainingAction('pick',${n})" ${q.picked.includes(n)?'hidden':''} ${q.done?'disabled':''}>${stockArt('olive',1)}</button>`}).join('')}</div>`).join('')}</div><div class="number-basket nt-harvest"><strong>سلّة الزيتون</strong><div class="number-stock">${q.picked.map(i=>`<button type="button" aria-label="أعد ثمرة إلى الشجرة" onclick="numberTrainingAction('return',${i})" ${q.done?'disabled':''}>${stockArt('olive',1)}</button>`).join('')}</div></div><button type="button" class="number-total" onclick="experienceAudio.number(${q.picked.length})">${ar(q.picked.length)}</button><p>المطلوب: <button type="button" class="nt-value" onclick="experienceAudio.number(${q.target})">${ar(q.target)}</button></p><button class="outline" onclick="numberTrainingAction('clear')" ${q.done||!q.picked.length?'disabled':''}>أفرغ السلّة</button>`;
@@ -3485,7 +3486,7 @@ function showNumberTraining(){
   render(`<section class="panel guided-lesson number-workshop number-training" aria-labelledby="lessonTitle"><div class="lesson-head"><button class="outline" onclick="goMap()">↩ شجرتي</button></div>${lessonPhaseBar(2)}<h2 id="lessonTitle" tabindex="-1">معرفة الأعداد · أجرّب</h2><div class="number-tabs" aria-label="اختيار المحاكاة">${numberTrainingTopics.map((label,i)=>`<button class="outline" aria-pressed="${i===t.active}" onclick="numberTrainingSelect(${i})">${label}</button>`).join('')}</div><div class="nt-heading"><h3 id="numberTrainingPrompt">${q.prompt}</h3><button class="outline" onclick="numberTrainingNarrate(numberTrainingQuestion().prompt)">🔊 استمع إلى السؤال</button></div><small id="numberTrainingLevel"></small><div class="number-stage" id="numberTrainingStage"></div><div class="controls"><button id="numberTrainingCheck" class="primary" onclick="numberTrainingCheck()">تحقّق من إجابتي</button><button id="numberTrainingNext" class="primary" onclick="numberTrainingNext()" hidden>نشاط جديد ←</button><button id="numberTrainingHint" class="outline" onclick="numberTrainingHint()">أحتاج تلميحًا</button></div><p id="numberTrainingHintText" class="lesson-note" role="status"></p><div id="numberTrainingFeedback" class="feedback" role="status" aria-live="polite"></div><button id="numberTrainingReplayFeedback" class="outline" onclick="numberTrainingNarrate(numberTrainingQuestion().feedback)" hidden>🔊 استمع إلى التغذية الراجعة</button><button id="numberTrainingEnrich" class="outline" onclick="numberTrainingEnrich()" hidden>تحدٍّ اختياري حتى ٩٩٩</button><p id="numberTrainingProgress" role="status"></p><div class="controls lesson-navigation"><button class="outline" onclick="moveLessonStage(-1)">→ أفهم</button><button class="primary" id="lessonForward" onclick="moveLessonStage(1)">${state.numberMastery?.reviewing?'أتقن':'أطبّق'} ←</button></div>${curriculumNote('numbers')}</section>`);
   numberTrainingPaint();
   const panel=$('lessonTitle').closest('.number-workshop');
-  panel.addEventListener('pointerover',numberWorkshopHover);
+  panel.addEventListener('pointerover',numberWorkshopDwell);
   panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))numberWorkshopHover(e)});
   experienceAudio.prepareClips([...Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_practice_')||id.startsWith('numbers_question_')||id.startsWith('numbers_price_')||id.startsWith('numbers_hint_')||id.startsWith('numbers_train_')||id==='numbers_easier_activity'),...experienceAudio.manifest.correct,...experienceAudio.manifest.retry]);
   const clips=[];if(lessonFlow.numberTransition){clips.push(lessonFlow.numberTransition);delete lessonFlow.numberTransition}
@@ -3780,7 +3781,7 @@ function showNumberApplication(){
   render(`<section class="panel guided-lesson number-workshop number-training number-application" aria-labelledby="lessonTitle"><div class="lesson-head"><button class="outline" onclick="goMap()">↩ أكمل لاحقًا</button></div>${lessonPhaseBar(3)}<h2 id="lessonTitle" tabindex="-1">معرفة الأعداد · أطبّق</h2><div class="na-progress"><span>${r.extras===0?'السؤال '+ar(Math.min(4,r.answers.length+(q.done?0:1)))+' من ٤':'تطبيق إضافي '+ar(r.extras)}</span><div class="progress"><i style="width:${Math.min(100,r.answers.length/4*100)}%"></i></div></div><div class="nt-heading"><h3>${esc(q.prompt)}</h3><button class="outline" onclick="numberApplicationNarrate()">🔊 استمع إلى السؤال</button></div><div class="number-stage" id="numberApplicationStage"></div><div class="controls"><button class="primary" id="numberApplicationCheck" onclick="numberApplicationCheck()">تحقّق من إجابتي</button><button class="outline" id="numberApplicationHint" onclick="numberApplicationHint()">أحتاج تلميحًا</button></div><p class="lesson-note" id="numberApplicationHintText" role="status"></p><div id="numberApplicationFeedback" class="feedback" role="status" aria-live="polite"></div><button class="outline" id="numberApplicationFeedbackReplay" onclick="numberApplicationNarrate(true)" hidden>🔊 استمع إلى التغذية الراجعة</button><div class="controls"><button id="numberApplicationNext" class="primary" onclick="numberApplicationNext()" hidden>السؤال التالي ←</button><button id="numberApplicationFinish" class="primary" onclick="numberApplicationFinish()" hidden>أتقن ←</button><button id="numberApplicationReview" class="outline" onclick="numberApplicationReview()" hidden>راجع المحاكاة المناسبة</button></div>${curriculumNote('numbers')}</section>`);
   numberApplicationPaint();
   const panel=$('lessonTitle').closest('.number-workshop');
-  panel.addEventListener('pointerover',numberWorkshopHover);
+  panel.addEventListener('pointerover',numberWorkshopDwell);
   panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))numberWorkshopHover(e)});
   experienceAudio.prepareClips([...Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_apply_')||id.startsWith('numbers_question_')||id.startsWith('numbers_price_')||id.startsWith('numbers_hint_')),...experienceAudio.manifest.correct,...experienceAudio.manifest.retry]);
   const clips=[];if(lessonFlow.numberTransition){clips.push(lessonFlow.numberTransition);delete lessonFlow.numberTransition}
@@ -3891,7 +3892,7 @@ function numberMasteryStatusAudio(m,r,due){
 }
 function numberMasteryBindAudio(){
   const panel=$('lessonTitle').closest('.number-workshop');
-  panel.addEventListener('pointerover',numberWorkshopHover);
+  panel.addEventListener('pointerover',numberWorkshopDwell);
   panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))numberWorkshopHover(e)});
   experienceAudio.prepareClips([...Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_mastery_')||id.startsWith('ui_')||id==='numbers_voice_then'),...experienceAudio.manifest.correct]);
 }
@@ -3903,7 +3904,7 @@ function numberMasteryScene(q){
   if(q.kind==='pairCount'||q.kind==='pairNeighbors'){
     const scene=q.kind==='pairCount'?'<div class="nm-pair-boxes">'+q.pair.map((n,i)=>`<div class="na-crate"><strong>${i===0?'السلّة على اليسار':'السلّة على اليمين'}</strong><div class="na-objects">${Array.from({length:n},()=>numberApplicationArt(numberApplicationObjects[q.context].art)).join('')}</div></div>`).join('')+'</div>':
       `<div class="na-sequence" dir="ltr"><span class="na-card na-blank">؟</span><button class="na-card" onclick="experienceAudio.number(${q.given})">${ar(q.given)}</button><span class="na-card na-blank">؟</span></div>`;
-    return scene+`<div class="nt-options nm-pair-options">${q.options.map((v,i)=>`<button class="nt-value" dir="ltr" aria-pressed="${q.selected===v}" onclick="numberMasteryAction('pair',${i})" onpointerenter="if(event.pointerType==='mouse')numberMasteryPairVoice('${v}')" onfocus="if(this.matches(':focus-visible'))numberMasteryPairVoice('${v}')" ${q.done?'disabled':''}>${v.split(',').map(ar).join(' ، ')}</button>`).join('')}</div>`;
+    return scene+`<div class="nt-options nm-pair-options">${q.options.map((v,i)=>`<button class="nt-value" dir="ltr" aria-pressed="${q.selected===v}" onclick="numberMasteryAction('pair',${i})" onpointerenter="if(event.pointerType==='mouse')buttonHoverDelay(this,()=>numberMasteryPairVoice('${v}'))" onfocus="if(this.matches(':focus-visible'))numberMasteryPairVoice('${v}')" ${q.done?'disabled':''}>${v.split(',').map(ar).join(' ، ')}</button>`).join('')}</div>`;
   }
   if(q.domain==='quantity'){
     const c=numberApplicationObjects[q.context];
@@ -5423,7 +5424,7 @@ function advanceDiagnostic(){
   const indicator=extra?'تحقّق إضافي '+ar(index-skills.length+1)+' من '+ar(run.questions.length-skills.length):
     'السؤال '+ar(index+1)+' من '+ar(skills.length);
   const progress=(index+1)/(extra?run.questions.length:skills.length)*100;
-  const choices=q.options.map((value,i)=>'<button type="button" class="choice" id="diag-choice-'+i+'" aria-pressed="false" onpointerenter="if(event.pointerType===\'mouse\')readDiagnosticChoice('+i+')" onfocus="if(this.matches(\':focus-visible\'))readDiagnosticChoice('+i+')" onclick="selectDiagnosticChoice('+i+')">'+
+  const choices=q.options.map((value,i)=>'<button type="button" class="choice" id="diag-choice-'+i+'" aria-pressed="false" onpointerenter="if(event.pointerType===\'mouse\')buttonHoverDelay(this,()=>readDiagnosticChoice('+i+'))" onfocus="if(this.matches(\':focus-visible\'))readDiagnosticChoice('+i+')" onclick="selectDiagnosticChoice('+i+')">'+
     (typeof value==='number'?ar(value):names[value]||'<bdi dir="ltr">'+ar(value)+'</bdi>')+'</button>').join('');
   render('<section class="panel"><div class="qtop"><button class="outline" onclick="goMap()">أكمل لاحقًا</button><span class="pill">'+indicator+'</span></div>'+
     '<div class="progress" role="progressbar" aria-label="تقدم اكتشاف المستوى" aria-valuemin="0" aria-valuemax="'+(extra?run.questions.length:skills.length)+'" aria-valuenow="'+(index+1)+'"><i style="width:'+progress+'%"></i></div>'+
@@ -5641,6 +5642,42 @@ function practiceBreak(id){
 
 /* Read controls in the game/lab menus and every activity, including dynamically repainted boards.
    Fruit taps keep their existing sequential count; diagnostics retain their own audio rules. */
+
+/* A mouse must remain over a button for one second before its label is narrated.
+   Touch activation, keyboard access, counting, feedback and question playback stay immediate. */
+let hoverVoicePending=null;
+function cancelButtonHoverVoice(){
+  if(!hoverVoicePending)return;
+  clearTimeout(hoverVoicePending.timer);hoverVoicePending=null;
+}
+function buttonHoverDelay(button,play){
+  if(!button||button.disabled||button.hidden||!button.isConnected)return;
+  if(hoverVoicePending?.button===button)return;
+  cancelButtonHoverVoice();
+  const pending={button,screen,timer:null};
+  hoverVoicePending=pending;
+  pending.timer=setTimeout(()=>{
+    if(hoverVoicePending!==pending)return;
+    hoverVoicePending=null;
+    if(screen===pending.screen&&button.isConnected&&!button.disabled&&!button.hidden&&button.matches(':hover'))play();
+  },1000);
+}
+function installButtonHoverDelay(){
+  const app=$('app');
+  app.addEventListener('pointerout',event=>{
+    if(hoverVoicePending?.button.contains(event.target)&&!hoverVoicePending.button.contains(event.relatedTarget))cancelButtonHoverVoice();
+  });
+  app.addEventListener('pointerdown',cancelButtonHoverVoice,true);
+  app.addEventListener('pointercancel',cancelButtonHoverVoice,true);
+  window.addEventListener('blur',cancelButtonHoverVoice);
+}
+function numberWorkshopDwell(event){
+  if(event.pointerType!=='mouse')return;
+  const btn=event.target.closest('button');
+  if(!btn||btn.disabled||btn.contains(event.relatedTarget))return;
+  buttonHoverDelay(btn,()=>numberWorkshopHover(event));
+}
+
 function gameLabButtonVoice(button){
   const value=button.dataset.ngValue??button.dataset.nlabValue;
   const raw=(button.getAttribute('aria-label')||button.textContent||button.title||'').replace(/[←→🔊✧↩↶]/gu,'').trim();
@@ -5671,14 +5708,15 @@ function installGameLabButtonVoice(){
     if(btn.dataset.fruit!=null||/^(pick|return)-/.test(btn.dataset.labKey||''))return;
     if(btn===lastButton&&performance.now()-lastTime<350)return;
     const entries=gameLabButtonVoice(btn);if(!entries.length)return;
-    lastButton=btn;lastTime=performance.now();
-    experienceAudio.say(entries,{priority:4,unique:false,onMissing:()=>experienceAudio.notice('القراءة العربية لهذا الزر غير متاحة على هذا الجهاز.')});
+    const play=()=>{lastButton=btn;lastTime=performance.now();experienceAudio.say(entries,{priority:4,unique:false,onMissing:()=>experienceAudio.notice('القراءة العربية لهذا الزر غير متاحة على هذا الجهاز.')});};
+    if(event.type==='pointerover')buttonHoverDelay(btn,play);else play();
   };
   app.addEventListener('pointerover',read);
   app.addEventListener('pointerup',read);
   app.addEventListener('focusin',read);
 }
 
+installButtonHoverDelay();
 installGameLabButtonVoice();
 home();
 installAudioWorker();
