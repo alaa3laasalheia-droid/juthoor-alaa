@@ -173,6 +173,21 @@ class AudioManager {
     try{
       for(const entry of entries){
         if(this.playback!==control)break;
+        if(entry.parts){
+          // Prepare both files before starting the compound number; do not play an incomplete suffix.
+          this.prepareClips(entry.parts.map(part=>part.id));
+          let complete=true;
+          for(const part of entry.parts){
+            if(this.playback!==control){complete=false;break}
+            const url=this.asset(part.id);
+            const result=url?await this.playRecording(control,url,options.onStart,part.id):'missing';
+            if(this.playback!==control||result==='cancelled'){complete=false;break}
+            if(result==='blocked'){options.onBlocked?.();complete=false;break}
+            if(result==='missing'){options.onMissing?.();complete=false;break}
+          }
+          if(!complete)break;
+          continue;
+        }
         const url=entry.id&&this.asset(entry.id);
         let result=url?await this.playRecording(control,url,options.onStart,entry.id):'missing';
         if(this.playback!==control)break;
@@ -282,7 +297,16 @@ class AudioManager {
   }
 
   numberEntry(n){
-    return {id:this.asset('number_'+String(n).padStart(2,'0'))?'number_'+String(n).padStart(2,'0'):undefined,text:String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])};
+    const text=String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+    const direct='number_'+String(n).padStart(2,'0');
+    if(this.asset(direct))return {id:direct,text};
+    // Assemble 101–999 only from complete prerecorded hundreds and remainder clips.
+    if(Number.isSafeInteger(n)&&n>100&&n<1000&&n%100){
+      const hundred=Math.floor(n/100)*100,rest=n%100;
+      const prefix='number_'+hundred+'_prefix',suffix='number_'+String(rest).padStart(2,'0');
+      if(this.asset(prefix)&&this.asset(suffix))return {text,parts:[{id:prefix},{id:suffix}]};
+    }
+    return {text};
   }
 
   number(n,onStart){

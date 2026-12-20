@@ -1545,7 +1545,7 @@ function numberGameMoveAudio(d,move,i,before){
 }
 function numberGameQuestionAudio(d,enter=false){
   return d.phase===0?[...(enter?['numbers_game_welcome']:[]),'numbers_game_olive_target',d.target[0],'numbers_game_apple_target',d.target[1],'numbers_game_harvest']:
-    d.phase===1?(d.warehouseStep===1?[d.desc?'numbers_apply_descending':'numbers_apply_ascending']:['numbers_apply_missing']):
+    d.phase===1?(d.warehouseStep===1?['numbers_warehouse_order',d.desc?'numbers_apply_descending':'numbers_apply_ascending']:['numbers_warehouse_missing']):
     ['numbers_game_market','numbers_game_left',d.quantities[0],'numbers_game_right',d.quantities[1],d.more?'numbers_game_more':'numbers_game_less'];
 }
 function numberGameNarrate(enter=false){
@@ -3020,6 +3020,9 @@ function numberWorkshopNarration(){
 }
 
 const numberWorkshopRecorded={
+  numbers_warehouse_missing:'اختر العدد المفقود في المستودع.',
+  numbers_warehouse_order:'رتّب الصناديق حسب أرقامها.',
+  ui_optional_extra:'سؤال إضافي اختياري',
   ui_juthoor:"جُذور",
   ui_my_tree:"شجرتي",
   ui_games:"العب معنا",
