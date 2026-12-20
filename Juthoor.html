@@ -1559,16 +1559,6 @@ function numberGameHint(){
 }
 function numberGameBindAudio(){
   const panel=$('missionBoard').closest('.story-game');
-  const read=e=>{
-    const el=e.target.closest('button');if(!el||el.disabled||el.contains(e.relatedTarget)||el.dataset.fruit!=null)return;
-    if(el.dataset.ngValue!=null){
-      const v=el.dataset.ngValue;
-      if(v==='=')experienceAudio.say([{id:JuthoorAudioManifest.symbols['='][0],text:'يساوي'}],{priority:3,unique:false});
-      else numberWorkshopPlay([Number(v)],3);
-    }else numberWorkshopHover(e);
-  };
-  panel.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')read(e)});
-  panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))read(e)});
   panel.addEventListener('click',e=>{const el=e.target.closest('button[data-ng-value]:not([data-move])');if(el)numberWorkshopPlay([Number(el.dataset.ngValue)],4)});
   experienceAudio.prepareClips(Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_game_')||id.startsWith('numbers_apply_')||id.startsWith('numbers_hint_')));
 }
@@ -2206,10 +2196,6 @@ function openNumberLab(){
   labId='numbers';labData=numberLabFresh();screen='lab';numberLabStop();
   render('<section class="panel labs number-lab"><div class="lab-top"><div><h1>مختبر الأعداد</h1><p>جرّب بحرية دون نقاط أو اختبار.</p></div><button class="outline" onclick="numberLabStop();labsPage()">↩ مختبر جُذور</button></div><div class="number-lab-tabs" id="nlabTabs"></div><div class="nlab-heading"><p id="nlabPrompt"></p><button class="outline" onclick="numberLabRead()">🔊 استمع إلى التعليمات</button></div><div id="nlabControls" class="lab-controls"></div><div id="nlabScene" class="lab-scene"></div><output id="nlabResult" class="lab-result" aria-live="polite"></output><div class="nlab-actions"><button class="outline" onclick="numberLabReadResult()">🔊 استمع إلى النتيجة</button><button class="outline" onclick="numberLabReset()">إعادة التجربة</button></div></section>');
   numberLabDrawControls();numberLabDraw();
-  const panel=$('nlabTabs').closest('.number-lab');
-  const hover=e=>{const btn=e.target.closest('button');if(!btn||btn.disabled||btn.contains(e.relatedTarget)||/^(pick|return)-/.test(btn.dataset.labKey||''))return;if(btn.dataset.nlabValue!=null)numberWorkshopPlay([Number(btn.dataset.nlabValue)],3);else numberWorkshopHover(e)};
-  panel.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')hover(e)});
-  panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))hover(e)});
   experienceAudio.prepareClips(Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_lab_')||id.startsWith('numbers_voice_')||id.startsWith('numbers_explain_')||id.startsWith('ui_')||['numbers_pick_instruction','numbers_return_instruction','numbers_empty_basket','numbers_zero_previous'].includes(id)));
   numberLabRead(true);
 }
@@ -5653,6 +5639,47 @@ function practiceBreak(id){
     '<button class="soft" onclick="gamesPage()">العب في موقف آخر</button><button class="outline" onclick="resumeSkillPractice(\''+id+'\',true)">'+(wasMastered?'راجع المهارة':'جولة جديدة')+'</button><button class="outline" onclick="report()">إنجازاتي</button></div></section>');
 }
 
+/* Read controls in the game/lab menus and every activity, including dynamically repainted boards.
+   Fruit taps keep their existing sequential count; diagnostics retain their own audio rules. */
+function gameLabButtonVoice(button){
+  const value=button.dataset.ngValue??button.dataset.nlabValue;
+  const raw=(button.getAttribute('aria-label')||button.textContent||button.title||'').replace(/[←→🔊✧↩↶]/gu,'').trim();
+  const label=normalizeDigits(raw).replace(/\s+/g,' ').trim();
+  const number=value??label;
+  if(/^\d+$/.test(number))return [experienceAudio.numberEntry(Number(number))];
+  const symbol=JuthoorAudioManifest.symbols[number];
+  if(symbol)return [{id:symbol[0],text:symbol[1]}];
+  if(!label)return [];
+  const signed=label.match(/^([+−-])\s*(\d+)$/);
+  if(signed){const sign=JuthoorAudioManifest.symbols[signed[1]==='-'?'−':signed[1]];return [{id:sign[0],text:sign[1]},experienceAudio.numberEntry(Number(signed[2]))]}
+  const canonical=text=>normalizeDigits(text).normalize('NFC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[.،!؟]+$/g,'').replace(/\s+/g,' ').trim();
+  const aliases={'أفرغ السلة':'numbers_return_instruction','أعد العد':'numbers_touch_once','اخلط العربات':'numbers_shuffle_train','تصاعديا':'numbers_explain_ascending','تنازليا':'numbers_explain_descending','تراجع عن آخر بطاقة':'ui_undo','تراجع عن آخر خطوة':'ui_undo','أعد الترتيب':'ui_undo','⌫':'ui_delete_digit','تحقق من إجابتي':'diag_check','استمع إلى السؤال':'diag_listen','السؤال التالي':'diag_continue','تابع':'diag_continue'};
+  const key=canonical(label);
+  const exact=Object.keys(numberWorkshopRecorded).find(id=>id.startsWith('ui_')&&canonical(numberWorkshopRecorded[id])===key);
+  const id=aliases[key]||exact;
+  return [{id,text:numberWorkshopRecorded[id]||raw}];
+}
+function installGameLabButtonVoice(){
+  const app=$('app');let lastButton=null,lastTime=0;
+  const read=(event)=>{
+    if(!['games','gameMission','gameResult','labs','lab'].includes(screen))return;
+    if(event.type==='pointerover'&&event.pointerType!=='mouse')return;
+    if(event.type==='pointerup'&&event.pointerType==='mouse')return;
+    const btn=event.target.closest('button');
+    if(!btn||btn.disabled||btn.hidden||btn.closest('[hidden]')||btn.contains(event.relatedTarget))return;
+    if(event.type==='focusin'&&!btn.matches(':focus-visible'))return;
+    if(btn.dataset.fruit!=null||/^(pick|return)-/.test(btn.dataset.labKey||''))return;
+    if(btn===lastButton&&performance.now()-lastTime<350)return;
+    const entries=gameLabButtonVoice(btn);if(!entries.length)return;
+    lastButton=btn;lastTime=performance.now();
+    experienceAudio.say(entries,{priority:4,unique:false,onMissing:()=>experienceAudio.notice('القراءة العربية لهذا الزر غير متاحة على هذا الجهاز.')});
+  };
+  app.addEventListener('pointerover',read);
+  app.addEventListener('pointerup',read);
+  app.addEventListener('focusin',read);
+}
+
+installGameLabButtonVoice();
 home();
 installAudioWorker();
 </script><script src="./audio/diagnostic-audio.js"></script></body></html>
