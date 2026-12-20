@@ -221,6 +221,7 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 .lab-sphere-slice{position:absolute;inset:0 auto auto 0;width:105px;height:105px;transform:translate(-50%,-50%) rotateY(var(--turn));border-radius:50%;border:1px solid #4b7c77;background:radial-gradient(circle at 34% 26%,#ddf1db,#74b0a3 48%,#498481 78%);backface-visibility:visible}
 .lab-sphere-equator{transform:translate(-50%,-50%) rotateX(90deg);border:2px solid #3e776f}
 .lab-place-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lab-place-pair.nlab-place-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.nlab-place-three .lab-tray{display:flex;flex-direction:column;align-items:center;min-height:180px;padding:8px}.nlab-place-three .nlab-actions{margin-top:auto}.nlab-hundreds{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 0}.nlab-hundreds i{width:46px;height:46px;display:block;border:1px solid #587c45;border-radius:3px;background-color:#a8c77e;background-image:linear-gradient(to right,#547749 1px,transparent 1px),linear-gradient(to bottom,#547749 1px,transparent 1px);background-size:10% 10%}@media(max-width:480px){.nlab-hundreds i{width:30px;height:30px}.nlab-place-three .lab-tray{padding:4px}.nlab-place-three .nlab-actions{gap:2px}.nlab-place-three .nlab-control{padding:6px;min-width:30px}.nlab-place-three .lab-rods i{width:8px;height:78px}}
 .story-game{max-width:1050px;margin:16px auto}
 .story-heading,.story-actions,.story-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .story-heading h1{margin:0;font-size:clamp(25px,5vw,38px)}
@@ -2036,16 +2037,16 @@ function openLab(id){
 
 
 /* Free-choice number experiments. Local laboratory state only; no points, attempts or mastery. */
-const numberLabTabs=['العدد والكمية','خط الأعداد','مقارنة الكميات','ترتيب الأعداد','الآحاد والعشرات'];
+const numberLabTabs=['العدد والكمية','خط الأعداد','مقارنة الكميات','ترتيب الأعداد','الآحاد والعشرات والمئات'];
 const numberLabInstructions=[
  'المس حبّات الزيتون لتضعها في السلّة، والمسها في السلّة لتعيدها إلى الشجرة.',
  'حرّك المؤشر أو اختر عددًا. لاحظ العدد السابق والتالي.',
  'أضف أو أزل حبّات الزيتون من كل صندوق، ولاحظ كيف تتغيّر علامة المقارنة.',
  'اختر بطاقتين لتبديل مكانيهما، أو اسحب بطاقة. جرّب الترتيب التصاعدي والتنازلي.',
- 'غيّر عدد الآحاد والعشرات، ثم جمّع عشرة آحاد أو فكّ عشرة. لاحظ أن العدد الكلي لا يتغيّر عند التجميع أو الفك.'
+ 'غيّر عدد الآحاد والعشرات والمئات. جمّع عشرة آحاد في عشرة، أو عشر عشرات في مئة، ولاحظ أن العدد الكلّي لا يتغيّر عند التجميع أو الفكّ.'
 ];
 function numberLabFresh(){
-  return {tab:0,picked:[],line:5,limit:20,compare:[4,7],cards:shuffle([3,8,12,16,19]),selected:null,tens:1,ones:12};
+  return {tab:0,picked:[],line:5,limit:20,compare:[4,7],cards:shuffle([3,8,12,16,19]),selected:null,hundreds:0,tens:1,ones:12};
 }
 let numberLabQueue=[],numberLabRun=0,numberLabActive=false;
 function numberLabStop(){
@@ -2065,7 +2066,7 @@ function numberLabPromptAudio(tab){
     ['numbers_lab_line','numbers_explain_line'],
     ['numbers_lab_compare','numbers_explain_compare','numbers_explain_equal'],
     ['numbers_lab_order','numbers_explain_ascending','numbers_explain_descending'],
-    ['numbers_lab_place_value']
+    [experienceAudio.asset('numbers_lab_hundreds_instruction')?'numbers_lab_hundreds_instruction':'numbers_lab_place_value']
   ][tab];
 }
 function numberLabRead(enter=false){
@@ -2077,16 +2078,27 @@ function numberLabResultAudio(d){
   if(d.tab===1)return [...(d.line===0?['numbers_zero_previous']:['numbers_lab_previous',d.line-1]),'numbers_lab_current',d.line,...(d.line<999?['numbers_lab_next',d.line+1]:[])];
   if(d.tab===2){const [a,b]=d.compare,op=a===b?'=':a>b?'>':'<';return [a,{id:JuthoorAudioManifest.symbols[op][0],text:JuthoorAudioManifest.symbols[op][1]},b]}
   if(d.tab===3)return ['numbers_lab_read_order',...d.cards,d.cards.every((v,i)=>!i||v>d.cards[i-1])?'numbers_lab_ascending_result':d.cards.every((v,i)=>!i||v<d.cards[i-1])?'numbers_lab_descending_result':'numbers_lab_mixed_result'];
-  return [d.tens,'numbers_voice_tens',d.ones,'numbers_voice_ones','numbers_voice_total',d.tens*10+d.ones];
+  return [...(experienceAudio.asset('numbers_voice_hundreds')?[d.hundreds,'numbers_voice_hundreds']:d.hundreds?[d.hundreds*100]:[]),d.tens,'numbers_voice_tens',d.ones,'numbers_voice_ones','numbers_voice_total',numberLabTotal(d)];
 }
 function numberLabReadResult(){numberLabStop();numberWorkshopPlay(numberLabResultAudio(labData))}
 function numberLabOrderText(cards){
   return cards.every((v,i)=>!i||v>cards[i-1])?'ترتيب تصاعدي':cards.every((v,i)=>!i||v<cards[i-1])?'ترتيب تنازلي':'ترتيب غير متسلسل';
 }
 function numberLabSwap(d,a,b){if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=d.cards.length||b>=d.cards.length)return;[d.cards[a],d.cards[b]]=[d.cards[b],d.cards[a]];d.selected=null}
+function numberLabTotal(d){return (d.hundreds||0)*100+d.tens*10+d.ones}
 function numberLabTrade(d,combine){
-  if(combine?(d.ones<10||d.tens>=12):(d.tens===0||d.ones>20))return false;
+  if(combine?(d.ones<10||d.tens>=20):(d.tens===0||d.ones>20))return false;
   d.ones+=combine?-10:10;d.tens+=combine?1:-1;return true;
+}
+function numberLabTradeHundreds(d,combine){
+  if(combine?(d.tens<10||d.hundreds>=9):(d.hundreds===0||d.tens>10))return false;
+  d.tens+=combine?-10:10;d.hundreds+=combine?1:-1;return true;
+}
+function numberLabPlaceChange(d,key,delta){
+  const max={hundreds:9,tens:20,ones:30}[key],value={hundreds:100,tens:10,ones:1}[key];
+  const next=d[key]+delta;
+  if(next<0||next>max||numberLabTotal(d)+delta*value>999)return false;
+  d[key]=next;return true;
 }
 function numberLabSelect(tab){
   if(!Number.isInteger(tab)||tab<0||tab>=numberLabTabs.length)return;
@@ -2100,7 +2112,7 @@ function numberLabReset(){
   if(tab===1){labData.line=initial.line;labData.limit=initial.limit}
   if(tab===2)labData.compare=initial.compare;
   if(tab===3){labData.cards=initial.cards;labData.selected=null}
-  if(tab===4){labData.tens=initial.tens;labData.ones=initial.ones}
+  if(tab===4){labData.hundreds=initial.hundreds;labData.tens=initial.tens;labData.ones=initial.ones}
   numberLabDrawControls();numberLabDraw();numberLabRead();
 }
 function numberLabAction(action,a=0,b=0){
@@ -2131,8 +2143,9 @@ function numberLabAction(action,a=0,b=0){
     else return;
   }else if(d.tab===4){
     if(action==='trade'){if(!numberLabTrade(d,Boolean(a)))return;read=true;experienceAudio.effect('move')}
-    else if(action==='place'&&[0,1].includes(a)&&[-1,1].includes(b)){
-      const key=a===0?'tens':'ones';d[key]=Math.max(0,Math.min(a===0?12:30,d[key]+b));read=true;
+    else if(action==='tradeHundreds'){if(!numberLabTradeHundreds(d,Boolean(a)))return;read=true;experienceAudio.effect('move')}
+    else if(action==='place'&&[0,1,2].includes(a)&&[-1,1].includes(b)){
+      const key=['tens','ones','hundreds'][a];if(!numberLabPlaceChange(d,key,b))return;read=true;
     }else return;
   }
   numberLabDraw();
@@ -2175,7 +2188,11 @@ function numberLabScene(d){
   if(d.tab===3){
     return {body:'<div class="nlab-order-shelf" dir="rtl">'+d.cards.map((n,i)=>'<button type="button" draggable="true" class="nlab-order-card" data-nlab-value="'+n+'" data-lab-key="card-'+i+'" aria-pressed="'+(d.selected===i)+'" ondragstart="event.dataTransfer.setData(\'text/plain\',String('+i+'))" ondragover="event.preventDefault()" ondrop="numberLabDrop(event,'+i+')" onclick="numberLabAction(\'card\','+i+')">'+ar(n)+'</button>').join('')+'</div><div class="nlab-actions">'+numberLabButton('اخلط البطاقات','shuffle',0,0,'shuffle')+numberLabButton('تصاعديًا','asc',0,0,'asc')+numberLabButton('تنازليًا','desc',0,0,'desc')+numberLabButton('أعداد جديدة','new',0,0,'new')+'</div>',message:numberLabOrderText(d.cards)+' · '+d.cards.map(ar).join(' ، ')};
   }
-  return {body:'<div class="lab-pair lab-place-pair" dir="ltr"><div class="lab-tray" dir="rtl"><strong>العشرات</strong>'+numberLabValue(d.tens,'tens')+'<div class="lab-rods">'+Array.from({length:d.tens},()=>'<i></i>').join('')+'</div><div class="nlab-actions">'+numberLabButton('−١','place',0,-1,'tens-minus',!d.tens)+numberLabButton('+١','place',0,1,'tens-plus',d.tens>=12)+'</div></div><div class="lab-tray" dir="rtl"><strong>الآحاد</strong>'+numberLabValue(d.ones,'ones')+labPieces(d.ones)+'<div class="nlab-actions">'+numberLabButton('−١','place',1,-1,'ones-minus',!d.ones)+numberLabButton('+١','place',1,1,'ones-plus',d.ones>=30)+'</div></div></div><div class="nlab-actions">'+numberLabButton('جمّع ١٠ آحاد في عشرة','trade',1,0,'combine',d.ones<10||d.tens>=12)+numberLabButton('فكّ عشرة','trade',0,0,'split',!d.tens||d.ones>20)+'</div><div class="nlab-total"><strong>العدد الكلّي</strong>'+numberLabValue(d.tens*10+d.ones,'total')+'</div>',message:ar(d.tens*10+d.ones)+' وحدة: '+ar(d.tens)+' عشرات و'+ar(d.ones)+' آحاد.'};
+  const total=numberLabTotal(d);
+  const hundreds='<div class="lab-tray" dir="rtl"><strong>المئات</strong>'+numberLabValue(d.hundreds,'hundreds')+'<div class="nlab-hundreds">'+Array.from({length:d.hundreds},()=>'<i aria-hidden="true"></i>').join('')+'</div><div class="nlab-actions">'+numberLabButton('−١','place',2,-1,'hundreds-minus',!d.hundreds)+numberLabButton('+١','place',2,1,'hundreds-plus',d.hundreds>=9||total+100>999)+'</div></div>';
+  const tens='<div class="lab-tray" dir="rtl"><strong>العشرات</strong>'+numberLabValue(d.tens,'tens')+'<div class="lab-rods">'+Array.from({length:d.tens},()=>'<i></i>').join('')+'</div><div class="nlab-actions">'+numberLabButton('−١','place',0,-1,'tens-minus',!d.tens)+numberLabButton('+١','place',0,1,'tens-plus',d.tens>=20||total+10>999)+'</div></div>';
+  const ones='<div class="lab-tray" dir="rtl"><strong>الآحاد</strong>'+numberLabValue(d.ones,'ones')+labPieces(d.ones)+'<div class="nlab-actions">'+numberLabButton('−١','place',1,-1,'ones-minus',!d.ones)+numberLabButton('+١','place',1,1,'ones-plus',d.ones>=30||total+1>999)+'</div></div>';
+  return {body:'<div class="lab-pair lab-place-pair nlab-place-three" dir="ltr">'+hundreds+tens+ones+'</div><div class="nlab-actions">'+numberLabButton('جمّع ١٠ آحاد في عشرة','trade',1,0,'combine',d.ones<10||d.tens>=20)+numberLabButton('فكّ عشرة','trade',0,0,'split',!d.tens||d.ones>20)+numberLabButton('جمّع ١٠ عشرات في مئة','tradeHundreds',1,0,'combine-hundred',d.tens<10||d.hundreds>=9)+numberLabButton('فكّ مئة','tradeHundreds',0,0,'split-hundred',!d.hundreds||d.tens>10)+'</div><div class="nlab-total"><strong>العدد الكلّي</strong>'+numberLabValue(total,'total')+'</div>',message:ar(total)+' وحدة: '+ar(d.hundreds)+' مئات و'+ar(d.tens)+' عشرات و'+ar(d.ones)+' آحاد.'};
 }
 function numberLabDrop(event,index){
   event.preventDefault();const raw=event.dataTransfer?.getData('text/plain');if(!/^\d+$/.test(raw))return;numberLabAction('swap',Number(raw),index);
@@ -2642,7 +2659,7 @@ function home(){screen='home';render(`<section class="home"><div class="home-cop
   </g>
   <path d="M455 244.5H476M213 333H233M223 323V343M465 393.5H486M465 404.5H486" fill="none" stroke="#a57430" stroke-width="5" stroke-linecap="round"/>
   <path fill="#a57430" d="M265 239L268.6 238.2L271 254.6L267.6 255.4ZM488 320L491 319.3L492.2 323.1C494.2 323.4 495.2 321.8 496.2 318.8L499.2 319.7C498.1 324.4 495.7 326 492.6 326.2L494.4 335.7L491 336.3ZM229.1 382.7L232.1 382L233.1 385.8C234.1 386 234.7 385.6 234.7 384.7L234.3 382L237.2 381.3L238 385C239 385.2 239.6 384.5 239.5 383.5L239.1 381.2L242 380.5L242.9 384.2C243.4 387.5 240.3 389.4 237.5 388C236.9 389 235.7 389.5 234.3 389.3L236.2 398L232.8 398.8Z"/>
-</svg></div></section>`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(diagnosticReady())goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${id==='numbers'&&(state.numberMastery?.initialAt||k.mastered)?numberMasteryStatusText():k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:masteryProgress(id)/3*100}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
+</svg></div></section>`,false)}function enter(e){e.preventDefault();let n=$('childName').value.trim();if(!/\p{L}/u.test(n)){$('nameVoiceStatus').textContent='اكتب اسمًا يحتوي على حروف أو قل اسمك.';$('childName').focus();return;}selectStudent(n,$('childCode').value.trim());if(diagnosticReady())goMap();else startDiag();}function card(s){const [id,title,sub,art]=s,k=state.skills[id];return `<button class="skill ${k.mastered?'done':''}" data-ui-voice="diag_skill_${id}" onclick="startSkill('${id}')">${A[art]?img(art):`<span class="sym">${art}</span>`}<span style="flex:1"><strong>${title}</strong><small>${id==='numbers'&&(state.numberMastery?.initialAt||k.mastered)?numberMasteryStatusText():k.mastered?'أُتقنت ✓':sub}</small><div class="mini"><i style="width:${k.mastered?100:masteryProgress(id)/3*100}%"></i></div></span></button>`}const treePositions=[[15,35],[30,22],[45,16],[62,24],[79,34],[22,50],[40,40],[60,43],[76,51]];
 
 function branchGrowth(id){
   const skill=state.skills[id];
@@ -3382,7 +3399,7 @@ function numberTrainingBuild(topic,level){
 function numberTrainingKey(q){return JSON.stringify([q.topic,q.level,q.target,q.stock,q.kind,q.given,q.a,q.b,q.products,q.marketKind,q.desc,q.cards&&[...q.cards].sort((a,b)=>a-b)])}
 function numberTrainingNew(){
   const t=numberTrainingState(),p=numberTrainingTopic();let q;
-  const level=t.active===0?Math.min(2,p.level):Math.min(3,p.level);
+  const level=t.active===0?Math.min(2,p.level):Math.min(4,p.level);
   for(let i=0;i<80;i++){q=numberTrainingBuild(t.active,level);if(!p.seen.includes(numberTrainingKey(q)))break}
   // Finite small-number activities may eventually exhaust the bank. Start a fresh cycle then.
   if(p.seen.includes(numberTrainingKey(q)))p.seen=[];
@@ -3468,7 +3485,7 @@ function numberTrainingPaint(){
   $('numberTrainingHint').disabled=q.done;
   $('numberTrainingLevel').textContent=['','حتى ١٠','حتى ٢٠','حتى ٩٩','حتى ٩٩٩'][q.level];
   $('numberTrainingProgress').textContent=t.round>=4?'أنجزت جولة قصيرة! يمكنك الانتقال إلى أطبّق أو متابعة التدريب.':'';
-  $('numberTrainingEnrich').hidden=true; // Enable after audio coverage reaches the optional 999 range.
+  $('numberTrainingEnrich').hidden=!(p.ready&&p.level===3&&q.topic!==0&&q.done);
   $('numberTrainingEnrich').disabled=$('numberTrainingEnrich').hidden;
 }
 function numberTrainingAction(action,value){
@@ -3546,7 +3563,9 @@ function numberTrainingNext(){
 function numberTrainingSelect(index){
   const t=numberTrainingState();if(!Number.isInteger(index)||index<0||index>3)return;t.active=index;numberTrainingSave();showNumberTraining();
 }
-function numberTrainingEnrich(){/* Optional 999 challenge paused pending prerecorded numbers. */}
+function numberTrainingEnrich(){
+  const p=numberTrainingTopic(),q=numberTrainingQuestion();if(q.topic===0||!q.done||!p.ready||p.level!==3)return;p.level=4;p.ready=false;p.streak=0;p.pending=null;numberTrainingSave();showNumberTraining();
+}
 function showNumberTraining(){
   const t=numberTrainingState();t.resume=true;const q=numberTrainingQuestion();
   const enter=!lessonFlow.numberTrainingEntered;lessonFlow.numberTrainingEntered=true;
@@ -3597,7 +3616,7 @@ function numberApplicationState(){
     state.numberApplication={version:1,resume:false,seen:[],stats:Object.fromEntries(numberApplicationKinds.map(k=>{
       const group=numberApplicationGroup(k),training=state.numberTraining?.topics?.[group];
       const level=training?.attempts?training.level:route==='challenge'?2:1;
-      return [k,{level:group===0?Math.min(2,level):Math.min(3,level),streak:0,errors:0,attempts:0,correct:0,assisted:0}];
+      return [k,{level:group===0?Math.min(2,level):Math.min(4,level),streak:0,errors:0,attempts:0,correct:0,assisted:0}];
     })),round:null,history:[]};
   }
   return state.numberApplication;
@@ -3629,7 +3648,7 @@ function numberApplicationChoices(answer,cap){
   return shuffle([...set]);
 }
 function numberApplicationBuild(kind,level){
-  level=Math.max(1,Math.min(3,level));const cap=[0,10,20,99][level],q={kind,level,group:numberApplicationGroup(kind),selected:null,marked:[],digits:'',ordered:[],hint:false,done:false,feedback:'',correct:null,context:rnd(0,3)};
+  level=Math.max(1,Math.min(4,level));const cap=[0,10,20,99,999][level],q={kind,level,group:numberApplicationGroup(kind),selected:null,marked:[],digits:'',ordered:[],hint:false,done:false,feedback:'',correct:null,context:rnd(0,3)};
   if(kind==='count'||kind==='zero'){
     q.n=kind==='zero'?0:rnd(1,Math.min(cap,20));q.target=q.n;q.options=numberApplicationChoices(q.n,Math.min(cap,20));
     const c=numberApplicationObjects[q.context];q.prompt=c.place+'، كم '+c.plural+' في '+c.label+'؟';return q;
@@ -3781,7 +3800,7 @@ function numberApplicationRecord(p,q,correct){
     p.correct++;p.errors=0;
     if(q.hint){p.assisted++;p.streak=0}
     else if(++p.streak>=2){
-      const max=q.group===0?2:3;
+      const max=q.group===0?2:p.level===4?4:3;
       p.level=Math.min(max,p.level+1);p.streak=0;
     }
     return false;
@@ -5784,6 +5803,8 @@ function installSharedUiVoice(){
 
 function gameLabButtonVoice(button){
   if(button.dataset.labKey==='range999')return [experienceAudio.numberEntry(999)];
+  if(button.textContent.trim()==='الآحاد والعشرات والمئات')return experienceAudio.asset('ui_lab_place_hundreds')?[numberWorkshopEntry('ui_lab_place_hundreds')]:[numberWorkshopEntry('ui_lab_place_value'),experienceAudio.numberEntry(100)];
+  if(button.dataset.labKey==='combine-hundred'||button.dataset.labKey==='split-hundred'){const id=button.dataset.labKey==='combine-hundred'?'ui_combine_hundred':'ui_split_hundred';return experienceAudio.asset(id)?[numberWorkshopEntry(id)]:[experienceAudio.numberEntry(100)]}
   const value=button.dataset.ngValue??button.dataset.nlabValue;
   const raw=(button.getAttribute('aria-label')||button.textContent||button.title||'').replace(/[←→🔊✧↩↶]/gu,'').trim();
   const label=normalizeDigits(raw).replace(/\s+/g,' ').trim();
