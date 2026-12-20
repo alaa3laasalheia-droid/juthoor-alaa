@@ -3269,7 +3269,7 @@ function numberTrainingTopic(){const t=numberTrainingState();return t.topics[t.a
 function numberTrainingSave(){storeStudent(state)}
 function numberTrainingBuild(topic,level){
   const cap=level===1?10:level===2?20:level===3?99:999;
-  let q={topic,level,picked:[],ordered:[],selected:null,hint:false,done:false,feedback:'',correct:null};
+  let q={topic,level,picked:[],ordered:[],selected:null,hint:false,done:false,feedback:'',correct:null,failures:0,retried:false};
   if(topic===0){
     const max=Math.min(cap,20);q.target=rnd(0,max);q.stock=Math.min(24,q.target+rnd(2,4));
     q.prompt='اقطف '+ar(q.target)+' حبّة زيتون وضعها في السلّة.'+(q.target===0?' اترك السلّة فارغة.':'');
@@ -3307,7 +3307,20 @@ function numberTrainingNew(){
   if(p.seen.includes(numberTrainingKey(q)))p.seen=[];
   p.seen.push(numberTrainingKey(q));p.pending=q;numberTrainingSave();return q;
 }
-function numberTrainingQuestion(){return numberTrainingTopic().pending||numberTrainingNew()}
+function numberTrainingQuestion(){
+  const q=numberTrainingTopic().pending||numberTrainingNew();
+  // Repair an activity left on the first incorrect response by the previous version.
+  if(q.failures===undefined){
+    q.failures=q.correct===false?(q.easier?2:1):0;
+    q.retried=q.failures>0;
+    if(q.done&&q.correct===false&&!q.easier){
+      q.done=false;
+      q.feedback='ليست الإجابة صحيحة بعد. عدّل إجابتك، ثم تحقّق من جديد. '+numberTrainingHints[q.topic];
+      const t=numberTrainingState();t.round=Math.max(0,t.round-1);numberTrainingSave();
+    }
+  }
+  return q;
+}
 const numberTrainingHintClips=['numbers_hint_count','numbers_hint_line','numbers_hint_compare','numbers_hint_order'];
 function numberTrainingQuestionAudio(q){
   switch(q.topic){
@@ -3326,7 +3339,7 @@ function numberTrainingNarrate(t){
   const q=numberTrainingQuestion();
   numberWorkshopClearQueue();experienceAudio.stopVoice();
   if(t===q.prompt)numberWorkshopPlay(numberTrainingQuestionAudio(q));
-  else if(t===q.feedback&&q.done)numberWorkshopPlay(numberTrainingFeedbackAudio(q),5);
+  else if(t===q.feedback&&q.feedback)numberWorkshopPlay(numberTrainingFeedbackAudio(q),5);
   else if(t===numberTrainingHints[q.topic])numberWorkshopPlay([numberTrainingHintClips[q.topic]],5);
   else numberWorkshopSpeak(t);
 }
@@ -3407,10 +3420,10 @@ function numberTrainingEvaluate(q){
   return q.selected===q.target;
 }
 function numberTrainingRecord(p,q,correct){
-  p.attempts++;q.done=true;q.correct=correct;
+  p.attempts++;q.correct=correct;
   if(correct){
-    p.correct++;p.errors=0;
-    if(q.hint){p.helped++;p.streak=0}
+    q.done=true;p.correct++;p.errors=0;
+    if(q.hint||q.retried){p.helped++;p.streak=0}
     else{
       p.streak++;
       if(p.streak>=2){
@@ -3420,8 +3433,11 @@ function numberTrainingRecord(p,q,correct){
       }
     }
   }else{
-    p.streak=0;p.errors++;p.ready=false;
-    if(p.errors>=2){p.level=Math.max(1,p.level-1);p.errors=0;return true}
+    q.failures=(q.failures||0)+1;q.retried=true;
+    p.streak=0;p.errors=q.failures;p.ready=false;
+    // A first incorrect response opens a second attempt on exactly the same activity.
+    q.done=q.failures>=2;
+    if(q.done){p.level=Math.max(1,p.level-1);p.errors=0;return true}
   }
   return false;
 }
@@ -3430,17 +3446,18 @@ function numberTrainingCheck(){
   const q=numberTrainingQuestion(),p=numberTrainingTopic(),t=numberTrainingState();
   if(q.done||((q.topic===1||q.topic===2)&&q.selected===null)||(q.topic===3&&q.ordered.length!==q.cards.length))return;
   numberWorkshopClearQueue();experienceAudio.stopVoice();
-  const correct=numberTrainingEvaluate(q),support=numberTrainingRecord(p,q,correct);t.round++;q.easier=support;q.audioFeedback=experienceAudio.fromPool(correct?'correct':'retry');
-  q.feedback=correct?(q.hint?'أحسنت! جرّب نشاطًا آخر بنفسك.':'أحسنت! إجابة صحيحة.'):(support?'سنجرّب نشاطًا أبسط. '+numberTrainingHints[q.topic]:'ليست الإجابة صحيحة بعد. '+numberTrainingHints[q.topic]);
+  const correct=numberTrainingEvaluate(q),support=numberTrainingRecord(p,q,correct);if(q.done)t.round++;q.easier=support;q.audioFeedback=experienceAudio.fromPool(correct?'correct':'retry');
+  q.feedback=correct?(q.hint||q.retried?'أحسنت! نجحت هذه المرة.':'أحسنت! إجابة صحيحة.'):(support?'سنجرّب نشاطًا أبسط. '+numberTrainingHints[q.topic]:'ليست الإجابة صحيحة بعد. عدّل إجابتك، ثم تحقّق من جديد. '+numberTrainingHints[q.topic]);
   numberTrainingSave();numberTrainingPaint();
-  $('numberTrainingNext')?.focus({preventScroll:true});
+  if(q.done)$('numberTrainingNext')?.focus({preventScroll:true});
+  else $('numberTrainingStage').querySelector('button:not([hidden]):not(:disabled)')?.focus({preventScroll:true});
   if(correct)experienceAudio.effect('reward');numberWorkshopPlay(numberTrainingFeedbackAudio(q),5);
 }
 function numberTrainingNext(){
   const t=numberTrainingState(),p=numberTrainingTopic(),q=numberTrainingQuestion();if(!q.done)return;
   p.pending=null;
   // Rotate after two unassisted successes; keep the current pattern after difficulties.
-  if(q.correct&&!q.hint&&p.streak===0&&p.errors===0){t.active=(t.active+1)%4}
+  if(q.correct&&!q.hint&&!q.retried&&p.streak===0&&p.errors===0){t.active=(t.active+1)%4}
   if(t.round>=4)t.round=0;
   numberTrainingSave();showNumberTraining();
 }
@@ -3464,6 +3481,7 @@ function showNumberTraining(){
   const clips=[];if(lessonFlow.numberTransition){clips.push(lessonFlow.numberTransition);delete lessonFlow.numberTransition}
   if(enter)clips.push('numbers_practice_welcome');
   clips.push(...(q.done?numberTrainingFeedbackAudio(q):numberTrainingQuestionAudio(q)));
+  if(!q.done&&q.feedback&&q.correct===false)clips.push(...numberTrainingFeedbackAudio(q));
   numberWorkshopPlay(clips,q.done?5:4);
 }
 
