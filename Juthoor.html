@@ -2703,7 +2703,7 @@ const lessonAngles=[[-20,25],[15,165],[15,75],[-15,-75],[-75,15],[75,15]];
 let lessonFlow=null;
 
 function lessonPhaseBar(stage){
-  return `<ol class="lesson-phase-nav" aria-label="مراحل الدرس">${lessonPhases.map((label,i)=>`<li ${i===stage?'aria-current="step"':''} class="${i<stage?'phase-completed':''}"><span aria-hidden="true">${ar(i+1)}</span>${label}</li>`).join('')}</ol>`;
+  return `<ol class="lesson-phase-nav" aria-label="مراحل الدرس">${lessonPhases.map((label,i)=>`<li ${i===stage?'aria-current="step"':''} class="${i<stage?'phase-completed':''}" data-ui-voice="${['ui_discover','ui_understand','ui_experiment','ui_apply','ui_master'][i]}" tabindex="0"><span aria-hidden="true">${ar(i+1)}</span>${label}</li>`).join('')}</ol>`;
 }
 
 function startSkill(id,fullLesson=false){
@@ -3014,6 +3014,33 @@ function numberWorkshopNarration(){
 }
 
 const numberWorkshopRecorded={
+  ui_juthoor:"جُذور",
+  ui_my_tree:"شجرتي",
+  ui_games:"العب معنا",
+  ui_laboratory:"مختبر جُذور",
+  ui_achievements:"إنجازاتي",
+  ui_about:"عن البرنامج",
+  ui_back_games:"الألعاب",
+  ui_introduction:"المقدّمة",
+  ui_discover:"أكتشف",
+  ui_understand:"أفهم",
+  ui_experiment:"أجرّب",
+  ui_apply:"أطبّق",
+  ui_master:"أتقن",
+  ui_listen:"استمع",
+  ui_listen_feedback:"استمع إلى التغذية الراجعة",
+  ui_zero_concept:"الصفر",
+  ui_previous_next:"السابق والتالي",
+  ui_comparison:"المقارنة",
+  ui_olive_season:"موسم قطف الزيتون",
+  ui_palestinian_market:"السوق الفلسطيني",
+  ui_number_train:"قطار الأعداد",
+  ui_count_again:"أعد العدّ",
+  ui_compare_new_baskets:"قارن سلّتين جديدتين",
+  ui_new_activity:"نشاط جديد",
+  ui_optional_challenge:"تحدٍّ اختياري حتى تسعمئة وتسعة وتسعين",
+  ui_new_challenge:"تحدٍّ جديد",
+
   ui_lab_number_quantity:"العدد والكمية",
   ui_lab_number_line:"خطّ الأعداد",
   ui_lab_compare:"مقارنة الكميات",
@@ -3198,6 +3225,7 @@ function numberWorkshopHover(event){
  if(btn.matches('[data-number-key^="pick-"],[data-number-key^="return-"],[data-number-key^="count-"],[data-nt-key^="pick-"],[data-na-key^="mark-"],[data-nt-voice],.nm-pair-options button,.number-stock button'))return;
  const label=btn.textContent.trim().replace(/[←→🔊✧↩↶]/gu,'').trim();
  if(!label)return;
+ const recordedId=recordedUiId(label);if(recordedId){numberWorkshopPlay([recordedId],3);return}
  const num=label.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
  if(/^\d+$/.test(num)){numberWorkshopPlay([Number(num)],3);return}
  const map={'أفرغ السلّة':'ui_empty_basket','أعد العدّ':'numbers_touch_once','اخلط العربات':'numbers_shuffle_train','تصاعديًا':'ui_ascending','تنازليًا':'ui_descending','أحتاج تلميحًا':'ui_hint','إعادة التجربة':'ui_reset_experiment','استمع إلى النتيجة':'ui_listen_result','استمع إلى التعليمات':'ui_listen_instructions','أكمل لاحقًا':'ui_continue_later','أعداد جديدة':'ui_new_numbers','تراجع عن آخر بطاقة':'ui_undo','تراجع عن آخر خطوة':'ui_undo','أعد الترتيب':'ui_undo','مسح':'ui_clear','⌫':'ui_delete_digit','أنا مستعدّ':'ui_ready','ابدأ التحقّق':'ui_start_verification','راجع المحاكاة المناسبة':'ui_review_simulation'};
@@ -5705,6 +5733,38 @@ function numberWorkshopDwell(event){
   buttonHoverDelay(btn,()=>numberWorkshopHover(event));
 }
 
+
+function canonicalUiLabel(label){
+  return normalizeDigits(label).normalize('NFC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[←→🔊✧↩↶]/gu,'').replace(/[.،!؟]+$/g,'').replace(/\s+/g,' ').trim();
+}
+function recordedUiId(label){
+  const key=canonicalUiLabel(label);
+  const aliases={'تحد اختياري حتى 999':'ui_optional_challenge','تحد اختياري حتى ٩٩٩':'ui_optional_challenge','أعد التجربة':'ui_reset_experiment','تراجع':'ui_undo'};
+  return Object.keys(numberWorkshopRecorded).find(id=>id.startsWith('ui_')&&canonicalUiLabel(numberWorkshopRecorded[id])===key)||aliases[key]||null;
+}
+/* Shared recorded icons and phase labels: independent of the active learning or game engine. */
+function installSharedUiVoice(){
+  const app=$('app');let last=null,lastAt=0;
+  const read=event=>{
+    if(event.type==='pointerover'&&event.pointerType!=='mouse')return;
+    if(event.type==='pointerup'&&event.pointerType==='mouse')return;
+    const el=event.target.closest('button,.lesson-phase-nav li[data-ui-voice]');
+    if(!el||el.disabled||el.hidden||el.closest('[hidden]')||el.contains(event.relatedTarget))return;
+    if(event.type==='focusin'&&!el.matches(':focus-visible'))return;
+    if(el.matches('[data-diag-audio]'))return;
+    const common=el.closest('.top,.audio-toolbar,.lesson-phase-nav');
+    if(!common&&(el.closest('.number-workshop')||['games','gameMission','gameResult','labs','lab'].includes(screen)))return;
+    const id=el.dataset.uiVoice||recordedUiId(el.textContent||'');
+    if(!id||!experienceAudio.asset(id))return;
+    if(el===last&&performance.now()-lastAt<350)return;
+    const play=()=>{last=el;lastAt=performance.now();numberWorkshopPlay([id],4)};
+    if(event.type==='pointerover')buttonHoverDelay(el,play);else play();
+  };
+  app.addEventListener('pointerover',read);
+  app.addEventListener('pointerup',read);
+  app.addEventListener('focusin',read);
+}
+
 function gameLabButtonVoice(button){
   const value=button.dataset.ngValue??button.dataset.nlabValue;
   const raw=(button.getAttribute('aria-label')||button.textContent||button.title||'').replace(/[←→🔊✧↩↶]/gu,'').trim();
@@ -5719,7 +5779,7 @@ function gameLabButtonVoice(button){
   const canonical=text=>normalizeDigits(text).normalize('NFC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[.،!؟]+$/g,'').replace(/\s+/g,' ').trim();
   const aliases={'أفرغ السلة':'numbers_return_instruction','أعد العد':'numbers_touch_once','اخلط العربات':'numbers_shuffle_train','تصاعديا':'numbers_explain_ascending','تنازليا':'numbers_explain_descending','تراجع عن آخر بطاقة':'ui_undo','تراجع عن آخر خطوة':'ui_undo','أعد الترتيب':'ui_undo','⌫':'ui_delete_digit','تحقق من إجابتي':'diag_check','استمع إلى السؤال':'diag_listen','السؤال التالي':'diag_continue','تابع':'diag_continue'};
   const key=canonical(label);
-  const exact=Object.keys(numberWorkshopRecorded).find(id=>id.startsWith('ui_')&&canonical(numberWorkshopRecorded[id])===key);
+  const exact=recordedUiId(label);
   const special={'range20':'ui_range_20','range99':'ui_range_99','combine':'ui_combine_ten','split':'ui_split_ten'};
   const id=special[button.dataset.labKey]||exact||aliases[key];
   return [{id,text:numberWorkshopRecorded[id]||raw}];
@@ -5731,7 +5791,7 @@ function installGameLabButtonVoice(){
     if(event.type==='pointerover'&&event.pointerType!=='mouse')return;
     if(event.type==='pointerup'&&event.pointerType==='mouse')return;
     const btn=event.target.closest('button');
-    if(!btn||btn.disabled||btn.hidden||btn.closest('[hidden]')||btn.contains(event.relatedTarget))return;
+    if(!btn||btn.disabled||btn.hidden||btn.closest('[hidden],.top,.audio-toolbar')||btn.contains(event.relatedTarget))return;
     if(event.type==='focusin'&&!btn.matches(':focus-visible'))return;
     if(btn.dataset.fruit!=null||/^(pick|return)-/.test(btn.dataset.labKey||''))return;
     if(btn===lastButton&&performance.now()-lastTime<350)return;
@@ -5745,6 +5805,7 @@ function installGameLabButtonVoice(){
 }
 
 installButtonHoverDelay();
+installSharedUiVoice();
 installGameLabButtonVoice();
 home();
 installAudioWorker();
