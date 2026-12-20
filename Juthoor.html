@@ -2074,7 +2074,7 @@ function numberLabRead(enter=false){
 }
 function numberLabResultAudio(d){
   if(d.tab===0)return ['numbers_lab_quantity',d.picked.length,...(!d.picked.length?['numbers_explain_zero']:[])];
-  if(d.tab===1)return [...(d.line===0?['numbers_zero_previous']:['numbers_lab_previous',d.line-1]),'numbers_lab_current',d.line,'numbers_lab_next',d.line+1];
+  if(d.tab===1)return [...(d.line===0?['numbers_zero_previous']:['numbers_lab_previous',d.line-1]),'numbers_lab_current',d.line,...(d.line<999?['numbers_lab_next',d.line+1]:[])];
   if(d.tab===2){const [a,b]=d.compare,op=a===b?'=':a>b?'>':'<';return [a,{id:JuthoorAudioManifest.symbols[op][0],text:JuthoorAudioManifest.symbols[op][1]},b]}
   if(d.tab===3)return ['numbers_lab_read_order',...d.cards,d.cards.every((v,i)=>!i||v>d.cards[i-1])?'numbers_lab_ascending_result':d.cards.every((v,i)=>!i||v<d.cards[i-1])?'numbers_lab_descending_result':'numbers_lab_mixed_result'];
   return [d.tens,'numbers_voice_tens',d.ones,'numbers_voice_ones','numbers_voice_total',d.tens*10+d.ones];
@@ -2113,7 +2113,7 @@ function numberLabAction(action,a=0,b=0){
     else return;
     if(voice===0)extra=['numbers_empty_basket'];
   }else if(d.tab===1){
-    if(action==='limit'&&[20,99].includes(a)){d.limit=a;d.line=Math.min(d.line,a);voice=d.line}
+    if(action==='limit'&&[20,99,999].includes(a)){d.limit=a;d.line=a===999?Math.max(100,Math.min(d.line,a)):Math.min(d.line,a);voice=d.line}
     else if(action==='line'&&Number.isInteger(a)){d.line=Math.max(0,Math.min(d.limit,a));read=true}
     else if(action==='lineSilent'&&Number.isInteger(a)){d.line=Math.max(0,Math.min(d.limit,a));}
     else return;
@@ -2152,6 +2152,7 @@ function numberLabDrawControls(){
   $('nlabControls').innerHTML=d.tab===1?'<div class="nlab-line-tools">'+
     '<button class="outline" onclick="numberLabAction(\'limit\',20)" data-lab-key="range20">٠ – ٢٠</button>'+
     '<button class="outline" onclick="numberLabAction(\'limit\',99)" data-lab-key="range99">٠ – ٩٩</button>'+
+    '<button class="outline" onclick="numberLabAction(\'limit\',999)" data-lab-key="range999">٠ – ٩٩٩</button>'+
     '<input id="nlabSlider" type="range" min="0" max="'+d.limit+'" value="'+d.line+'" aria-label="مؤشر خط الأعداد" oninput="numberLabAction(\'lineSilent\',Number(this.value))" onchange="numberLabReadResult()"></div>':'';
 }
 // Three well-separated rows per tree; each olive has its own large touch target.
@@ -2165,7 +2166,7 @@ function numberLabScene(d){
   }
   if(d.tab===1){
     const start=Math.max(0,Math.min(d.limit-6,d.line-3)),cells=Array.from({length:7},(_,i)=>start+i);
-    return {body:'<div class="nlab-neighbors" dir="ltr"><div><small>السابق</small>'+(d.line===0?'<span class="nlab-absent">—</span>':numberLabValue(d.line-1,'previous',"numberLabAction('line',"+(d.line-1)+")"))+'</div><div class="nlab-current"><small>العدد</small>'+numberLabValue(d.line,'current')+'</div><div><small>التالي</small>'+numberLabValue(d.line+1,'next',d.line<d.limit?"numberLabAction('line',"+(d.line+1)+")":'')+'</div></div><div class="nlab-numberline" dir="ltr">'+cells.map(n=>'<button class="nlab-tick" type="button" data-lab-key="line-'+n+'" data-nlab-value="'+n+'" aria-pressed="'+(n===d.line)+'" onclick="numberLabAction(\'line\','+n+')"><span>'+ar(n)+'</span></button>').join('')+'</div><div class="nlab-actions">'+numberLabButton('−١','line',d.line-1,0,'line-back',d.line===0)+numberLabButton('+١','line',d.line+1,0,'line-next',d.line===d.limit)+'</div>',message:d.line===0?'لا يوجد عدد طبيعي قبل الصفر؛ التالي هو ١.':'السابق '+ar(d.line-1)+'، العدد '+ar(d.line)+'، التالي '+ar(d.line+1)+'.'};
+    return {body:'<div class="nlab-neighbors" dir="ltr"><div><small>السابق</small>'+(d.line===0?'<span class="nlab-absent">—</span>':numberLabValue(d.line-1,'previous',"numberLabAction('line',"+(d.line-1)+")"))+'</div><div class="nlab-current"><small>العدد</small>'+numberLabValue(d.line,'current')+'</div><div><small>التالي</small>'+(d.line===999?'<span class="nlab-absent">—</span>':numberLabValue(d.line+1,'next',d.line<d.limit?"numberLabAction('line',"+(d.line+1)+")":''))+'</div></div><div class="nlab-numberline" dir="ltr">'+cells.map(n=>'<button class="nlab-tick" type="button" data-lab-key="line-'+n+'" data-nlab-value="'+n+'" aria-pressed="'+(n===d.line)+'" onclick="numberLabAction(\'line\','+n+')"><span>'+ar(n)+'</span></button>').join('')+'</div><div class="nlab-actions">'+numberLabButton('−١','line',d.line-1,0,'line-back',d.line===0)+numberLabButton('+١','line',d.line+1,0,'line-next',d.line===d.limit)+'</div>',message:d.line===0?'لا يوجد عدد طبيعي قبل الصفر؛ التالي هو ١.':'السابق '+ar(d.line-1)+'، العدد '+ar(d.line)+(d.line<999?'، التالي '+ar(d.line+1):'')+'.'};
   }
   if(d.tab===2){
     const [a,b]=d.compare,op=a===b?'=':a>b?'>':'<';
@@ -2196,7 +2197,7 @@ function numberLabDraw(){
   const view=numberLabScene(d);scene.dataset.nlabTab=String(d.tab);
   scene.innerHTML=view.body;$('nlabResult').textContent=view.message;
   if(focused){const next=scene.querySelector('[data-lab-key="'+focused+'"]:not([disabled]):not([hidden])')||(focused.startsWith('pick-')?scene.querySelector('[data-lab-key^="pick-"]:not([hidden])'):focused.startsWith('return-')?scene.querySelector('[data-lab-key^="return-"]'):null);if(next)next.focus({preventScroll:true})}
-  if(d.tab===1){$('nlabSlider').max=d.limit;$('nlabSlider').value=d.line;for(const limit of [20,99])$('nlabControls').querySelector('[data-lab-key="range'+limit+'"]').setAttribute('aria-pressed',String(d.limit===limit))}
+  if(d.tab===1){$('nlabSlider').max=d.limit;$('nlabSlider').value=d.line;for(const limit of [20,99,999])$('nlabControls').querySelector('[data-lab-key="range'+limit+'"]').setAttribute('aria-pressed',String(d.limit===limit))}
 }
 function openNumberLab(){
   labId='numbers';labData=numberLabFresh();screen='lab';numberLabStop();
@@ -5782,6 +5783,7 @@ function installSharedUiVoice(){
 }
 
 function gameLabButtonVoice(button){
+  if(button.dataset.labKey==='range999')return [experienceAudio.numberEntry(999)];
   const value=button.dataset.ngValue??button.dataset.nlabValue;
   const raw=(button.getAttribute('aria-label')||button.textContent||button.title||'').replace(/[←→🔊✧↩↶]/gu,'').trim();
   const label=normalizeDigits(raw).replace(/\s+/g,' ').trim();
