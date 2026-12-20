@@ -2218,9 +2218,9 @@ function highlightNumbers(page){
 }
 function render(content,head=true){
   if(screen!=='gameMission')gameRun=null;
-  if(screen!=='lesson'&&screen!=='question')lessonFlow=null;
+  if(screen!=='lesson'&&screen!=='question'){if(lessonFlow?.id==='numbers')numberWorkshopClearQueue();lessonFlow=null;}
   experienceAudio.setProfile(studentId,state);
-  const intro=screen==='lesson'&&lessonFlow?.id==='numbers'&&lessonFlow.stage<2?null:audioIntroduction();
+  const intro=screen==='lesson'&&lessonFlow?.id==='numbers'&&lessonFlow.stage<3?null:audioIntroduction();
   const page=$('app');
   page.innerHTML=(head?header():'')+audioToolbar(intro)+content+foot();
   highlightNumbers(page);
@@ -2629,7 +2629,8 @@ function moveLessonStage(delta){
   const d=lessonFlow;
   if(d.id==='numbers'&&d.stage<2){numberWorkshopClearQueue();if(delta>0)d.numberTransition=d.stage===0?'numbers_discover_end':'numbers_understand_end';else delete d.numberTransition;}
   if(delta>0&&(d.stage===2)&&d.id!=='numbers'&&!lessonComplete())return;
-  if(d.id==='numbers'&&d.stage===2&&delta>0){numberTrainingState().resume=false;numberTrainingSave();if(state.numberMastery?.reviewing){state.numberMastery.reviewing=false;d.stage=4;numberMasterySave();showLessonStage();return}}
+  if(d.id==='numbers'&&d.stage===2){numberWorkshopClearQueue();experienceAudio.stopVoice();delete d.numberTrainingEntered;}
+  if(d.id==='numbers'&&d.stage===2&&delta>0){numberTrainingState().resume=false;numberTrainingSave();if(state.numberMastery?.reviewing){state.numberMastery.reviewing=false;d.stage=4;numberMasterySave();showLessonStage();return}d.numberTransition='numbers_practice_end';}
   d.stage=Math.max(0,d.stage+delta);
   d.placed=[];
   d.counts=Array(d.id==='divide'?lessonModels.divide.items[1]:0).fill(0);
@@ -2697,7 +2698,27 @@ const numberWorkshopRecorded={
   numbers_train_instruction:'رتّب عربات القطار، وجرّب الاتجاهين.',
   numbers_shuffle_train:'اخلط العربات، ثم رتّبها من جديد.',
   numbers_zero_previous:'لا يوجد عدد طبيعي قبل الصفر.',
-  numbers_understand_end:'أحسنت! حان الوقت لتجرّب بنفسك.'
+  numbers_understand_end:'أحسنت! حان الوقت لتجرّب بنفسك.',
+  numbers_practice_welcome:"هيّا نجرّب ما تعلّمناه عن الأعداد!",
+  numbers_practice_target:"العدد المطلوب هو",
+  numbers_practice_harvest:"اقطف هذا العدد من حبّات الزيتون، وضعها في السلّة.",
+  numbers_practice_zero:"اترك السلّة فارغة.",
+  numbers_question_previous:"ما العدد الذي يسبق",
+  numbers_question_next:"ما العدد الذي يلي",
+  numbers_question_missing:"ما العدد المفقود على خط الأعداد؟",
+  numbers_price_first:"سعر المنتج على اليسار بالشيكل هو",
+  numbers_price_second:"سعر المنتج على اليمين بالشيكل هو",
+  numbers_question_compare:"قارن السعرين، واختر علامة المقارنة المناسبة.",
+  numbers_question_expensive:"أيّ المنتجين أغلى سعرًا؟",
+  numbers_question_cheaper:"أيّ المنتجين أقلّ سعرًا؟",
+  numbers_train_ascending:"رتّب عربات القطار من الأصغر إلى الأكبر، وابدأ بجانب القاطرة.",
+  numbers_train_descending:"رتّب عربات القطار من الأكبر إلى الأصغر، وابدأ بجانب القاطرة.",
+  numbers_hint_count:"ضع الثمار في السلّة واحدة تلو الأخرى، وقارن العدد بالعدد المطلوب.",
+  numbers_hint_line:"اقرأ الأعداد بالترتيب على خط الأعداد، وانتبه إلى اتجاه العدّ.",
+  numbers_hint_compare:"قارن العددين جيدًا. ابدأ بمقارنة العشرات إن وُجدت، ثم الآحاد.",
+  numbers_hint_order:"تأمّل الأعداد أولًا، وانتبه إلى اتجاه الترتيب المطلوب.",
+  numbers_easier_activity:"لا بأس، سنجرّب نشاطًا أبسط ليساعدك على الفهم.",
+  numbers_practice_end:"ما شاء الله! حان الوقت لتطبّق ما تعلّمته في مواقف جديدة."
 };
 const numberWorkshopConceptClips=[
  ['numbers_explain_count','numbers_touch_once'],['numbers_remove_fruit','numbers_explain_zero'],
@@ -2711,12 +2732,12 @@ function numberWorkshopPlay(entries,priority=4){
 let numberWorkshopQueue=[],numberWorkshopQueueRun=0,numberWorkshopQueueActive=false;
 function numberWorkshopClearQueue(){numberWorkshopQueue=[];numberWorkshopQueueRun++;numberWorkshopQueueActive=false}
 async function numberWorkshopEnqueue(n,after=[]){
- numberWorkshopQueue.push({n,after,flow:lessonFlow,stage:lessonFlow.stage,concept:numberWorkshopState().concept});
+ numberWorkshopQueue.push({n,after,flow:lessonFlow,stage:lessonFlow.stage,concept:numberWorkshopState().concept,question:lessonFlow.stage===2?numberTrainingQuestion():null});
  if(numberWorkshopQueueActive)return;
  const run=numberWorkshopQueueRun;numberWorkshopQueueActive=true;
  try{while(run===numberWorkshopQueueRun&&numberWorkshopQueue.length){
   const item=numberWorkshopQueue.shift();
-  if(screen!=='lesson'||lessonFlow!==item.flow||lessonFlow.stage!==item.stage||numberWorkshopState().concept!==item.concept)break;
+  if(screen!=='lesson'||lessonFlow!==item.flow||lessonFlow.stage!==item.stage||numberWorkshopState().concept!==item.concept||(item.stage===2&&numberTrainingTopic().pending!==item.question))break;
   if(numberWorkshopPlay([item.n,...item.after],6))await experienceAudio.voiceTask;
  }}finally{if(run===numberWorkshopQueueRun){numberWorkshopQueueActive=false;numberWorkshopQueue=[]}}
 }
@@ -2732,7 +2753,7 @@ function numberWorkshopReplay(enter=false){
 function numberWorkshopHover(event){
  if(event.type==='pointerover'&&event.pointerType!=='mouse')return;
  const btn=event.target.closest('button');if(!btn||btn.disabled||btn.contains(event.relatedTarget))return;
- if(btn.matches('[data-number-key^="pick-"],[data-number-key^="return-"],[data-number-key^="count-"],.number-stock button'))return;
+ if(btn.matches('[data-number-key^="pick-"],[data-number-key^="return-"],[data-number-key^="count-"],[data-nt-key^="pick-"],[data-nt-voice],.number-stock button'))return;
  const label=btn.textContent.trim().replace(/[←→🔊]/gu,'').trim();
  if(!label)return;
  const num=label.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
@@ -2821,10 +2842,10 @@ function showNumberWorkshop(){
 /* Guided number practice: independent adaptive counters, never mastery evidence. */
 const numberTrainingTopics=['موسم قطف الزيتون','خط الأعداد','السوق الفلسطيني','قطار الأعداد'];
 const numberTrainingHints=[
-  'ضع الثمار في السلّة واحدة تلو الأخرى. قارن العدد الظاهر بالعدد المطلوب.',
-  'اقرأ الأعداد بالترتيب على الخط. انتبه هل المطلوب السابق أم التالي أم العدد المفقود.',
-  'قارن العددين، بدءًا من الخانة الأكبر إن وُجدت. إذا تساويا اختر يساوي.',
-  'ابدأ من جهة القاطرة. في التصاعدي اختر الأصغر أولًا، وفي التنازلي اختر الأكبر أولًا.'
+  "ضع الثمار في السلّة واحدة تلو الأخرى، وقارن العدد بالعدد المطلوب.",
+  "اقرأ الأعداد بالترتيب على خط الأعداد، وانتبه إلى اتجاه العدّ.",
+  "قارن العددين جيدًا. ابدأ بمقارنة العشرات إن وُجدت، ثم الآحاد.",
+  "تأمّل الأعداد أولًا، وانتبه إلى اتجاه الترتيب المطلوب."
 ];
 function numberTrainingState(){
   if(state.numberTraining?.version!==1){
@@ -2880,7 +2901,28 @@ function numberTrainingNew(){
   p.seen.push(numberTrainingKey(q));p.pending=q;numberTrainingSave();return q;
 }
 function numberTrainingQuestion(){return numberTrainingTopic().pending||numberTrainingNew()}
-function numberTrainingNarrate(t){numberWorkshopSpeak(t)}
+const numberTrainingHintClips=['numbers_hint_count','numbers_hint_line','numbers_hint_compare','numbers_hint_order'];
+function numberTrainingQuestionAudio(q){
+  switch(q.topic){
+    case 0:return ['numbers_practice_target',q.target,q.target===0?'numbers_practice_zero':'numbers_practice_harvest'];
+    case 1:return q.kind===2?['numbers_question_missing']:[q.kind===0?'numbers_question_previous':'numbers_question_next',q.given];
+    case 2:return ['numbers_price_first',q.a,'numbers_price_second',q.b,['numbers_question_compare','numbers_question_expensive','numbers_question_cheaper'][q.marketKind]];
+    case 3:return [q.desc?'numbers_train_descending':'numbers_train_ascending'];
+  }
+  return [{text:q.prompt}];
+}
+function numberTrainingFeedbackAudio(q){
+  const id=q.audioFeedback||(q.audioFeedback=experienceAudio.fromPool(q.correct?'correct':'retry'));
+  return [{id},...(!q.correct?[...(q.easier||q.feedback.startsWith('سنجرّب')?['numbers_easier_activity']:[]),numberTrainingHintClips[q.topic]]:[])];
+}
+function numberTrainingNarrate(t){
+  const q=numberTrainingQuestion();
+  numberWorkshopClearQueue();experienceAudio.stopVoice();
+  if(t===q.prompt)numberWorkshopPlay(numberTrainingQuestionAudio(q));
+  else if(t===q.feedback&&q.done)numberWorkshopPlay(numberTrainingFeedbackAudio(q),5);
+  else if(t===numberTrainingHints[q.topic])numberWorkshopPlay([numberTrainingHintClips[q.topic]],5);
+  else numberWorkshopSpeak(t);
+}
 function numberTrainingOption(value){
   if(typeof value==='number')experienceAudio.number(value);
   else if(!experienceAudio.expression([value]))numberTrainingNarrate({'<':'أصغر من','>':'أكبر من','=':'يساوي'}[value]);
@@ -2900,7 +2942,7 @@ function numberTrainingLine(q){
 function numberTrainingMarket(q){
   const products=[['زيت الزيتون','كعك القدس'],['مربّى الفراولة','زيت الزيتون'],['كعك القدس','مربّى الفراولة']][q.products];
   const icons={'زيت الزيتون':'🫒','كعك القدس':'🥯','مربّى الفراولة':'🍓'};
-  return `<div class="nt-market" dir="ltr">${[q.a,q.b].map((n,i)=>`<div class="nt-product" style="order:${i*2}" dir="rtl"><span aria-hidden="true" class="nt-product-art">${icons[products[i]]}</span><strong>${products[i]}</strong><button class="nt-value" ${q.marketKind?`aria-pressed="${q.selected===i}" ${numberTrainingVoiceAttrs(n)} onclick="numberTrainingAction('product',${i})" ${q.done?'disabled':''}`:`onclick="numberTrainingNarrate('${products[i]}، ${ar(n)} شيكلًا')"`}>${ar(n)} <small>شيكل</small></button></div>`).join('')} ${q.marketKind?'':`<span class="nt-symbol-slot" style="order:1">${q.selected===null?'؟':esc(q.selected)}</span>`}</div>${q.marketKind?'':`<div class="nt-options" dir="ltr">${['<','=','>'].map((op,i)=>`<button class="nt-value" ${numberTrainingVoiceAttrs(op)} aria-pressed="${q.selected===op}" onclick="numberTrainingAction('symbol',${i})" ${q.done?'disabled':''}>${esc(op)}</button>`).join('')}</div>`}`;
+  return `<div class="nt-market" dir="ltr">${[q.a,q.b].map((n,i)=>`<div class="nt-product" style="order:${i*2}" dir="rtl"><span aria-hidden="true" class="nt-product-art">${icons[products[i]]}</span><strong>${products[i]}</strong><button class="nt-value" ${q.marketKind?`aria-pressed="${q.selected===i}" ${numberTrainingVoiceAttrs(n)} onclick="numberTrainingAction('product',${i})" ${q.done?'disabled':''}`:`${numberTrainingVoiceAttrs(n)} onclick="numberTrainingOption(${n})"`}>${ar(n)} <small>شيكل</small></button></div>`).join('')} ${q.marketKind?'':`<span class="nt-symbol-slot" style="order:1">${q.selected===null?'؟':esc(q.selected)}</span>`}</div>${q.marketKind?'':`<div class="nt-options" dir="ltr">${['<','=','>'].map((op,i)=>`<button class="nt-value" ${numberTrainingVoiceAttrs(op)} aria-pressed="${q.selected===op}" onclick="numberTrainingAction('symbol',${i})" ${q.done?'disabled':''}>${esc(op)}</button>`).join('')}</div>`}`;
 }
 function numberTrainingTrain(q){
   return `<div class="nt-train" dir="rtl"><span class="nt-engine" aria-hidden="true">🚂</span>${q.cards.map((_,i)=>`<button class="nt-car ${i>=q.ordered.length?'nt-empty':''}" type="button" aria-label="${i<q.ordered.length?'أعد العربة '+ar(q.ordered[i]):'موضع العربة '+ar(i+1)}" ${i<q.ordered.length?numberTrainingVoiceAttrs(q.ordered[i]):''} ondragover="event.preventDefault()" ondrop="numberTrainingDrop(event,${i})" onclick="numberTrainingAction('removeCar',${i})" ${q.done?'disabled':''}>${i<q.ordered.length?ar(q.ordered[i]):'؟'}</button>`).join('')}</div><p>اختر العربات بالترتيب، أو اسحبها إلى القطار.</p><div class="nt-options">${q.cards.map(n=>`<button class="nt-car" ${numberTrainingVoiceAttrs(n)} draggable="${!q.done&&!q.ordered.includes(n)}" ondragstart="event.dataTransfer.setData('text/plain',String(${n}))" onclick="numberTrainingAction('car',${n})" ${q.done||q.ordered.includes(n)?'disabled':''}>${ar(n)}</button>`).join('')}</div><button class="outline" onclick="numberTrainingAction('undo')" ${q.done||!q.ordered.length?'disabled':''}>تراجع</button>`;
@@ -2947,7 +2989,7 @@ function numberTrainingAction(action,value){
   const key=document.activeElement?.dataset.ntKey;
   numberTrainingSave();numberTrainingPaint();
   if(key){const el=[...$('numberTrainingStage').querySelectorAll('[data-nt-key]')].find(b=>b.dataset.ntKey===key&&!b.hidden)||$('numberTrainingStage').querySelector('button:not([hidden]):not(:disabled)');el?.focus({preventScroll:true})}
-  if(voice!==null)numberTrainingOption(voice);
+  if(voice!==null){if(q.topic===0)numberWorkshopEnqueue(voice);else numberTrainingOption(voice);}
 }
 function numberTrainingHint(){
   const q=numberTrainingQuestion();if(q.done)return;q.hint=true;numberTrainingSave();numberTrainingPaint();numberTrainingNarrate(numberTrainingHints[q.topic]);
@@ -2980,11 +3022,12 @@ function numberTrainingCheck(){
   if(screen!=='lesson'||lessonFlow?.id!=='numbers'||lessonFlow.stage!==2)return;
   const q=numberTrainingQuestion(),p=numberTrainingTopic(),t=numberTrainingState();
   if(q.done||((q.topic===1||q.topic===2)&&q.selected===null)||(q.topic===3&&q.ordered.length!==q.cards.length))return;
-  const correct=numberTrainingEvaluate(q),support=numberTrainingRecord(p,q,correct);t.round++;
+  numberWorkshopClearQueue();experienceAudio.stopVoice();
+  const correct=numberTrainingEvaluate(q),support=numberTrainingRecord(p,q,correct);t.round++;q.easier=support;q.audioFeedback=experienceAudio.fromPool(correct?'correct':'retry');
   q.feedback=correct?(q.hint?'أحسنت! جرّب نشاطًا آخر بنفسك.':'أحسنت! إجابة صحيحة.'):(support?'سنجرّب نشاطًا أبسط. '+numberTrainingHints[q.topic]:'ليست الإجابة صحيحة بعد. '+numberTrainingHints[q.topic]);
   numberTrainingSave();numberTrainingPaint();
   $('numberTrainingNext')?.focus({preventScroll:true});
-  if(correct)experienceAudio.feedback('correct');else experienceAudio.narrate(q.feedback,{priority:5,unique:false,onMissing:()=>experienceAudio.feedback('retry')});
+  if(correct)experienceAudio.effect('reward');numberWorkshopPlay(numberTrainingFeedbackAudio(q),5);
 }
 function numberTrainingNext(){
   const t=numberTrainingState(),p=numberTrainingTopic(),q=numberTrainingQuestion();if(!q.done)return;
@@ -3002,9 +3045,19 @@ function numberTrainingEnrich(){
 }
 function showNumberTraining(){
   const t=numberTrainingState();t.resume=true;const q=numberTrainingQuestion();
+  const enter=!lessonFlow.numberTrainingEntered;lessonFlow.numberTrainingEntered=true;
+  numberWorkshopClearQueue();experienceAudio.stopVoice();
   screen='lesson';mode='practice';numberTrainingSave();
   render(`<section class="panel guided-lesson number-workshop number-training" aria-labelledby="lessonTitle"><div class="lesson-head"><button class="outline" onclick="goMap()">↩ شجرتي</button></div>${lessonPhaseBar(2)}<h2 id="lessonTitle" tabindex="-1">معرفة الأعداد · أجرّب</h2><div class="number-tabs" aria-label="اختيار المحاكاة">${numberTrainingTopics.map((label,i)=>`<button class="outline" aria-pressed="${i===t.active}" onclick="numberTrainingSelect(${i})">${label}</button>`).join('')}</div><div class="nt-heading"><h3 id="numberTrainingPrompt">${q.prompt}</h3><button class="outline" onclick="numberTrainingNarrate(numberTrainingQuestion().prompt)">🔊 استمع إلى السؤال</button></div><small id="numberTrainingLevel"></small><div class="number-stage" id="numberTrainingStage"></div><div class="controls"><button id="numberTrainingCheck" class="primary" onclick="numberTrainingCheck()">تحقّق من إجابتي</button><button id="numberTrainingNext" class="primary" onclick="numberTrainingNext()" hidden>نشاط جديد ←</button><button id="numberTrainingHint" class="outline" onclick="numberTrainingHint()">أحتاج تلميحًا</button></div><p id="numberTrainingHintText" class="lesson-note" role="status"></p><div id="numberTrainingFeedback" class="feedback" role="status" aria-live="polite"></div><button id="numberTrainingReplayFeedback" class="outline" onclick="numberTrainingNarrate(numberTrainingQuestion().feedback)" hidden>🔊 استمع إلى التغذية الراجعة</button><button id="numberTrainingEnrich" class="outline" onclick="numberTrainingEnrich()" hidden>تحدٍّ اختياري حتى ٩٩٩</button><p id="numberTrainingProgress" role="status"></p><div class="controls lesson-navigation"><button class="outline" onclick="moveLessonStage(-1)">→ أفهم</button><button class="primary" id="lessonForward" onclick="moveLessonStage(1)">${state.numberMastery?.reviewing?'أتقن':'أطبّق'} ←</button></div>${curriculumNote('numbers')}</section>`);
-  numberTrainingPaint();if(lessonFlow.numberTransition){const id=lessonFlow.numberTransition;delete lessonFlow.numberTransition;numberWorkshopPlay([id,{text:q.done?q.feedback:q.prompt}]);}else numberTrainingNarrate(q.done?q.feedback:q.prompt);
+  numberTrainingPaint();
+  const panel=$('lessonTitle').closest('.number-workshop');
+  panel.addEventListener('pointerover',numberWorkshopHover);
+  panel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))numberWorkshopHover(e)});
+  experienceAudio.prepareClips([...Object.keys(numberWorkshopRecorded).filter(id=>id.startsWith('numbers_practice_')||id.startsWith('numbers_question_')||id.startsWith('numbers_price_')||id.startsWith('numbers_hint_')||id.startsWith('numbers_train_')||id==='numbers_easier_activity'),...experienceAudio.manifest.correct,...experienceAudio.manifest.retry]);
+  const clips=[];if(lessonFlow.numberTransition){clips.push(lessonFlow.numberTransition);delete lessonFlow.numberTransition}
+  if(enter)clips.push('numbers_practice_welcome');
+  clips.push(...(q.done?numberTrainingFeedbackAudio(q):numberTrainingQuestionAudio(q)));
+  numberWorkshopPlay(clips,q.done?5:4);
 }
 
 
@@ -3263,7 +3316,7 @@ function showNumberApplication(){
   if(!q){numberApplicationFinish();return}
   a.resume=true;state.lessons.numbers=true;screen='lesson';mode='practice';current=null;numberApplicationSave();
   render(`<section class="panel guided-lesson number-workshop number-training number-application" aria-labelledby="lessonTitle"><div class="lesson-head"><button class="outline" onclick="goMap()">↩ أكمل لاحقًا</button></div>${lessonPhaseBar(3)}<h2 id="lessonTitle" tabindex="-1">معرفة الأعداد · أطبّق</h2><div class="na-progress"><span>${r.extras===0?'السؤال '+ar(Math.min(4,r.answers.length+(q.done?0:1)))+' من ٤':'تطبيق إضافي '+ar(r.extras)}</span><div class="progress"><i style="width:${Math.min(100,r.answers.length/4*100)}%"></i></div></div><div class="nt-heading"><h3>${esc(q.prompt)}</h3><button class="outline" onclick="numberWorkshopSpeak(numberApplicationQuestion().prompt)">🔊 استمع إلى السؤال</button></div><div class="number-stage" id="numberApplicationStage"></div><div class="controls"><button class="primary" id="numberApplicationCheck" onclick="numberApplicationCheck()">تحقّق من إجابتي</button><button class="outline" id="numberApplicationHint" onclick="numberApplicationHint()">أحتاج تلميحًا</button></div><p class="lesson-note" id="numberApplicationHintText" role="status"></p><div id="numberApplicationFeedback" class="feedback" role="status" aria-live="polite"></div><button class="outline" id="numberApplicationFeedbackReplay" onclick="numberWorkshopSpeak(numberApplicationQuestion().feedback)" hidden>🔊 استمع إلى التغذية الراجعة</button><div class="controls"><button id="numberApplicationNext" class="primary" onclick="numberApplicationNext()" hidden>السؤال التالي ←</button><button id="numberApplicationFinish" class="primary" onclick="numberApplicationFinish()" hidden>أتقن ←</button><button id="numberApplicationReview" class="outline" onclick="numberApplicationReview()" hidden>راجع المحاكاة المناسبة</button></div>${curriculumNote('numbers')}</section>`);
-  numberApplicationPaint();numberWorkshopSpeak(q.done?q.feedback:q.prompt);
+  numberApplicationPaint();if(lessonFlow.numberTransition){const id=lessonFlow.numberTransition;delete lessonFlow.numberTransition;numberWorkshopPlay([id,{text:q.done?q.feedback:q.prompt}]);}else numberWorkshopSpeak(q.done?q.feedback:q.prompt);
 }
 
 
