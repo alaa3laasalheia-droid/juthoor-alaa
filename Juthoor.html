@@ -816,9 +816,13 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 .nlab-actions{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:.65rem 0}
 .nlab-control{min-height:44px;min-width:44px;font-size:1.02rem}
 .nlab-value{min-height:44px;min-width:44px;font-size:1.35rem;font-weight:900;background:#fffdf5;color:#28543c;border:1px solid #80a382;border-radius:10px;padding:.3rem .75rem}
-.nlab-orchard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-width:650px;margin:0 auto}
-.nlab-orchard .orchard-canopy{height:clamp(120px,28vw,220px);position:relative}
-.nlab-orchard .nlab-fruit{position:absolute;left:var(--fruit-x);top:var(--fruit-y);transform:translate(-50%,-50%);min-height:40px;min-width:40px;padding:2px;border-radius:50%;background:rgba(255,255,255,.8)}
+.nlab-orchard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:740px;margin:0 auto}
+.nlab-orchard .orchard-canopy{position:relative;width:min(100%,340px);height:300px;min-height:0;padding:0;background:none;box-shadow:none;isolation:isolate}
+.nlab-orchard .nlab-fruit{position:absolute;left:var(--fruit-x);top:var(--fruit-y);translate:none;transform:translate(-50%,-50%);width:52px;height:52px;min-height:52px;min-width:52px;box-sizing:border-box;display:grid;place-items:center;padding:0;border:1px solid #e8eac2;border-radius:50%;background:rgba(255,255,255,.90);z-index:2;touch-action:manipulation;cursor:pointer;user-select:none}
+.nlab-orchard .nlab-fruit .story-olive,.nlab-basket .nlab-return .story-olive{width:25px;height:31px;margin:0;pointer-events:none}
+.nlab-orchard .nlab-fruit[hidden],.nlab-basket .nlab-return[hidden]{display:none!important}
+.nlab-basket .nlab-return{width:52px;height:52px;display:grid;place-items:center;touch-action:manipulation;padding:0;cursor:pointer}
+.nlab-orchard .nlab-fruit:active,.nlab-basket .nlab-return:active{background:#dcebc0;outline:2px solid #4f7951}
 .nlab-basket{max-width:540px;margin:.8rem auto;display:grid;justify-items:center;gap:.35rem}
 .nlab-basket .story-stock{min-height:48px;display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem}
 .nlab-line-tools{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;justify-content:center}
@@ -840,7 +844,9 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 .nlab-order-card{min-width:clamp(43px,12vw,85px);min-height:clamp(56px,12vw,85px);font-size:clamp(1.15rem,4vw,2rem);font-weight:900;color:#373125;background:repeating-linear-gradient(0deg,#e8cfa4 0 10px,#d8b688 10px 12px);border:2px solid #a17b51;border-radius:.6rem;box-shadow:0 4px #b28a59;cursor:grab}
 .nlab-order-card[aria-pressed=true]{outline:3px solid #285f43;transform:translateY(-4px)}
 .nlab-total{display:flex;align-items:center;justify-content:center;gap:.75rem;padding:.5rem}
-@media(max-width:540px){.number-lab-tabs button{flex-basis:7rem}.nlab-orchard{grid-template-columns:1fr;max-width:320px}.nlab-orchard .orchard-canopy{height:200px}.nlab-orchard .nlab-fruit{min-width:40px;min-height:40px}.nlab-compare .nlab-actions{gap:.2rem}}
+@media(max-width:720px){.nlab-orchard{grid-template-columns:1fr;max-width:340px}.nlab-orchard .orchard-canopy{height:290px}.nlab-orchard .nlab-fruit{width:48px;height:48px;min-width:48px;min-height:48px}}
+@media(max-width:540px){.number-lab-tabs button{flex-basis:7rem}.nlab-orchard .orchard-canopy{height:280px}.nlab-orchard .nlab-fruit{width:48px;height:48px;min-width:48px;min-height:48px}.nlab-compare .nlab-actions{gap:.2rem}}
+@media(max-width:340px){.nlab-orchard .nlab-fruit{width:44px;height:44px;min-width:44px;min-height:44px}.nlab-orchard .orchard-canopy{height:265px}}
 
 
 .nm-single{max-width:520px;margin:0 auto 1rem;min-height:135px}.nm-single .na-objects{min-height:85px;align-content:center;justify-content:center}.number-tree button[data-number-key^="pick-"],.number-tree button[data-nt-key^="pick-"]{touch-action:manipulation}
@@ -2152,12 +2158,14 @@ function numberLabDrawControls(){
     '<button class="outline" onclick="numberLabAction(\'limit\',99)" data-lab-key="range99">٠ – ٩٩</button>'+
     '<input id="nlabSlider" type="range" min="0" max="'+d.limit+'" value="'+d.line+'" aria-label="مؤشر خط الأعداد" oninput="numberLabAction(\'lineSilent\',Number(this.value))" onchange="numberLabReadResult()"></div>':'';
 }
+// Three well-separated rows per tree; each olive has its own large touch target.
+const numberLabOlivePositions=[[18,27],[50,25],[82,27],[12,50],[37,49],[63,51],[88,50],[21,75],[50,74],[79,75]];
 function numberLabScene(d){
   if(d.tab===0){
-    const trees=[0,1].map(t=>'<div class="orchard-plot orchard-olive"><div class="orchard-canopy">'+orchardTree(true)+orchardPositions.map(([x,y],j)=>{
+    const trees=[0,1].map(t=>'<div class="orchard-plot orchard-olive"><div class="orchard-canopy">'+orchardTree(true)+numberLabOlivePositions.map(([x,y],j)=>{
       const n=t*10+j;return '<button type="button" class="story-tool nlab-fruit" data-lab-key="pick-'+n+'" aria-label="اقطف حبّة زيتون" onclick="numberLabAction(\'pick\','+n+')" style="--fruit-x:'+x+'%;--fruit-y:'+y+'%" '+(d.picked.includes(n)?'hidden':'')+'>'+stockArt('olive',1)+'</button>'
     }).join('')+'</div></div>').join('');
-    return {body:'<div class="nlab-orchard">'+trees+'</div><div class="story-crate nlab-basket"><strong>سلّة الزيتون</strong>'+numberLabValue(d.picked.length,'quantity')+'<div class="story-stock">'+d.picked.map(n=>'<button type="button" class="story-tool" data-lab-key="return-'+n+'" aria-label="أعد حبّة الزيتون" onclick="numberLabAction(\'return\','+n+')">'+stockArt('olive',1)+'</button>').join('')+'</div>'+numberLabButton('أفرغ السلّة','empty',0,0,'empty',!d.picked.length)+'</div>',message:'في السلّة '+ar(d.picked.length)+' حبّة زيتون.'};
+    return {body:'<div class="nlab-orchard">'+trees+'</div><div class="story-crate nlab-basket"><strong>سلّة الزيتون</strong>'+numberLabValue(d.picked.length,'quantity')+'<div class="story-stock">'+Array.from({length:20},(_,n)=>'<button type="button" class="story-tool nlab-return" data-lab-key="return-'+n+'" aria-label="أعد حبّة الزيتون" onclick="numberLabAction(\'return\','+n+')" '+(d.picked.includes(n)?'style="order:'+d.picked.indexOf(n)+'"':'hidden')+'>'+stockArt('olive',1)+'</button>').join('')+'</div>'+numberLabButton('أفرغ السلّة','empty',0,0,'empty',!d.picked.length)+'</div>',message:'في السلّة '+ar(d.picked.length)+' حبّة زيتون.'};
   }
   if(d.tab===1){
     const start=Math.max(0,Math.min(d.limit-6,d.line-3)),cells=Array.from({length:7},(_,i)=>start+i);
@@ -2176,7 +2184,20 @@ function numberLabDrop(event,index){
   event.preventDefault();const raw=event.dataTransfer?.getData('text/plain');if(!/^\d+$/.test(raw))return;numberLabAction('swap',Number(raw),index);
 }
 function numberLabDraw(){
-  const d=labData,scene=$('nlabScene'),focused=scene.contains(document.activeElement)?document.activeElement.dataset.labKey:null,view=numberLabScene(d);
+  const d=labData,scene=$('nlabScene'),focused=scene.contains(document.activeElement)?document.activeElement.dataset.labKey:null;
+  // Picking/returning only changes visibility and count: keep each touch target fixed in the DOM.
+  if(d.tab===0&&scene.dataset.nlabTab==='0'&&scene.querySelector('.nlab-orchard')){
+    for(let n=0;n<20;n++){
+      const selected=d.picked.includes(n),pick=scene.querySelector('[data-lab-key="pick-'+n+'"]'),back=scene.querySelector('[data-lab-key="return-'+n+'"]');
+      pick.hidden=selected;back.hidden=!selected;if(selected)back.style.order=d.picked.indexOf(n);
+    }
+    const total=scene.querySelector('[data-lab-key="quantity"]');total.textContent=ar(d.picked.length);total.dataset.nlabValue=String(d.picked.length);total.onclick=()=>numberWorkshopPlay([labData.picked.length]);
+    scene.querySelector('[data-lab-key="empty"]').disabled=!d.picked.length;
+    $('nlabResult').textContent='في السلّة '+ar(d.picked.length)+' حبّة زيتون.';
+    if(focused){const old=scene.querySelector('[data-lab-key="'+focused+'"]');if(old&&(old.hidden||old.disabled)){const next=scene.querySelector('[data-lab-key^="'+(focused.startsWith('return-')?'return-':'pick-')+'"]:not([hidden])')||total;next.focus({preventScroll:true})}}
+    return;
+  }
+  const view=numberLabScene(d);scene.dataset.nlabTab=String(d.tab);
   scene.innerHTML=view.body;$('nlabResult').textContent=view.message;
   if(focused){const next=scene.querySelector('[data-lab-key="'+focused+'"]:not([disabled]):not([hidden])')||(focused.startsWith('pick-')?scene.querySelector('[data-lab-key^="pick-"]:not([hidden])'):focused.startsWith('return-')?scene.querySelector('[data-lab-key^="return-"]'):null);if(next)next.focus({preventScroll:true})}
   if(d.tab===1){$('nlabSlider').max=d.limit;$('nlabSlider').value=d.line;for(const limit of [20,99])$('nlabControls').querySelector('[data-lab-key="range'+limit+'"]').setAttribute('aria-pressed',String(d.limit===limit))}
