@@ -172,7 +172,7 @@ function downloadOfflineAudio(toolbar){
   const button=toolbar.querySelector('[data-audio-download]');
   button.disabled=true;
   const port=new MessageChannel();
-  const timer=setTimeout(()=>finish('لم يكتمل تنزيل التسجيلات. يمكنك إعادة المحاولة.'),180000);
+  const timer=setTimeout(()=>finish('لم يكتمل تنزيل ملفات التعلّم. يمكنك إعادة المحاولة.'),180000);
   function finish(message){
     clearTimeout(timer);
     port.port1.close();
@@ -180,10 +180,10 @@ function downloadOfflineAudio(toolbar){
     experienceAudio.notice(message);
   }
   port.port1.onmessage=({data})=>{
-    if(data.done)finish(data.saved===data.total?'أصبحت التسجيلات متاحة دون اتصال.':
-      `حُفظ ${ar(data.saved)} من ${ar(data.total)} تسجيلًا. أعد المحاولة لتنزيل البقيّة.`);
-    else experienceAudio.notice(`حفظ التسجيلات · ${ar(data.saved)} من ${ar(data.total)}`);
+    if(data.done)finish(data.saved===data.total?'أصبحت التسجيلات والصور متاحة دون اتصال.':
+      `حُفظ ${ar(data.saved)} من ${ar(data.total)} ملفًا. أعد المحاولة لتنزيل البقيّة.`);
+    else experienceAudio.notice(`حفظ ملفات التعلّم · ${ar(data.saved)} من ${ar(data.total)}`);
   };
-  experienceAudio.notice('جارٍ حفظ التسجيلات…');
-  audioWorker.postMessage({type:'cache-juthoor-audio',files:Object.keys(JuthoorAudioManifest.files).map(id=>experienceAudio.asset(id))},[port.port2]);
+  experienceAudio.notice('جارٍ حفظ ملفات التعلّم…');
+  audioWorker.postMessage({type:'cache-juthoor-audio',files:[...Object.keys(JuthoorAudioManifest.files).map(id=>experienceAudio.asset(id)),...Object.values(A).filter(path=>path.startsWith('./assets/artwork/')).map(path=>new URL(path,location.href).href)]},[port.port2]);
 }

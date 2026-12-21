@@ -1,9 +1,10 @@
 'use strict';
 
 const scope=new URL(self.registration.scope);
-const shellCache='juthoor-shell-v7:'+scope.pathname;
+const shellCache='juthoor-shell-v8:'+scope.pathname;
 // Keep Phase 01 downloads available under their original cache key.
 const recordingCache='juthoor-audio-v1:'+scope.pathname;
+const artworkCache='juthoor-artwork-v1:'+scope.pathname;
 const shellPaths=['Juthoor.html','audio/manifest.js','audio/audio-manager.js','audio/site-audio.js','audio/adaptive-hints.js','audio/diagnostic-audio.js'];
 
 self.addEventListener('install',event=>{
@@ -40,6 +41,10 @@ function isRecording(url){
   return url.origin===scope.origin&&url.pathname.startsWith(scope.pathname+'audio/')&&url.pathname.endsWith('.mp3');
 }
 
+function isArtwork(url){
+  return url.origin===scope.origin&&url.pathname.startsWith(scope.pathname+'assets/artwork/')&&url.pathname.endsWith('.png');
+}
+
 async function cachedRecording(cache,url){
   const stored=await cache.match(url);
   if(stored)return stored;
@@ -69,6 +74,10 @@ self.addEventListener('fetch',event=>{
   const {request}=event;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
+  if(isArtwork(url)){
+    event.respondWith(caches.open(artworkCache).then(cache=>cachedRecording(cache,url.href)));
+    return;
+  }
   if(isRecording(url)){
     event.respondWith(caches.open(recordingCache).then(async cache=>rangeResponse(await cachedRecording(cache,url.href),request.headers.get('Range'))));
     return;
@@ -91,12 +100,13 @@ self.addEventListener('message',event=>{
   if(event.data?.type!=='cache-juthoor-audio'||!event.ports[0]||!Array.isArray(event.data.files))return;
   const port=event.ports[0];
   const urls=[...new Set(event.data.files)].filter(value=>{
-    try{return isRecording(new URL(value))}catch{return false}
+    try{const url=new URL(value);return isRecording(url)||isArtwork(url)}catch{return false}
   });
-  event.waitUntil(caches.open(recordingCache).then(async cache=>{
+  event.waitUntil(Promise.all([caches.open(recordingCache),caches.open(artworkCache)]).then(async ([recordings,artwork])=>{
     let saved=0;
     for(const url of urls){
       try{
+        const cache=isArtwork(new URL(url))?artwork:recordings;
         await cachedRecording(cache,url);
         if(await cache.match(url))saved++;
       }catch{}
