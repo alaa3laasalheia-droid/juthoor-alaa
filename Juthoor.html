@@ -2104,7 +2104,7 @@ function numberLabResultAudio(d){
   if(d.tab===1)return [...(d.line===0?['numbers_zero_previous']:['numbers_lab_previous',d.line-1]),'numbers_lab_current',d.line,...(d.line<999?['numbers_lab_next',d.line+1]:[])];
   if(d.tab===2){const [a,b]=d.compare,op=a===b?'=':a>b?'>':'<';return [a,{id:JuthoorAudioManifest.symbols[op][0],text:JuthoorAudioManifest.symbols[op][1]},b]}
   if(d.tab===3)return ['numbers_lab_read_order',...d.cards,d.cards.every((v,i)=>!i||v>d.cards[i-1])?'numbers_lab_ascending_result':d.cards.every((v,i)=>!i||v<d.cards[i-1])?'numbers_lab_descending_result':'numbers_lab_mixed_result'];
-  return [...(experienceAudio.asset('numbers_voice_hundreds')?[d.hundreds,'numbers_voice_hundreds']:d.hundreds?[d.hundreds*100]:[]),d.tens,'numbers_voice_tens',d.ones,'numbers_voice_ones','numbers_voice_total',numberLabTotal(d)];
+  return [...(experienceAudio.asset('numbers_voice_hundreds')?['numbers_voice_hundreds',d.hundreds]:d.hundreds?[d.hundreds*100]:[]),d.tens,'numbers_voice_tens',d.ones,'numbers_voice_ones','numbers_voice_total',numberLabTotal(d)];
 }
 function numberLabReadResult(){numberLabStop();numberWorkshopPlay(numberLabResultAudio(labData))}
 function numberLabOrderText(cards){
@@ -3064,6 +3064,12 @@ function numberWorkshopNarration(){
 }
 
 const numberWorkshopRecorded={
+  numbers_lab_hundreds_instruction:"غيّر عدد الآحاد والعشرات والمئات. جمّع عشرة آحاد في عشرة، أو عشر عشرات في مئة، ولاحظ أن العدد الكلّي لا يتغيّر عند التجميع أو الفكّ.",
+  numbers_voice_hundreds:"المئات",
+  ui_lab_place_hundreds:"الآحاد والعشرات والمئات",
+  ui_combine_hundred:"جمّع عشر عشرات في مئة",
+  ui_split_hundred:"فكّ مئة",
+  ui_range_999:"من صفر إلى تسعمئة وتسعة وتسعين",
   numbers_warehouse_missing:'اختر العدد المفقود في المستودع.',
   numbers_warehouse_order:'رتّب الصناديق حسب أرقامها.',
   ui_optional_extra:'سؤال إضافي اختياري',
@@ -5831,7 +5837,7 @@ function installSharedUiVoice(){
 }
 
 function gameLabButtonVoice(button){
-  if(button.dataset.labKey==='range999')return [experienceAudio.numberEntry(999)];
+  if(button.dataset.labKey==='range999')return [numberWorkshopEntry('ui_range_999')];
   if(button.textContent.trim()==='الآحاد والعشرات والمئات')return experienceAudio.asset('ui_lab_place_hundreds')?[numberWorkshopEntry('ui_lab_place_hundreds')]:[numberWorkshopEntry('ui_lab_place_value'),experienceAudio.numberEntry(100)];
   if(button.dataset.labKey==='combine-hundred'||button.dataset.labKey==='split-hundred'){const id=button.dataset.labKey==='combine-hundred'?'ui_combine_hundred':'ui_split_hundred';return experienceAudio.asset(id)?[numberWorkshopEntry(id)]:[experienceAudio.numberEntry(100)]}
   const value=button.dataset.ngValue??button.dataset.nlabValue;
