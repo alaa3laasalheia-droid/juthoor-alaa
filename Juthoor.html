@@ -2655,7 +2655,7 @@ function dictateName(){
   }
 }
 
-function home(){screen='home';render(`<section class="home"><div class="home-copy"><span class="pill">الرياضيات - الصف الثالث الأساسي</span><h1>جُذور</h1><p class="subtitle">من جذور المعرفة ينمو المستقبل</p><p>رحلة صغيرة تبدأ من مهاراتك اليوم، وتنمو حتى تصبح بطلًا في الرياضيات.</p><form onsubmit="enter(event)"><label class="intro-title" for="childName" style="display:block">أهلًا بك! ما اسمك؟</label><input id="childName" maxlength="35" autocomplete="given-name" placeholder="اسمك هنا" value="${esc(blankName?'':state.name)}" required><button type="button" class="outline" data-audio-dictate onclick="dictateName()">🎙 قل اسمك</button> <button class="primary">${state.name&&!blankName?'نُكمل رحلتنا':'هيّا لنبدأ اللعب'} ←</button> <details class="student-code" ${state.studentCode&&!blankName?'open':''}><summary>رمز الطالب عند تشابه الأسماء</summary>
+function home(){screen='home';render(`<section class="home"><div class="home-copy"><span class="pill">الرياضيات - الصف الثالث الأساسي</span><h1>جُذور</h1><p class="subtitle">من جذور المعرفة ينمو المستقبل</p><p>رحلة صغيرة تبدأ من مهاراتك اليوم، وتنمو حتى تصبح بطلًا في الرياضيات.</p><form onsubmit="enter(event)"><label class="intro-title" for="childName" style="display:block">أهلًا بك! ما اسمك؟</label><input id="childName" maxlength="35" autocomplete="given-name" placeholder="اسمك هنا" value="${esc(blankName?'':state.name)}" required><button type="button" class="outline" data-audio-dictate data-ui-voice="ui_say_name" onclick="dictateName()">🎙 قل اسمك</button> <button class="primary" data-ui-voice="${state.name&&!blankName?'ui_resume_journey':'ui_begin_play'}">${state.name&&!blankName?'نُكمل رحلتنا':'هيّا لنبدأ اللعب'} ←</button> <details class="student-code" ${state.studentCode&&!blankName?'open':''}><summary>رمز الطالب عند تشابه الأسماء</summary>
 <label for="childCode">رمز اختياري لتمييز طالبين يحملان الاسم نفسه</label>
 <input id="childCode" maxlength="16" autocomplete="off" value="${esc(blankName?'':state.studentCode||'')}"></details><p id="nameVoiceStatus" role="status"></p></form></div><div class="home-art"><svg class="tree" role="img" aria-label="شجرة جُذور ورموز الرياضيات" viewBox="150 157 410 410" style="filter:none" xmlns="http://www.w3.org/2000/svg">
   <path fill="#415a3e" d="M284 482C328 469 342 457 342 421C343 368 315 325 270 300C298 305 322 325 340 348C339 321 343 290 354 263C351 288 351 314 354 342C373 307 399 282 433 274C402 292 382 323 371 357C390 340 412 332 435 332C404 343 380 363 371 392C359 432 369 466 411 477C391 477 374 474 360 465C351 478 347 493 344 510C339 493 338 477 345 463C330 474 307 481 284 482Z"/>
@@ -3064,6 +3064,9 @@ function numberWorkshopNarration(){
 }
 
 const numberWorkshopRecorded={
+  ui_say_name:"قُل اسمك.",
+  ui_resume_journey:"نُكمل رحلتنا.",
+  ui_begin_play:"هيّا لنبدأ اللعب.",
   numbers_lab_hundreds_instruction:"غيّر عدد الآحاد والعشرات والمئات. جمّع عشرة آحاد في عشرة، أو عشر عشرات في مئة، ولاحظ أن العدد الكلّي لا يتغيّر عند التجميع أو الفكّ.",
   numbers_voice_hundreds:"المئات",
   ui_lab_place_hundreds:"الآحاد والعشرات والمئات",
