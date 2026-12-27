@@ -18,20 +18,155 @@ function voiceId(text){
   for(const c of text)hash=Math.imul(hash^c.codePointAt(0),16777619);
   return 'foundation_'+(hash>>>0).toString(16);
 }
+// Only the eight lessons use these spoken equivalents. Keep diagnostics independent.
+const voiceAliases={
+  'راجع الشرح':'diag_review','عُد إلى الشرح':'diag_review','راجع الفكرة':'diag_review',
+  'أتقنت المهارة':'diag_mastered','من':'diag_out_of','على':'diag_fraction_over',
+  'أبدأ التحدّي':'ui_start_verification','حذف':'ui_delete_digit','استمع إلى السؤال':'diag_listen',
+  'تحقّق من إجابتي':'diag_check','تراجع عن آخر قطعة':'ui_undo','جرّب في المختبر':'ui_laboratory',
+  'أتقنت الخطوة الأولى. عُد بعد يوم للمراجعة.':'numbers_mastery_initial',
+  'خمسة تحدّيات أحلّها بنفسي':'numbers_mastery_welcome',
+  'أنجزت كلّ أسئلة هذا النشاط.':'numbers_mastery_bank_end',
+  'حان وقت المراجعة':'numbers_mastery_retention',
+  'لنتدرّب على خطوة واحدة':'numbers_mastery_review',
+
+  'هل القطع متساوية الحجم؟':'hint_fractions_02',
+  'عدّ الأجزاء المتساوية كلّها، ثم عدّ ما أخذناه فقط.':'hint_fractions_03',
+  'تخيّل تدوير المجسّم لتلاحظ الجهة المخفيّة.':'hint_solids_01',
+  'أدر الصورة وافحص شكلها قبل الإجابة.':'hint_shapes_01',
+  'واصل العدّ من حيث توقّفت في السلّة الأولى.':'hint_addition_03',
+  'عُدّ التفاحات التي ما زالت في مكانها.':'hint_subtraction_03',
+  'قارن الحصص وابحث عن الأصغر.':'hint_division_03',
+  'ما رمز العدد':'diag_write_question','دوّر المجسّم':'lab_solids',
+  'عشرات':'numbers_voice_tens','آحاد.':'numbers_voice_ones'
+};
+const voiceShortcuts={
+  'عناصر؟':'عناصر.',
+  'مجموعات في كلّ منها':'مجموعات، في كل مجموعة',
+  'صفوف متساوية، في كل صف':'صفوف، في كل صف',
+  'تخيّل قرصين متساويين من خبز الطابون مقطّعين مثل الرسم. أي قطعة أكبر إذا كان اللوحان متساويين في الحجم؟':'قرصان متساويان من خبز الطابون. أيّ قطعة أكبر؟',
+  'أضف رفًا عند الحاجة، وانقل الكتب إليه واحدًا واحدًا. املأ كل رف بالسعة المحددة ثم اكتب عدد الرفوف الممتلئة.':'أضف رفًّا، واملأه بالكتب. كرّر ثم اكتب عدد الرفوف الممتلئة.',
+  'أطفال. اسحب القطع إلى الأطباق أو اضغط الأطباق، واترك الباقي على الصينية.':'أطفال. اسحب القطع أو المس الأطباق. اترك الباقي على الصينية.',
+  'المس بطاقة الصديق للإضافة، واستعمل زر التراجع لإزالة آخر علبة منه.':'المس بطاقة صديق لإضافة علبة. تراجَع لإعادتها.',
+  'نبحث عن الأشكال في بيتنا ومدرستنا. ما الشكل الهندسي الذي يشبه وجه هذا الشيء؟':'أيّ شكل يشبه وجه هذا الشيء؟',
+  'نختار مجسّمًا لركن الهندسة في المعرض. اختر المجسّم المطابق للوصف.':'اختر المجسّم المطابق للوصف.',
+  'نخطّط لتصميم زخرفة هندسية. أي شكل يطابق وصف المهندس؟':'أيّ شكل يطابق وصف المهندس؟',
+  'نصنع نموذجًا هندسيًا لمعرض الحرف. كم وجهًا أو قاعدة مسطّحة لهذا المجسّم؟':'كم وجهًا مسطّحًا له، بما في ذلك القواعد؟',
+  'فرز إلى من':'فرز إلى','صفوف، في كلّ صف':'صفوف، في كل صف',
+  'أصدقاء. كم تمرة لكلّ صديق؟':'أصدقاء. كم نصيب كل صديق؟',
+  'شيكلًا. كم دفع كلّ طفل؟':'شيكلًا بالتساوي. كم دفع كل واحد؟',
+
+  '. كم يعيد لك البائع؟':'. كم تستردّ؟',
+  'علّم الكتب على كل رف لتعدّها، ثم اكتب المجموع.':'المس الكتب وعدّها، ثم اكتب المجموع.',
+  'المس الكتب في المجموعتين لتعدّها، ثم اكتب المجموع.':'المس الكتب وعدّها، ثم اكتب المجموع.',
+  'الجمع يعني ضمّ كميتين. عندما نضع محتوى السلتين في سلة واحدة نستطيع عدّ كل التفاحات معًا.':'نجمع التفاحات في سلّة واحدة، ثم نعدّها معًا.',
+  'في الطرح نبدأ بالمجموعة الكاملة، ثم ننقل العدد المطلوب منها ونعدّ ما بقي.':'نطرح بإزالة جزء من المجموعة، ثم نعدّ ما بقي.',
+  'نرتّب كتب الحكايات الفلسطينية في المكتبة. على الرف':'على رفّ الحكايات الفلسطينية',
+  'في مقصف المدرسة يوم عرض الدبكة. كان في المقصف':'في مقصف المدرسة',
+  'الحافلة في رحلة مدرسية إلى معرض التراث. في الحافلة':'في حافلة معرض التراث',
+  'نكتب بطاقات الأعداد لمعرض المدرسة. تدرّب على كتابة':'اكتب على بطاقة المعرض العدد',
+  'نرقّم طرود معرض الحرف الفلسطينية. اكتب رمز العدد:':'اكتب على طرد المعرض العدد',
+  'قارن الرسوم، والمس الرسم الذي يطابق الوصف.':'المس الرسم المناسب.',
+  'المس العناصر في كل صف لتعدّها قبل الإجابة.':'المس عناصر كل صفّ وعدّها.',
+  'المس العلب لتمييز ما أخذته في الحسبان.':'المس كل علبة تعدّها.',
+  'عدد النقاط المرسومة:':'عدد النقاط',
+  'نعدّ مائدة الضيافة. قسّم شوكولاتة إلى':'قسّم الطعام إلى',
+  'نعدّ مائدة الضيافة. قسّم كعكة إلى':'قسّم الطعام إلى',
+  'نعدّ مائدة الضيافة. قسّم منقوشة الزعتر إلى':'قسّم منقوشة الزعتر إلى',
+  'أجزاء متساوية. ما مقام الكسر الذي يصف قطعة واحدة؟':'أجزاء متساوية. ما مقام الكسر لقطعة واحدة؟'
+};
+function recordedEntry(id){
+  return {id,text:numberWorkshopRecorded[id]||JuthoorAudioManifest.adaptiveHints[id]?.text||id};
+}
+function operationEntries(text){
+  const operations=[
+    [/^ما مجموع (\d+) و(\d+)؟$/, '+'],
+    [/^اطرح (\d+) من (\d+)\. كم يتبقّى؟$/, '−'],
+    [/^ما حاصل ضرب (\d+) في (\d+)؟$/, '×'],
+    [/^ما ناتج قسمة (\d+) على (\d+)؟$/, '÷']
+  ];
+  for(const [pattern,op] of operations){
+    const match=text.match(pattern);
+    if(!match)continue;
+    const [a,b]=op==='−'?[match[2],match[1]]:match.slice(1);
+    return [recordedEntry('diag_operation_question'),experienceAudio.numberEntry(+a),
+      recordedEntry(JuthoorAudioManifest.symbols[op][0]),experienceAudio.numberEntry(+b),recordedEntry('diag_select_result')];
+  }
+}
+function spokenParts(s){
+  // Keep quantities, units, comparisons, and the unknown intact.
+  const product=s.match(/^(أضف|أعد|امسح|ألغِ مسح|بع) (قلم|دفتر|عصير|كرة|بسكويت|تفاحة|شطيرة)( إلى العربة| إلى الرف| إلى المخزون)?$/);
+  if(product){
+    const [,verb,noun,destination]=product;
+    return [verb+(destination||''),'ال'+noun];
+  }
+  const part=s.match(/^(أضف|أعد) (مربّع|دائرة|مستطيل ملتفّ|قطاع دائري)$/);
+  if(part)return [part[1]+' الشكل',part[2]];
+  const opening=s.match(/^أزل قطعة (النافذة|الباب|السقف)$/);
+  if(opening)return ['أزل قطعة',opening[1]];
+  const food='(?:الشوكولاتة|الكعك|حلوى السمسم|خبز الطابون)';
+  if(new RegExp('^قسّمنا قطعة من '+food+' إلى$').test(s))return ['قسّمنا قطعة طعام إلى'];
+  if(new RegExp('^في لوح من '+food+' قُسّم إلى$').test(s))return ['قسّمنا قطعة طعام إلى'];
+  if(new RegExp('^من لوحين متماثلين من '+food+'، أيهما أكبر: جزء من$').test(s))return ['من قطعتين متماثلتين، أيّهما أكبر؟ جزء من'];
+  if(new RegExp('^نريد نصف لوح من '+food+' مقسّم إلى$').test(s))return ['نريد نصف قطعة طعام مقسّمة إلى'];
+  if(new RegExp('^قطع متساوية من '+food+'\. ما بسط الكسر؟$').test(s))return ['قطع متساوية. ما بسط الكسر؟'];
+  const shape=s.match(/^(?:نرى شكلًا هو|رسمنا شكلًا هو|نموذج على شكل|مجسّم من الخشب على شكل) (.+?)\. (كم .+)$/);
+  if(shape)return ['لدينا',shape[1],shape[2]];
+  const choose=s.match(/^نختار شكلًا للوحة تطريز ورقية\. اختر (.+) من معرض الأشكال\.$/);
+  if(choose)return ['للوحة التطريز، اختر الشكل الآتي',choose[1]];
+  const object=s.match(/^نرتّب الأشياء على طاولة المعرض\. أي شيء يشبه (.+)؟$/);
+  if(object)return ['أيّ شيء يشبه هذا المجسّم؟',object[1]];
+  const house=s.match(/مخطّط البيت: نافذة على شكل (.+?)، وباب على شكل (.+?)، وسقف على شكل (.+?)\./);
+  if(house)return ['ابنِ بيتًا حجريًا فلسطينيًا. اسحب القطعة أو المس مكانها ثم اخترها.','النافذة',house[1],'الباب',house[2],'السقف',house[3]];
+  const command=s.match(/^(ركّب) (مربع|مربّع|مثلث|مستطيل|دائرة)$/);
+  if(command)return [command[1]+' الشكل',command[2]];
+  const fraction=s.match(/^نرسم أجزاء متساوية لتقسيم الطعام للضيوف\. أي رسم يبيّن (نصفًا|ثلثًا|ربعًا)؟$/);
+  if(fraction)return ['أيّ رسم يمثّل الكسر الآتي؟','1/'+({'نصفًا':2,'ثلثًا':3,'ربعًا':4})[fraction[1]]];
+  const comparison=s.match(/^(يساوي|أكبر من|أصغر من) الجزء الملوّن من اللوح الثاني$/);
+  if(comparison)return [comparison[1],'الجزء الملوّن من اللوح الثاني'];
+  if(s==='عشرات و')return ['عشرات','و'];
+  return null;
+}
+
+// Index the existing scripts once, without preloading media or changing audio priorities.
+let scriptIndex;
+function matchingClip(key){
+  if(!scriptIndex){
+    scriptIndex=new Map();
+    for(const [id,text] of Object.entries(numberWorkshopRecorded)){
+      if(experienceAudio.asset(id))scriptIndex.set(canonicalUiLabel(text),id);
+    }
+    for(const [id,clip] of Object.entries(JuthoorAudioManifest.adaptiveHints)){
+      if(experienceAudio.asset(id))scriptIndex.set(canonicalUiLabel(clip.text),id);
+    }
+  }
+  return scriptIndex.get(key);
+}
 function foundationEntries(text){
   const normalized=normalizeDigits(String(text)).replace(/^انطق +/,'').replace(/[←→🔊✧↩↶✓]/gu,'').replace(/\s+/g,' ').trim();
+  // Do not repeat the group label after each numbered manipulative.
+  const item=normalized.match(/^(تفاحة|وحدة آحاد|حزمة عشرات) (\d+) · (.+)$/);
+  if(item)return foundationEntries(item[1]+' '+item[2]+(item[1]==='تفاحة'&&item[3]!=='التفاحات'?'، '+item[3]:''));
+  const operation=operationEntries(normalized);
+  if(operation)return operation;
   const prefix=[...wherePhrases,...placePhrases].find(p=>normalized.startsWith(p+' '));
   if(prefix)return [...foundationEntries(prefix),...foundationEntries(normalized.slice(prefix.length))];
-  return normalized.split(/(\d+|[+−×÷=<>/□])/).map(s=>s.replace(/[«»]/g,'').trim()).filter(s=>s&&!/^[.،:؟!·«»]+$/.test(s)).map(s=>{
+  return normalized.split(/(\d+|[+−×÷=<>/□])/).map(s=>s.replace(/[«»]/g,'').trim()).filter(s=>s&&!/^[.،:؟!·«»]+$/.test(s)).flatMap(s=>{
+    if(Object.hasOwn(voiceAliases,s))return recordedEntry(voiceAliases[s]);
+    const parts=spokenParts(s);
+    if(parts)return parts.flatMap(foundationEntries);
+    if(Object.hasOwn(voiceShortcuts,s))s=voiceShortcuts[s];
+    s=s.replace(/^[.،·: ]+|[·: ]+$/gu,'');
     if(/^\d+$/.test(s))return experienceAudio.numberEntry(+s);
     const symbol=JuthoorAudioManifest.symbols[s]||Object.values(JuthoorAudioManifest.symbols).find(x=>x[1]===s);
     if(symbol)return {id:symbol[0],text:symbol[1]};
     const phrase=s==='/'?'على':s==='□'?'العدد الناقص':s;
     const canonical=canonicalUiLabel(phrase);
+    const clip=matchingClip(canonical);
+    if(clip)return recordedEntry(clip);
     const name=Object.keys(names).find(key=>canonicalUiLabel(names[key])===canonical);
     const label=s==='/'?'diag_fraction_over':name?'diag_'+name:recordedUiId(phrase);
-    const clip=Object.keys(numberWorkshopRecorded).find(key=>numberWorkshopRecorded[key]===phrase);
-    return {id:label||clip||voiceId(phrase),text:phrase};
+    return {id:label||voiceId(phrase),text:phrase};
   });
 }
 function readFoundation(text,fallback){
@@ -47,7 +182,12 @@ function applicationSpeech(q){
   const prompt=palestinianPracticePrompt(q);
   // Reuse existing numeral clips for number names.
   const spoken=q.id==='writing'&&q.v!==1?prompt.replace(numberWord(q.answer),String(q.answer)):prompt;
-  return [spoken,q.eq||'',practiceInstruction(q)];
+  return [spoken,q.description||'',q.eq||'',practiceInstruction(q)];
+}
+function choiceVoice(q,value){
+  if(q.format==='visualObject')return ({dice:'حجر نرد',ball:'كرة قدم',hat:'قبّعة مدبّبة',can:'علبة معدنية'})[value];
+  if(q.format==='visualFraction')return '1/'+value;
+  return names[value]||String(value);
 }
 function readApplication(){
   readFoundation(applicationSpeech(current),'ui_apply');
@@ -199,14 +339,14 @@ function undoFoundation(){
 function exploreFoundation(){
   const d=lessonFlow,spec=foundations[d.id];
   d.example=((d.example||0)+1)%spec.examples.length;
-  paintFoundation();
+  paintFoundation(false);
 }
 function turnFoundationSolid(){
   const d=lessonFlow.rotation;
   d.y+=45;
   $('labSolid').style.transform=solidTransform(d);
 }
-function paintFoundation(){
+function paintFoundation(replay=true){
   const d=lessonFlow,spec=foundations[d.id];
   saveGuided();
   const [text,equation]=spec.examples[d.example||0];
@@ -216,7 +356,8 @@ function paintFoundation(){
     attachLabDrag(d.rotation);
   }
   $('foundationExample').innerHTML=`<p>${text}</p><strong dir="ltr">${foundationText(equation)}</strong>`;
-  readFoundation([lessonModels[d.id].understand,text,equation],audioLessonId(d.id));
+  const explanation=replay?[lessonModels[d.id].understand,text,equation]:[text,equation];
+  readFoundation(explanation,replay?audioLessonId(d.id):null);
 }
 function switchMission(i){
   if(!gameRun?.missions||i===gameRun.round-1)return;
