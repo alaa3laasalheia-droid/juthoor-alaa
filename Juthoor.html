@@ -1890,11 +1890,11 @@ function tableMission(d,move,i){
   const food=gameRun.round===2?'apple':'juice';
   return {task:`نرحّب بالأصدقاء في يوم التراث. على الصينية ${ar(d.stock)} ${food==='apple'?'تفاحات':'علب عصير'}، وحول الطاولة ${ar(d.groups)} أطفال. اسحب القطع إلى الأطباق أو اضغط الأطباق، واترك الباقي على الصينية.`,submit:'قدّم الوجبة',
     body:`<div class="dining-room"><div class="dining-table">${d.served.map((n,i)=>`<section class="diner" data-drop="plate" data-slot="${i}">
-      <span aria-hidden="true" class="diner-avatar">${['👧','👦'][i%2]}</span><strong>طفل ${ar(i+1)}</strong>
+      <span aria-hidden="true" class="diner-avatar">${['👧','👦'][i%2]}</span><strong>طفل ${ar(i+1)} · حصّته ${ar(n)}</strong>
       <div class="dinner-plate">
       ${Array.from({length:n},()=>moveButton(`أعد قطعة من طبق الطفل ${ar(i+1)}`,'serveBack',i,stockArt(food,1),'data-drag')).join('')}
       ${moveButton(`أضف إلى طبق الطفل ${ar(i+1)}`,'serve',i,n?'قدّم':'طبق فارغ')}</div></section>`).join('')}</div>
-      <div class="dining-tray" data-drop="tray"><strong>على الصينية</strong><div class="story-stock">${Array.from({length:d.stock-total},(_,i)=>moveButton('قطعة من الصينية '+ar(i+1),'foodSource',i,stockArt(food,1),'data-drag')).join('')}</div></div></div>`};
+      <div class="dining-tray" data-drop="tray"><strong>على الصينية · ${ar(d.stock-total)}</strong><div class="story-stock">${Array.from({length:d.stock-total},(_,i)=>moveButton('قطعة من الصينية '+ar(i+1),'foodSource',i,stockArt(food,1),'data-drag')).join('')}</div></div></div>`};
 }
 
 function bookSpine(i){
@@ -2598,6 +2598,7 @@ function redrawLab(){
           <div class="lab-controls"><button class="soft" type="button" data-keep="add-${i}" aria-label="أضف إلى السلة ${ar(i+1)}" onclick="moveLabPiece(${i},1)">+١</button>
           <button class="outline" type="button" data-keep="remove-${i}" aria-label="أزل من السلة ${ar(i+1)}" onclick="moveLabPiece(${i},-1)">−١</button></div></div>`).join('')}</div>`;
       const each=Math.floor(d.total/d.baskets), remainder=d.total%d.baskets;
+      if(!remainder&&d.shares.every(n=>n===each))view+=`<p dir="ltr">${ar(d.baskets)} × ${ar(each)} = ${ar(d.total)}</p>`;
       message=d.shares.every(n=>n===each)?`مع التوزيع المتساوي: ${ar(each)} في كل سلة، والباقي ${ar(remainder)}.`
         :`المتبقّي للتوزيع: ${ar(remaining)}. قارن الآن عدد القطع في السلال.`;
       break;
