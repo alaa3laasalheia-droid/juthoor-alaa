@@ -1,0 +1,199 @@
+// The five slots in each bank cover five independent checks. Never score a drill.
+const foundations={};
+function foundationItem(prompt,answer,choices,hint){
+  const options=[...new Set([answer,...choices].map(String))];
+  return {prompt,answer:String(answer),options:shuffle([options[0],...shuffle(options.slice(1)).slice(0,3)]),hint};
+}
+function amount(prompt,n,hint){
+  return foundationItem(prompt,n,[n+1,n+2,n>=1?n-1:3,n>=2?n-2:4],hint);
+}
+function foundationText(text){
+  return String(text).replace(/\d+/g,n=>ar(Number(n)));
+}
+function foundationVoice(text){
+  const words={'+':' زائد ','−':' ناقص ','×':' ضرب ','÷':' تقسيم ','=':' يساوي ','/':' على ','□':' العدد الناقص '};
+  return normalizeDigits(String(text)).replace(/[+−×÷=\/□]/g,x=>words[x]);
+}
+function readFoundation(text){
+  const parts=foundationVoice(text).split(/(\d+)/).filter(x=>x.trim());
+  experienceAudio.say(parts.map(x=>/^\d+$/.test(x)?experienceAudio.numberEntry(+x):{text:x}),{priority:4,unique:false});
+}
+function foundationState(id){
+  return state.skills[id].checkpoint??={seen:[],history:[]};
+}
+function newCheck(id,domain,practice=false){
+  const m=foundationState(id), spec=foundations[id];
+  const level=practice?1:Math.min(3,Math.max(2,state.skills[id].level));
+  for(let n=0;n<120;n++){
+    const q=spec.build(domain,level);
+    const key=q.prompt;
+    if(m.seen.includes(key))continue;
+    m.seen.push(key);
+    return {...q,domain,level};
+  }
+  // Finite geometry banks: exhaust distinct prompts before rotating the oldest.
+  const pool=Array.from({length:60},()=>spec.build(domain,level));
+  const q=pool.sort((a,b)=>m.seen.indexOf(a.prompt)-m.seen.indexOf(b.prompt))[0];
+  m.seen=m.seen.filter(x=>x!==q.prompt);m.seen.push(q.prompt);
+  return {...q,domain,level};
+}
+function checkStatus(id){
+  const m=foundationState(id);
+  if(state.skills[id].mastered)return 'أتقنت المهارة ✓';
+  if(m.support)return 'لنتدرّب على خطوة واحدة';
+  if(m.round)return 'أكملت '+ar(m.round.answers.length)+' من '+ar(m.round.domains.length);
+  if(m.initialAt)return numberMasteryDue(m)?'حان وقت المراجعة':'أتقنت الخطوة الأولى. عُد بعد يوم للمراجعة.';
+  return 'خمسة تحدّيات أحلّها بنفسي';
+}
+function startCheck(){
+  const id=lessonFlow.id,m=foundationState(id);
+  if(m.round||m.support||state.skills[id].mastered||m.initialAt&&!numberMasteryDue(m))return;
+  const domains=shuffle([0,1,2,3,4]);
+  if(m.initialAt){
+    const recent=m.history.at(-1)?.answers.find(a=>!a.correct)?.domain;
+    if(recent!=null)domains.sort((a,b)=>Number(b===recent)-Number(a===recent));
+    domains.length=2;
+  }
+  m.round={kind:m.initialAt?'retention':'initial',domains,answers:[]};
+  showCheck();
+}
+function finishCheck(id,outcome){
+  const k=state.skills[id],m=foundationState(id),r=m.round;
+  const date=new Date().toISOString();
+  m.history.push({date,kind:r.kind,answers:r.answers});
+  delete m.round;
+  if(outcome==='confirmed'){
+    m.confirmedAt=date;k.confirmedMasteryAt=date;k.mastered=true;k.growth=3;
+    state.pendingAudioGrowth={...state.pendingAudioGrowth,[id]:'fruit'};
+  }else if(outcome==='initial'){
+    m.initialAt=date;k.growth=2;
+  }else{
+    if(r.kind==='retention')m.nextReviewAt=new Date(Date.now()+numberMasteryDay).toISOString();
+    m.support=r.answers.filter(a=>!a.correct).map(a=>a.domain);
+    m.support=[...new Set(m.support)];
+  }
+}
+function selectCheck(i){
+  const m=foundationState(lessonFlow.id),q=m.drill||m.round?.question;
+  if(!q||q.locked)return;
+  q.selected=i;storeStudent(state);
+  document.querySelectorAll('[data-check]').forEach((el,j)=>{
+    el.setAttribute('aria-pressed',j===i);el.className=j===i?'primary':'outline';
+  });
+  $('submitCheck').disabled=false;
+}
+function submitCheck(){
+  const id=lessonFlow.id,m=foundationState(id),r=m.round,q=m.drill||r?.question;
+  if(!q||q.locked||q.selected==null)return;
+  const correct=q.options[q.selected]===q.answer;
+  if(m.drill){
+    if(!correct){
+      delete q.selected;showCheck(q.hint);return;
+    }
+    delete m.drill;m.support.shift();
+    if(!m.support.length)delete m.support;
+    showCheck();return;
+  }
+  q.locked=true;
+  r.answers.push({domain:q.domain,correct,independent:true,key:q.prompt,level:q.level});
+  delete r.question;
+  if(r.answers.length===r.domains.length){
+    const outcome=numberMasteryOutcome(r);
+    if(outcome==='verify')r.domains.push(r.answers.find(a=>!a.correct).domain);
+    else finishCheck(id,outcome);
+  }
+  storeStudent(state);
+  showCheck();
+}
+function showCheck(note=''){
+  const id=lessonFlow.id,m=foundationState(id),r=m.round;
+  screen='lesson';current=null;lessonFlow.stage=4;
+  if(m.support)m.drill??=newCheck(id,m.support[0],true);
+  if(r)r.question??=newCheck(id,r.domains[r.answers.length]);
+  const q=m.drill||r?.question;
+  storeStudent(state);
+  const status=checkStatus(id);
+  const ready=!state.skills[id].mastered&&(!m.initialAt||numberMasteryDue(m));
+  const prompt=q?.prompt||status;
+  render(`<section class="panel guided-lesson center">
+    ${lessonPhaseBar(m.drill?2:4)}
+    <h2 id="lessonTitle" tabindex="-1">${skills.find(x=>x[0]===id)[1]} · ${m.drill?'أجرّب':'أتقن'}</h2>
+    <p>${status}</p>
+    ${q?`<h3>${foundationText(prompt)}</h3>
+    <div class="controls">${q.options.map((o,i)=>`<button data-check="${i}" aria-pressed="${q.selected===i}" class="${q.selected===i?'primary':'outline'}" onclick="selectCheck(${i})"><bdi dir="${/^[\d +×÷−/=]+$/.test(o)?'ltr':'rtl'}">${foundationText(o)}</bdi></button>`).join('')}</div>
+    <p role="status">${note}</p>
+    <button id="submitCheck" class="primary" ${q.selected==null?'disabled':''} onclick="submitCheck()">تحقّق من إجابتي</button>`:
+    `<div class="controls">${ready?'<button class="primary" onclick="startCheck()">أبدأ التحدّي</button>':''}
+    <button class="soft" onclick="startSkill('${id}',true)">راجع الشرح</button>
+    <button class="outline" onclick="report()">إنجازاتي</button></div>`}
+    <div class="controls"><button class="outline" id="checkListen">🔊 استمع</button>
+    <button class="outline" onclick="goMap()">شجرتي</button></div></section>`);
+  $('checkListen').onclick=()=>readFoundation(prompt);
+  readFoundation(note||prompt);
+}
+function undoFoundation(){
+  const d=lessonFlow;
+  if(!d.placed.length)return;
+  const i=d.placed.pop();
+  if(d.id==='divide')d.counts[i]--;
+  d.notice='';updateLessonActivity();
+}
+function exploreFoundation(){
+  const d=lessonFlow,spec=foundations[d.id];
+  d.example=((d.example||0)+1)%spec.examples.length;
+  paintFoundation();
+}
+function paintFoundation(){
+  const d=lessonFlow,spec=foundations[d.id];
+  const [text,equation]=spec.examples[d.example||0];
+  if(spec.model)document.querySelector(".lesson-model-preview").innerHTML=spec.model(d.example||0);
+  $('foundationExample').innerHTML=`<p>${text}</p><strong dir="ltr">${foundationText(equation)}</strong>`;
+  readFoundation(lessonModels[d.id].understand+' '+text+' '+equation);
+}
+function switchMission(i){
+  if(!gameRun?.missions||i===gameRun.round-1)return;
+  save();gameRun.round=i+1;gameQuestion();
+}
+function missionTabs(){
+  return '<div class="number-game-route">'+[0,1,2].map(i=>`<button class="${gameRun.round===i+1?'current':''}" onclick="switchMission(${i})">المهمّة ${ar(i+1)} ${gameRun.missions[i]?.done?'✓':''}</button>`).join('')+'</div>';
+}
+function foundationHint(){
+  const d=lessonFlow;
+  const tips=foundations[d.id].tips;
+  d.notice=tips[Math.min(d.tip||0,tips.length-1)];
+  d.tip=(d.tip||0)+1;
+  updateLessonActivity();readFoundation(d.notice);
+}
+foundations.writing={
+  model:i=>placeModel([23,33,132][i]),
+  lab:'numbers',
+  examples:[['في سوق نابلس حزمتان من عشرة وثلاث وحدات.','20 + 3 = 23'],['أضفنا حزمة. تغيّر رقم العشرات فقط.','30 + 3 = 33'],['في الصندوق مئة، ومعها ثلاث عشرات ووحدتان.','100 + 30 + 2 = 132']],
+  tips:['ابدأ بالحزم الكاملة.','كل حزمة في اليسار، وكل وحدة في اليمين.'],
+  build(i,l){
+    const t=rnd(2,9),u=rnd(1,9),h=l===1?0:rnd(1,5)*100,n=t*10+u;
+    const hint='اقرأ المنازل من اليمين. ماذا تمثّل كلّ حزمة؟';
+    switch(i){
+      case 0:return amount('ما رمز العدد '+numberWord(n)+'؟',n,hint);
+      case 1:return amount('في مشغل الخليل '+t+' حزم من عشرة خيوط و'+u+' خيوط مفردة. كم خيطًا؟',n,hint);
+      case 2:return foundationItem('ما قيمة رقم العشرات في '+(h+n)+'؟',t*10,[t,u,h+n],hint);
+      case 3:return amount('ما العدد المكوّن من '+(h?h+' و':'')+t*10+' و'+u+'؟',h+n,hint);
+      case 4:return foundationItem('اختر الصورة الموسّعة للعدد '+(h+n)+'؟',(h?h+' + ':'')+t*10+' + '+u,[h+t+' + '+u,h+t*10+' + '+(u+1),h+t*10+' + '+(u+2)],hint);
+    }
+  }
+};
+
+function placeModel(n){
+  const hundreds=Math.floor(n/100),tens=Math.floor(n/10)%10,ones=n%10;
+  return '<div class="controls" dir="ltr">'+[
+    [hundreds,'مئات'],[tens,'عشرات'],[ones,'آحاد']
+  ].map(([count,label],i)=>`<div dir="rtl"><strong>${ar(count)} ${label}</strong><div class="lesson-pieces">${i===2?lessonPicture('coin',count):('<span class="lesson-rod" style="'+(i?'':'width:48px')+'"></span>').repeat(count)}</div></div>`).join('')+'</div>';
+}
+function foundationLab(){
+  const id=lessonFlow.id;
+  openLab(foundations[id].lab);
+  if(id==='writing')numberLabSelect(4);
+  const back=document.createElement('button');
+  back.className='soft';back.textContent='عُد إلى الشرح';
+  back.onclick=()=>{startSkill(id,true);moveLessonStage(1)};
+  document.querySelector('.lab-top').after(back);
+}

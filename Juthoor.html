@@ -881,7 +881,7 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 
 .number-game-route button{min-height:44px;cursor:pointer}.number-game-route button.current.complete{background:#245b3f;color:#fff;border-color:#245b3f}.number-game-menu h2{text-align:center;margin:1.2rem 0 1rem}.number-game-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 auto 1.5rem;max-width:900px}
 .number-game-menu-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:182px;padding:18px 12px;border:1px solid #cbdabd;border-bottom:4px solid #a5bc8d;border-radius:18px;background:#fffdf4;box-shadow:0 5px 16px #40512e18;text-align:center;color:#294532;transition:transform .18s,box-shadow .18s}.number-game-menu-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px #40512e38}.number-game-menu-card img{width:68px;height:68px;object-fit:contain;pointer-events:none}.number-game-menu-card strong{font-size:1.4rem}.number-game-menu-card span{font-size:.96rem;line-height:1.6}.number-game-menu-card .ng-complete{color:#236443;font-weight:bold;font-size:.9rem}@media(max-width:560px){.number-game-menu-grid{grid-template-columns:1fr;gap:10px}.number-game-menu-card{min-height:120px;display:grid;grid-template-columns:68px 1fr;gap:4px 12px;text-align:right}.number-game-menu-card img{grid-row:span 3}.number-game-menu-card strong,.number-game-menu-card span,.number-game-menu-card small{justify-self:start}}
-</style></head><body><main class="wrap" id="app"></main><script src="./audio/manifest.js"></script><script src="./audio/audio-manager.js"></script><script src="./audio/site-audio.js"></script><script src="./audio/adaptive-hints.js"></script><script>
+</style></head><body><main class="wrap" id="app"></main><script src="./audio/manifest.js"></script><script src="./audio/audio-manager.js"></script><script src="./audio/site-audio.js"></script><script src="./foundations.js"></script><script src="./audio/adaptive-hints.js"></script><script>
 const A={"apple":"./assets/artwork/apple.png","basket":"./assets/artwork/basket.png","circle":"./assets/artwork/circle.png","square":"./assets/artwork/square.png","triangle":"./assets/artwork/triangle.png","rectangle":"./assets/artwork/rectangle.png","cube":"./assets/artwork/cube.png","sphere":"./assets/artwork/sphere.png","cylinder":"./assets/artwork/cylinder.png","cone":"./assets/artwork/cone.png","tree":"./assets/artwork/tree.png","leaf":"./assets/artwork/leaf.png","fruit":"./assets/artwork/fruit.png","f2_0_0":"./assets/artwork/f2_0_0.png","f2_0_1":"./assets/artwork/f2_0_1.png","f2_1_0":"./assets/artwork/f2_1_0.png","f2_1_1":"./assets/artwork/f2_1_1.png","f3_0_0":"./assets/artwork/f3_0_0.png","f3_0_1":"./assets/artwork/f3_0_1.png","f3_1_0":"./assets/artwork/f3_1_0.png","f3_1_1":"./assets/artwork/f3_1_1.png","f3_2_0":"./assets/artwork/f3_2_0.png","f3_2_1":"./assets/artwork/f3_2_1.png","f4_0_0":"./assets/artwork/f4_0_0.png","f4_0_1":"./assets/artwork/f4_0_1.png","f4_1_0":"./assets/artwork/f4_1_0.png","f4_1_1":"./assets/artwork/f4_1_1.png","f4_2_0":"./assets/artwork/f4_2_0.png","f4_2_1":"./assets/artwork/f4_2_1.png","f4_3_0":"./assets/artwork/f4_3_0.png","f4_3_1":"./assets/artwork/f4_3_1.png","f6_0_0":"./assets/artwork/f6_0_0.png","f6_0_1":"./assets/artwork/f6_0_1.png","f6_1_0":"./assets/artwork/f6_1_0.png","f6_1_1":"./assets/artwork/f6_1_1.png","f6_2_0":"./assets/artwork/f6_2_0.png","f6_2_1":"./assets/artwork/f6_2_1.png","f6_3_0":"./assets/artwork/f6_3_0.png","f6_3_1":"./assets/artwork/f6_3_1.png","f6_4_0":"./assets/artwork/f6_4_0.png","f6_4_1":"./assets/artwork/f6_4_1.png","f6_5_0":"./assets/artwork/f6_5_0.png","f6_5_1":"./assets/artwork/f6_5_1.png","f8_0_0":"./assets/artwork/f8_0_0.png","f8_0_1":"./assets/artwork/f8_0_1.png","f8_1_0":"./assets/artwork/f8_1_0.png","f8_1_1":"./assets/artwork/f8_1_1.png","f8_2_0":"./assets/artwork/f8_2_0.png","f8_2_1":"./assets/artwork/f8_2_1.png","f8_3_0":"./assets/artwork/f8_3_0.png","f8_3_1":"./assets/artwork/f8_3_1.png","f8_4_0":"./assets/artwork/f8_4_0.png","f8_4_1":"./assets/artwork/f8_4_1.png","f8_5_0":"./assets/artwork/f8_5_0.png","f8_5_1":"./assets/artwork/f8_5_1.png","f8_6_0":"./assets/artwork/f8_6_0.png","f8_6_1":"./assets/artwork/f8_6_1.png","f8_7_0":"./assets/artwork/f8_7_0.png","f8_7_1":"./assets/artwork/f8_7_1.png"};
 const skills=[['numbers','معرفة الأعداد','عدّ الأشياء وتحديد العدد','apple'],['writing','كتابة الأعداد','تكوين العدد وتتبع كتابته','✎'],['add','الجمع','ضم الكميات','+'],['subtract','الطرح','إزالة الكميات','−'],['multiply','الضرب','مجموعات متساوية','×'],['divide','القسمة','توزيع بالتساوي','÷'],['fractions','الكسور','أجزاء من الكل','f4_0_1'],['shapes','الأشكال الهندسية','تمييز الأشكال المستوية','triangle'],['solids','المجسمات الهندسية','تمييز الأجسام ثلاثية الأبعاد','cube']];
 const names={circle:'دائرة',square:'مربع',triangle:'مثلث',rectangle:'مستطيل',cube:'مكعب',sphere:'كرة',cylinder:'أسطوانة',cone:'مخروط'};const words=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر','عشرون'];
@@ -1032,6 +1032,8 @@ function evaluationOf(id){
   const k=state.skills[id];
   if(id==='numbers'){if(state.numberMastery?.confirmedAt)return 'confirmed';if(state.numberMastery?.initialAt)return 'initial';return state.lessons[id]||k.growth||k.mastered?'learning':k.diag===false?'foundation':'unseen'}
   if(k.mastered)return 'confirmed';
+  if(foundations[id]&&k.checkpoint?.initialAt)return 'initial';
+  if(foundations[id]&&k.correct)return 'applying';
   if((k.masteryEvidence||[]).length||k.independentCorrect>0)return 'initial';
   if(k.assistedCorrect>0||k.retriedCorrect>0)return 'applying';
   if(k.diag===false)return 'foundation';
@@ -1118,7 +1120,7 @@ function startGame(index){
     gameRun.numberMissions=[null,null,null];
     gameRun.numberCompleted=[false,false,false];
     showNumberGameMenu();
-  }else gameQuestion();
+  }else{gameRun.missions=[null,null,null];gameQuestion()}
 }
 function numberGameRoute(current){
   return '<div class="number-game-route" aria-label="اختر أي مهمة">'+numberGameChoices.map((item,i)=>`<button type="button" data-ui-voice="${item.voice}" class="${i===current?'current ':''}${gameRun.numberCompleted[i]?'complete':''}" aria-pressed="${i===current}" onclick="chooseNumberMission(${i})">${gameRun.numberCompleted[i]?'✓ ':''}${item.title}</button>`).join('')+'</div>';
@@ -1166,7 +1168,7 @@ function gameQuestion(){
   const round=gameRun.round-1;
   const level=gameRun.level;
   const type=game.mission||game.skill;
-  const savedMission=type==='numbers'?gameRun.numberMissions?.[round]:null;
+  const savedMission=type==='numbers'?gameRun.numberMissions?.[round]:gameRun.missions[round];
   const data=savedMission||{type,step:0,done:false,mistake:false,note:''};
   if(!savedMission)switch(type){
     case'numbers':
@@ -1236,11 +1238,13 @@ function gameQuestion(){
   }
   gameRun.mission=data;
   if(type==='numbers')gameRun.numberMissions[round]=data;
+  else gameRun.missions[round]=data;
   screen='gameMission';
   render(`<section class="panel story-game">
     <div class="story-heading"><div><h1>${game.title}</h1><span>${type==='numbers'?numberGameChoices[round].title+' · '+ar(gameRun.numberCompleted.filter(Boolean).length)+' من ٣ مهام مكتملة':'المهمّة '+ar(gameRun.round)+' من ٣'}</span></div>
     <button type="button" class="outline" onclick="gamesPage()">↩ الألعاب</button></div>
     ${type==='numbers'?numberGameRoute(round)+'<div class="controls"><button class="outline" onclick="numberGameNarrate()">🔊 استمع إلى المهمّة</button><button class="outline" data-ui-voice="ui_new_activity" onclick="showNumberGameMenu()">↩ اختر نشاطًا</button></div>':''}
+    ${type==='numbers'?'':missionTabs()}
     <div id="missionBoard"></div>
     <p id="missionStatus" class="story-status" role="status"></p>${type==='numbers'?'<div class="hint-ladder"><button class="outline" id="hint" onclick="numberGameHint()">✧ أحتاج تلميحًا</button><div id="hintStep" role="status"></div></div>':hintRegion()}<div id="gameSupport"></div>
     <div class="story-actions">
@@ -1426,12 +1430,13 @@ function paintMission(){
   $('missionSubmit').textContent=view.submit;
   $('missionSubmit').hidden=d.done;
   $('missionNext').hidden=!d.done;
-  $('missionNext').textContent=d.type==='numbers'?(gameRun.numberCompleted.every(Boolean)?'اعرض إنجاز الجولة ←':'اختر نشاطًا آخر ←'):(gameRun.round===3?'اعرض إنجاز الجولة ←':'المهمّة التالية ←');
+  $('missionNext').textContent=d.type==='numbers'?(gameRun.numberCompleted.every(Boolean)?'اعرض إنجاز الجولة ←':'اختر نشاطًا آخر ←'):(gameRun.missions.every(m=>m?.done)?'اعرض إنجاز الجولة ←':'المهمّة التالية ←');
   if(d.type==='numbers'){
     $('missionNext').dataset.uiVoice=gameRun.numberCompleted.every(Boolean)?'ui_achievements':'ui_new_activity';
     if(d.done){const route=document.querySelector('.number-game-route');if(route)route.outerHTML=numberGameRoute(d.phase);const progress=document.querySelector('.story-heading span');if(progress)progress.textContent=numberGameChoices[d.phase].title+' · '+ar(gameRun.numberCompleted.filter(Boolean).length)+' من ٣ مهام مكتملة';}
   }
   if(d.done){
+    if(gameRun.missions)document.querySelector('.number-game-route').outerHTML=missionTabs();
     board.querySelectorAll('button:not([data-receipt-print]),input').forEach(el=>el.disabled=true);
     $('missionNext').focus();
   }else if(move){
@@ -1682,7 +1687,7 @@ function postMission(d,move,i){
     body:`<div class="scene-sign">مكتب البريد · سير الفرز</div><div class="postal-floor">
       <div class="postal-belt"><div class="post-desk">${d.codes.flatMap((code,i)=>d.sorted[i]==null?[`<section class="post-parcel">
       <div class="parcel-tape"></div>${moveButton('اختر الطرد '+ar(i+1),'parcel',i,'<span class=parcel-handle aria-hidden=true></span>',`data-drag aria-pressed="${d.parcel===i}"`)}
-      <strong>${['غزة','القدس','نابلس'][i]} · رقم الطرد: ${numberWord(code)}</strong>
+      <strong>${['غزة','القدس','نابلس'][i]} · رقم الطرد: ${gameRun.round===1?numberWord(code):gameRun.round===2?ar(Math.floor(code/10))+" عشرات و"+ar(code%10)+" آحاد":"<bdi dir=ltr>"+ar(code-code%10)+" + "+ar(code%10)+"</bdi>"}</strong>
       ${d.tags[i]?`<span class="parcel-sticker" data-tag="${i}">📮 ${ar(d.tags[i])}</span>`:''}
       <label>بطاقة الطرد ${ar(i+1)} <input data-value="${i}" maxlength="3" inputmode="numeric" value="${ar(d.drafts[i])}"></label>
       ${moveButton('ألصق بطاقة الطرد '+ar(i+1),'stamp',i,'ألصق البطاقة')}
@@ -2001,7 +2006,7 @@ function foldWorkshop(d){
   d.folding=true;
   const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:670;
   setTimeout(()=>{
-    if(screen!=='gameMission'||gameRun?.mission!==d)return;
+    if(screen!=='gameMission'||gameRun?.mission!==d){d.folding=false;return}
     d.folding=false;
     d.folded=true;
     paintMission();
@@ -2037,9 +2042,8 @@ function advanceGame(){
   if(gameRun?.skill==='numbers'){
     if(!gameRun.mission?.done)return;
     if(!gameRun.numberCompleted.every(Boolean)){showNumberGameMenu();return;}
-  }else if(gameRun.round<3){
-    gameRun.round++;
-    gameQuestion();
+  }else if(gameRun.missions.some(m=>!m?.done)){
+    switchMission(gameRun.missions.findIndex(m=>!m?.done));
     return;
   }
   const {index,points}=gameRun;
@@ -2803,6 +2807,15 @@ function startSkill(id,fullLesson=false){
   if(!skills.some(skill=>skill[0]===id))return;
   startBranch(id);
   activeLesson=id;
+  if(foundations[id]){
+    const m=foundationState(id);
+    const route=diagnosticRoute(id);
+    const stage=fullLesson?0:m.round||m.support||m.initialAt||m.ready||state.skills[id].mastered?4:
+      state.practicePending[id]||state.lessons[id]||route==='challenge'?3:route==='application'?2:0;
+    lessonFlow={id,stage,placed:[],counts:[],application:false};
+    if(stage===3)beginLessonApplication();else resetLessonForReview();
+    return;
+  }
   if(id==='numbers'&&!fullLesson&&state.numberMastery?.reviewing){
     lessonFlow={id,stage:2,placed:[],counts:[],application:false};showLessonStage();return;
   }
@@ -3063,6 +3076,9 @@ function moveLessonStage(delta){
   d.placed=[];
   d.counts=Array(d.id==='divide'?lessonModels.divide.items[1]:0).fill(0);
   d.notice='';
+  if(d.stage===3&&d.applicationComplete&&foundations[d.id]){
+    foundationState(d.id).ready=true;showCheck();return;
+  }
   if(d.stage===3){
     beginLessonApplication();
     return;
@@ -4217,6 +4233,7 @@ function showLessonStage(){
   if(d.id==='numbers'&&d.stage===3){showNumberApplication();return}
   if(d.id==='numbers'&&d.stage===2){showNumberTraining();return}
   if(d.id==='numbers'&&d.stage<2){showNumberWorkshop();return}
+  if(d.stage===4&&foundations[d.id])return showCheck();
   const l=lessons[d.id], model=lessonModels[d.id];
   screen='lesson';
   const [id,title]=skills.find(s=>s[0]===d.id);
@@ -4225,10 +4242,16 @@ function showLessonStage(){
     <p class="lesson-goal">هدفي اليوم: ${l.goal}</p><h3>${model.discover}</h3>
     <div class="lesson-model-preview">${lessonModel()}</div></div>`;
   if(d.stage===1)content=`<div class="lesson-understand"><p class="lesson-key-idea">${model.understand}</p>
+    <div class="lesson-model-preview">${lessonModel()}</div>
+    <div class="lesson-key-idea" id="foundationExample" aria-live="polite"></div>
+    <div class="controls"><button class="soft" onclick="exploreFoundation()">غيّر المثال</button>
+    <button class="soft" onclick="foundationLab()">جرّب في المختبر</button><button class="outline" onclick="paintFoundation()">🔊 استمع</button></div>
     <details><summary>شرح وأمثلة إضافية</summary>${l.body.map(text=>`<p>${text}</p>`).join('')}
      <p>${l.example}</p>${l.art()}<p class="lesson-note">${l.note}</p></details></div>`;
   if(d.stage===2)content=`<div class="lesson-stage-work"><p>${model.task}</p>
     <div id="lessonActivity"></div><div id="lessonMath" class="lesson-notation"></div><p id="lessonMessage" role="status"></p>
+    <button class="outline" onclick="undoFoundation()">تراجع عن آخر خطوة</button>
+    <button class="soft" onclick="foundationHint()">أحتاج تلميحًا</button>
     <button class="outline" type="button" onclick="resetLessonExperiment()">إعادة التجربة</button></div>`;
   if(d.stage===4)content=`<div class="lesson-mastery"><p>${lessonMasteryMessage()}</p>
     <p>${masteryStatus(id)}</p>
@@ -4247,7 +4270,8 @@ function showLessonStage(){
     attachLessonActions();
     updateLessonActivity();
   }
-  if(d.stage!==0)readLesson();
+  if(d.stage===1)paintFoundation();
+  else if(d.stage===2)readLesson();
 }
 
 function resetLessonExperiment(){
@@ -4266,7 +4290,7 @@ function beginLessonApplication(){
   if(d.applicationComplete){d.stage=4;showLessonStage();return}
   d.application=true;
   const pending=state.practicePending[d.id];
-  current=d.applicationQuestion||pending?.q||{...modernQ(d.id,state.skills[d.id].level,lessonVariants[d.id]),...lessonModels[d.id].apply()};
+  current=d.applicationQuestion||pending?.q||(foundations[d.id]?makeQ(d.id,state.skills[d.id].level):{...modernQ(d.id,state.skills[d.id].level,lessonVariants[d.id]),...lessonModels[d.id].apply()});
   d.applicationQuestion=current;
   resetQ();
   if(pending&&practiceEvidenceKey(pending.q)===practiceEvidenceKey(current)){assisted=pending.assisted;wrong=pending.wrong;practiceErrors=pending.errors||0;practiceHintLevel=pending.hints||0}
@@ -4305,6 +4329,7 @@ function endLessonApplication(){
   if(!lessonFlow?.application||current.id!==lessonFlow.id)return false;
   lessonFlow.application=false;
   lessonFlow.applicationComplete=true;
+  if(foundations[current.id])foundationState(current.id).ready=true;
   lessonFlow.applicationIndependent=!assisted&&!wrong;
   lessonFlow.stage=4;
   showLessonStage();
@@ -5423,6 +5448,7 @@ function assessmentSupport(pre,post){
 
 function awardPractice(id,variant,helped,retried=false,context='practice',key=null,level=1){
   const badgesBefore=journeyBadges.filter(b=>b.earned()).length,k=state.skills[id];
+  if(foundations[id]&&key&&k.completedPracticeKeys?.includes(key))return false;
   k.attempts++;k.correct++;
   k.completedPracticeKeys=k.completedPracticeKeys||[];
   k.assistedPracticeKeys=k.assistedPracticeKeys||[];
@@ -5437,7 +5463,7 @@ function awardPractice(id,variant,helped,retried=false,context='practice',key=nu
   let earned=false;
   if(independent){
     const place=context.replace(/^(practice|game):/,'');
-    if(id!=='numbers')k.masteryEvidence.push({key,context:place,variant,level:Number(level)||1,date:new Date().toISOString()});
+    if(id!=='numbers'&&!foundations[id])k.masteryEvidence.push({key,context:place,variant,level:Number(level)||1,date:new Date().toISOString()});
     k.level=Math.max(k.level,2);
     if(!k.mastered&&masterySatisfied(id)){
       k.mastered=true;earned=true;state.pendingAudioGrowth={...state.pendingAudioGrowth,[id]:'fruit'};
@@ -5754,16 +5780,19 @@ function checkpointGameAssistance(){
   }else if(d.hintLevel||d.usedSupport||d.mistake)flag(gameRun.skill);
 }
 function masterySatisfied(id){
+  if(foundations[id])return Boolean(state.skills[id].checkpoint?.confirmedAt);
   if(id==='numbers')return Boolean(state.numberMastery?.confirmedAt);
   const evidence=state.skills[id].masteryEvidence||[];
   return new Set(evidence.map(e=>e.key)).size>=3&&new Set(evidence.map(e=>e.context)).size>=2&&evidence.some(e=>e.level>=2);
 }
 function masteryProgress(id){
+  if(foundations[id])return state.skills[id].mastered?3:state.skills[id].checkpoint?.initialAt?2:state.skills[id].checkpoint?.round?1:0;
   if(id==='numbers')return state.numberMastery?.confirmedAt||state.skills.numbers.mastered?3:state.numberMastery?.initialAt?2:state.numberMastery?.round?.answers?.length?1:0;
   const k=state.skills[id];
   return k.mastered?3:Math.min(2,(k.masteryEvidence||[]).length);
 }
 function masteryStatus(id){
+  if(foundations[id])return checkStatus(id);
   if(id==='numbers')return numberMasteryStatusText();
   const k=state.skills[id],e=k.masteryEvidence||[];
   if(k.mastered)return 'أتقنت المهارة ✓';
@@ -5872,7 +5901,13 @@ function installSharedUiVoice(){
     const common=el.closest('.top,.audio-toolbar,.lesson-phase-nav');
     if(!common&&(el.closest('.number-workshop')||['games','gameMission','gameResult','labs','lab'].includes(screen)))return;
     const id=el.dataset.uiVoice||recordedUiId(el.textContent||'');
-    if(!id||!experienceAudio.asset(id))return;
+    if(!id||!experienceAudio.asset(id)){
+      if(screen==='lesson'&&foundations[lessonFlow?.id]&&!common){
+        const play=()=>readFoundation(el.getAttribute('aria-label')||el.textContent);
+        if(event.type==='pointerover')buttonHoverDelay(el,play);else play();
+      }
+      return;
+    }
     if(el===last&&performance.now()-lastAt<350)return;
     const play=()=>{last=el;lastAt=performance.now();numberWorkshopPlay([id],4)};
     if(event.type==='pointerover')buttonHoverDelay(el,play);else play();
