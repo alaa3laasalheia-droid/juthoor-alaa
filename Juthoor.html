@@ -1872,7 +1872,7 @@ function theaterMission(d,move,i){
   if(move==='submit')return d.seats.length===d.rows&&d.seats.every(n=>n===d.cols)||'راجع عدد الصفوف وعدد المقاعد في كل صف وفق مخطّط الحفل.';
   if(move!=='view')return;
   return {task:`جهّز مقاعد الجمهور لعرض الدبكة الفلسطينية: رتّب ${ar(d.rows)} صفوف متساوية، في كل صف ${ar(d.cols)} مقاعد. أضف الصفوف، وانقل المقاعد إليها من المخزن.`,submit:'افتح أبواب القاعة',
-    body:`<div class="theater-stage ${d.done?'stage-open':''}"><div class="stage-spotlight"></div><strong>المسرح</strong></div><div class="theater-floor">${d.seats.map((n,row)=>`<div class="seat-row" data-drop="seat-row" data-slot="${row}">
+    body:`<div class="theater-stage ${d.done?'stage-open':''}"><div class="stage-spotlight"></div><strong>المسرح</strong><bdi dir="ltr">${d.seats.map(ar).join(" + ")} = ${ar(d.seats.reduce((a,b)=>a+b,0))}</bdi></div><div class="theater-floor">${d.seats.map((n,row)=>`<div class="seat-row" data-drop="seat-row" data-slot="${row}">
       ${moveButton(`أضف مقعدًا إلى الصف ${ar(row+1)}`,'seat',row,`الصف ${ar(row+1)}`)}
       <div class="story-stock">${Array.from({length:n},()=>moveButton(`أعد مقعدًا من الصف ${ar(row+1)}`,'chairBack',row,stockArt('seat',1),'data-drag')).join('')}</div></div>`).join('')}
       <div class="story-tools chair-store" data-drop="chair-store"><strong>مخزن المقاعد</strong>${moveButton('مقعد من المخزن · اسحبه إلى الصف','chair',0,img('seat','story-product',''),'data-drag')}${moveButton('أضف صفًا','row',0)}${moveButton('أزل الصف الأخير','removeRow',0)}</div>
@@ -2589,6 +2589,7 @@ function redrawLab(){
     case'multiply':
       view=`<div class="lab-array">${Array.from({length:d.rows},()=>labPieces(d.columns,'seat')).join('')}</div>`;
       message=`عدد العناصر = ${ar(d.rows)} صفوف × ${ar(d.columns)} في كل صف = ${ar(d.rows*d.columns)}.`;
+      view+='<p dir="ltr">'+Array(d.rows).fill(ar(d.columns)).join(" + ")+" = "+ar(d.rows*d.columns)+"</p>";
       break;
     case'divide': {
       const remaining=d.total-d.shares.reduce((a,b)=>a+b,0);

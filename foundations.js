@@ -237,3 +237,24 @@ function exchangeView(n){
   return '<div class="controls">'+('<span class="lesson-rod"></span>').repeat(Math.floor(n/10)-1)+
     '<div class="lesson-pieces">'+lessonPicture('apple',n%10+10)+'</div></div>';
 }
+
+function equalRows(rows,cols,art){
+  return '<div class="lab-array">'+Array.from({length:rows},()=>labPieces(cols,art)).join('')+'</div>';
+}
+foundations.multiply={
+  lab:'multiply',
+  examples:[['صفّان في مسرح الدبكة. في كلّ صف مقعدان.','2 + 2 = 4'],['أضفنا صفًّا له العدد نفسه.','2 + 2 + 2 = 6'],['ثلاثة صفوف، في كلّ صف أربعة مقاعد.','3 × 4 = 12']],
+  model:i=>equalRows(i?3:2,i===2?4:2,'seat'),
+  tips:['ابدأ بصف واحد.','قارن عدد المقاعد في الصفوف ثم كرّر العدد.'],
+  build(i,l){
+    const a=rnd(2,l===1?3:5),b=rnd(2,l===1?4:6);
+    const hint='عدّ المجموعات ثم كرّر عدد عناصر المجموعة الواحدة.';
+    switch(i){
+      case 0:return amount('في حقل سلفيت '+a+' صفوف، في كلّ صف '+b+' شجرات زيتون. كم شجرة؟',a*b,hint);
+      case 1:return amount('معنا '+a+' أكياس، في كلّ كيس '+b+' حبّات لوز. كم حبّة؟',a*b,hint);
+      case 2:return amount('ما حاصل ضرب '+a+' في '+b+'؟',a*b,hint);
+      case 3:return foundationItem('أي جمع يصف '+a+' مجموعات في كلّ منها '+b+' خرزات؟',Array(a).fill(b).join(' + '),[Array(a+1).fill(b).join(' + '),Array(a).fill(b+1).join(' + '),Array(a).fill(b-1).join(' + ')],hint);
+      case 4:return amount('طرّزت سلمى '+a+' زهرات في كلّ شريط. كم زهرة في '+b+' أشرطة؟',a*b,hint);
+    }
+  }
+};
