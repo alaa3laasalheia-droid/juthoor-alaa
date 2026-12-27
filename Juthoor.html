@@ -1955,7 +1955,7 @@ function foodMission(d,move,i){
       <div class="food-board" data-drop="board">${d.cut?Array.from({length:d.cut},(_,j)=>d.selected.includes(j)?'':piece(j)).join(''):
       `<svg class="kitchen-portion" viewBox="0 0 100 100" aria-hidden="true">${kitchenPortion(food.style,1,0)}</svg>`}</div>
       <div class="guest-plate" data-drop="guest"><strong>حصة الضيف <span class="recipe-fraction" aria-label="${ar(d.share)} من ${ar(d.parts)}"><span aria-hidden="true">${ar(d.share)}</span><span aria-hidden="true">${ar(d.parts)}</span></span></strong>
-      <div class="plate-portions">${d.selected.map(j=>piece(j,true)).join('')}</div></div>
+      <p>نقلتُ ${ar(d.selected.length)} من ${ar(d.cut||0)}</p><div class="plate-portions">${d.selected.map(j=>piece(j,true)).join('')}</div></div>
       </div></div>`};
 }function houseMission(d,move,i){
   if(move==='slot')d.slot=i;
@@ -2606,8 +2606,10 @@ function redrawLab(){
     case'fractions': {
       const [a,b]=d.selected.map(marks=>marks.length);
       const comparison=a*d.right-b*d.left;
+      const equivalent=!comparison&&a>0&&a<d.left&&d.left!==d.right;
       view=`<p>اختر الأجزاء لتلوينها، واضغط عليها مرة أخرى لإزالة اللون.</p><div class="lab-pair">${labPartition(0,d.left)}${labPartition(1,d.right)}</div>`;
       message=`الجزء الملوّن من اللوح الأول ${ar(a)}/${ar(d.left)} ${comparison===0?'يساوي':comparison>0?'أكبر من':'أصغر من'} الجزء الملوّن من اللوح الثاني ${ar(b)}/${ar(d.right)}.`;
+      if(equivalent)message+=" الكسران متكافئان."; 
       break;
     }
     case'geometry':

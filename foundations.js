@@ -11,8 +11,8 @@ function foundationText(text){
   return String(text).replace(/\d+/g,n=>ar(Number(n)));
 }
 function foundationVoice(text){
-  const words={'+':' زائد ','−':' ناقص ','×':' ضرب ','÷':' تقسيم ','=':' يساوي ','/':' على ','□':' العدد الناقص '};
-  return normalizeDigits(String(text)).replace(/[+−×÷=\/□]/g,x=>words[x]);
+  const words={'>':' أكبر من ','+':' زائد ','−':' ناقص ','×':' ضرب ','÷':' تقسيم ','=':' يساوي ','/':' على ','□':' العدد الناقص '};
+  return normalizeDigits(String(text)).replace(/[>+−×÷=\/□]/g,x=>words[x]);
 }
 function readFoundation(text){
   const parts=foundationVoice(text).split(/(\d+)/).filter(x=>x.trim());
@@ -273,6 +273,31 @@ foundations.divide={
       case 2:return amount('ما ناتج قسمة '+total+' على '+a+'؟',b,'فكّر في جملة الضرب المرتبطة بالقسمة.');
       case 3:return amount('أيّ عدد إذا ضربناه في '+b+' نحصل على '+total+'؟',a,'عدّ بالقفزات المتساوية حتى تصل إلى الكلّ.');
       case 4:return amount('تقاسم '+a+' أطفال ثمن هديّة بالتساوي. دفعوا معًا '+total+' شيكلًا. كم دفع كلّ طفل؟',b,hint);
+    }
+  }
+};
+
+function fractionStrip(n,d){
+  return '<div class="lab-fraction-bar">'+Array.from({length:d},(_,i)=>'<i class="'+(i<n?'colored':'')+'"></i>').join('')+'</div>';
+}
+foundations.fractions={
+  lab:'fractions',
+  examples:[['قسّمنا لوح الحلوى إلى أجزاء متساوية وأخذنا جزءًا واحدًا.','1 / 4'],['من لوحين متماثلين، النصف أكبر من الربع.','1 / 2 > 1 / 4'],['قسّمنا كلّ نصف إلى ربعين. لم تتغيّر حصّة الضيف.','1 / 2 = 2 / 4']],
+  model:i=>i===0?fractionStrip(1,4):fractionStrip(1,2)+fractionStrip(i,4),
+  tips:['هل القطع متساوية الحجم؟','المس قطعة لتلوينها، والمسها ثانية لإعادتها.'],
+  build(i,l){
+    const d=pick(l===1?[2,3,4]:[2,3,4,6,8]),n=rnd(1,d-1),e=pick([2,3,4].filter(x=>x!==d));
+    const food=pick(['خبز الطابون','الكعك','حلوى السمسم','الشوكولاتة']);
+    const hint='عدّ الأجزاء المتساوية كلّها، ثم عدّ ما أخذناه فقط.';
+    switch(i){
+      case 0:return foundationItem('قسّمنا قطعة من '+food+' إلى '+d+' أجزاء متساوية. أخذنا '+n+'. ما الكسر؟',n+'/'+d,[d+'/'+n,n+'/'+(d+1),(n+1)+'/'+d],hint);
+      case 1:return amount('في لوح من '+food+' قُسّم إلى '+d+' أجزاء متساوية. ما مقام الكسر الذي يصف قطعة واحدة؟',d,hint);
+      case 2:return foundationItem('من لوحين متماثلين من '+food+'، أيهما أكبر: جزء من '+d+' أم جزء من '+e+' أجزاء متساوية؟','1/'+Math.min(d,e),['1/'+Math.max(d,e),'متساويان'],'تخيّل اللوح نفسه مقسّمًا مرّتين. متى تكون القطعة أوسع؟');
+      case 3:{
+        const half=pick([2,3,4]);
+        return amount('نريد نصف لوح من '+food+' مقسّم إلى '+2*half+' أجزاء متساوية. كم قطعة نأخذ؟',half,'قسّم القطع بين شخصين بالتساوي.');
+      }
+      case 4:return amount('شاركنا '+n+' من '+d+' قطع متساوية من '+food+'. ما بسط الكسر؟',n,hint);
     }
   }
 };
