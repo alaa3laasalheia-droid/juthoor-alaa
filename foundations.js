@@ -199,14 +199,17 @@ function foundationState(id){
   return state.skills[id].checkpoint??={seen:[],history:[]};
 }
 function checkpointKey(q){return q.angle?q.prompt+'@'+q.angle:q.prompt}
-function newCheck(id,domain,practice=false){
+function newCheck(id,domain,practice=false,requestedLevel){
   const m=foundationState(id), spec=foundations[id];
-  const level=practice?1:Math.min(3,Math.max(2,state.skills[id].level));
+  const facts=id==='multiply'||id==='divide';
+  const correct=m.round?.answers.filter(a=>a.correct).length||0;
+  const level=requestedLevel??(practice?1:facts?(m.initialAt||correct>=3?3:correct?2:1):Math.min(3,Math.max(2,state.skills[id].level)));
   for(let n=0;n<120;n++){
     const q=spec.build(domain,level);
     const key=checkpointKey(q);
     if(m.seen.includes(key))continue;
     m.seen.push(key);
+    q.mode=responseMode(id,domain,q);
     return {...q,domain,level,key};
   }
   // Never reissue evidence. When a small bank is exhausted, use a different
@@ -261,9 +264,10 @@ function finishCheck(id,outcome){
   }
 }
 function selectCheck(i){
-  const m=foundationState(lessonFlow.id),q=m.drill||m.round?.question;
-  if(!q||q.locked)return;
-  q.selected=i;storeStudent(state);
+  const q=activeResponse();
+  if(!q||q.locked||['digits','shade'].includes(q.mode)||!Object.hasOwn(q.options,i))return;
+  q.selected=i;
+  if(lessonFlow.stage===2)saveGuided();else storeStudent(state);
   document.querySelectorAll('[data-check]').forEach((el,j)=>{
     el.setAttribute('aria-pressed',j===i);el.className=j===i?'primary':'outline';
   });
@@ -271,12 +275,12 @@ function selectCheck(i){
 }
 function submitCheck(){
   const id=lessonFlow.id,m=foundationState(id),r=m.round,q=m.drill||r?.question;
-  if(!q||q.locked||q.selected==null)return;
-  const correct=q.options[q.selected]===q.answer;
+  if(lessonFlow.stage!==4||!q||q.locked||responseValue(q)==null)return;
+  const correct=responseValue(q)===q.answer;
   if(m.drill){
     if(!correct){
       q.errors=(q.errors||0)+1;
-      delete q.selected;showCheck(q.hint);return;
+      delete q.selected;q.entry='';q.marks=[];showCheck(q.hint);return;
     }
     delete m.drill;m.support.shift();
     if(!m.support.length)delete m.support;
@@ -308,25 +312,24 @@ function showCheck(note=''){
     ${lessonPhaseBar(m.drill?2:4)}
     <h2 id="lessonTitle" tabindex="-1">${skills.find(x=>x[0]===id)[1]} · ${m.drill?'أجرّب':'أتقن'}</h2>
     <p>${exhausted?prompt:status}</p>
-    ${q?`<h3>${foundationText(prompt)}</h3>${q.angle?angleModel(q.angle):''}
-    <div class="controls">${q.options.map((o,i)=>`<button data-check="${i}" aria-pressed="${q.selected===i}" class="${q.selected===i?'primary':'outline'}" onclick="selectCheck(${i})"><bdi dir="${/^[\d +×÷−/=]+$/.test(o)?'ltr':'rtl'}">${foundationText(o)}</bdi></button>`).join('')}</div>
+    ${q?`${responsePanel(q)}
     <p role="status">${note}</p>
     ${m.drill&&q.errors>=2?'<button class="soft" onclick="foundationLab()">راجع الفكرة</button>':''}
-    <button id="submitCheck" class="primary" ${q.selected==null?'disabled':''} onclick="submitCheck()">تحقّق من إجابتي</button>`:
+    <button id="submitCheck" class="primary" ${responseValue(q)==null?'disabled':''} onclick="submitCheck()">تحقّق من إجابتي</button>`:
     `<div class="controls">${ready&&!exhausted?'<button class="primary" onclick="startCheck()">أبدأ التحدّي</button>':''}
     <button class="soft" onclick="startSkill('${id}',true)">راجع الشرح</button>
     <button class="outline" onclick="report()">إنجازاتي</button></div>`}
     <div class="controls"><button class="outline" id="checkListen">🔊 استمع</button>
     <button class="outline" onclick="goMap()">شجرتي</button></div></section>`);
-  $('checkListen').onclick=()=>readFoundation(q?.speech||prompt);
+  $('checkListen').onclick=()=>readFoundation([q?.speech||prompt,q?responseInstruction(q):'']);
   const fallback=note?experienceAudio.fromPool('retry'):m.drill?'numbers_mastery_review':
     r?'ui_start_verification':state.skills[id].mastered?'mastery':m.initialAt?
     numberMasteryDue(m)?'numbers_mastery_retention':m.nextReviewAt?'numbers_mastery_retention_retry':'numbers_mastery_initial':'ui_ready';
-  readFoundation(note||q?.speech||prompt,fallback);
+  readFoundation(note||[q?.speech||prompt,q?responseInstruction(q):''],fallback);
 }
 function saveGuided(){
-  const {id,stage,example,counts,placed,tip}=lessonFlow;
-  foundationState(id).guided={stage,example,counts:[...counts],placed:[...placed],tip};
+  const {id,stage,example,counts,placed,tip,tryQ,tryStep}=lessonFlow;
+  foundationState(id).guided={stage,example,counts:[...counts],placed:[...placed],tip,tryQ,tryStep};
   storeStudent(state);
 }
 function undoFoundation(){
@@ -402,7 +405,7 @@ function foundationLab(){
   openLab(foundations[id].lab);
   if(id==='writing')numberLabSelect(4);
   const back=document.createElement('button');
-  back.className='soft';back.textContent=flow.stage===4?'عُد إلى التدريب':'عُد إلى الشرح';
+  back.className='soft';back.textContent=flow.stage>=2?'عُد إلى التدريب':'عُد إلى الشرح';
   back.onclick=()=>{if(id==='writing')numberLabStop();lessonFlow=flow;showLessonStage()};
   document.querySelector('.lab-top').after(back);
 }
@@ -456,7 +459,7 @@ foundations.multiply={
   model:i=>equalRows(i?3:2,i===2?4:2,'seat'),
   tips:['ابدأ بصف واحد.','قارن عدد المقاعد في الصفوف ثم كرّر العدد.'],
   build(i,l){
-    const a=rnd(2,l===1?3:5),b=rnd(2,l===1?4:6);
+    const [a,b]=factPair(l);
     const hint='عدّ المجموعات ثم كرّر عدد عناصر المجموعة الواحدة.';
     switch(i){
       case 0:return amount('في حقل سلفيت '+a+' صفوف، في كلّ صف '+b+' شجرات زيتون. كم شجرة؟',a*b,hint);
@@ -474,7 +477,7 @@ foundations.divide={
   model:i=>i===1?'<div class="controls">'+Array(3).fill('<div class="lab-tray">'+lessonPicture('juice',2)+'</div>').join('')+'</div>':equalRows(3,2,'juice'),
   tips:['أعطِ كل صديق علبة قبل الجولة التالية.','قارن الحصص وابحث عن الأصغر.'],
   build(i,l){
-    const a=rnd(2,l===1?3:5),b=rnd(2,l===1?4:6),total=a*b;
+    const [a,b]=factPair(l),total=a*b;
     const hint='ارسم مجموعة لكلّ صديق ثم وزّع بالدّور.';
     switch(i){
       case 0:return amount('وزّع '+total+' تمرة من أريحا بالتساوي على '+a+' أصدقاء. كم تمرة لكلّ صديق؟',b,hint);
@@ -584,3 +587,197 @@ foundations.solids={
     }
   }
 };
+
+// Discovery has its own temporary model. Nothing here writes to the learner record.
+const discoveryTools={
+ writing:['أضف حزمة عشرات','أضف وحدة آحاد'],
+ add:['انقل تفاحة من السلّة الأولى','انقل تفاحة من السلّة الثانية'],
+ subtract:['بِع تفاحة','أعِد تفاحة'],
+ multiply:['أضف صفًا','أضف مقعدًا لكلّ صفّ'],
+ divide:['أعطِ الصديق ١','أعطِ الصديق ٢','أعطِ الصديق ٣'],
+ fractions:['قطعة ١','قطعة ٢','قطعة ٣','قطعة ٤'],
+ shapes:['الضلع ١','الضلع ٢','الضلع ٣'],
+ solids:['دوّر المجسّم','أمِل المجسّم']
+};
+function discoverMove(i){
+  const d=lessonFlow;
+  if(!d||d.stage!==0)return;
+  const s=d.discovery??={n:0,a:0,b:0,shares:[0,0,0],chosen:[],x:-20,y:25,z:0};
+  const key=i?'b':'a';
+  switch(d.id){
+    case 'writing':s[key]=Math.min(9,s[key]+1);break;
+    case 'add':s[key]=Math.min(i?2:3,s[key]+1);break;
+    case 'subtract':s.n=Math.max(0,Math.min(6,s.n+(i?-1:1)));break;
+    case 'multiply':s[key]=Math.min(3,s[key]+1);break;
+    case 'divide':
+      if(s.shares.reduce((a,b)=>a+b,0)<6)s.shares[i]++;
+
+      break;
+    case 'fractions':case 'shapes':
+      s.chosen=s.chosen.includes(i)?s.chosen.filter(x=>x!==i):[...s.chosen,i];break;
+    case 'solids':s[i?'x':'y']+=45;break;
+  }
+  paintDiscovery();
+}
+function paintDiscovery(reset=false){
+  const d=lessonFlow;
+  if(reset)delete d.discovery;
+  const s=d.discovery??={n:0,a:0,b:0,shares:[0,0,0],chosen:[],x:-20,y:25,z:0};
+  const tray=(name,count,art='apple')=>`<div class="lab-tray"><strong>${name} · ${ar(count)}</strong><div>${lessonPicture(art,count)}</div></div>`;
+  let view='',value;
+  switch(d.id){
+    case 'writing':value=10*s.a+s.b;view=placeModel(value);break;
+    case 'add':value=s.a+s.b;view=tray('السلة الأولى',3-s.a)+tray('السلة الثانية',2-s.b)+tray('سلّة المجموع',value);break;
+    case 'subtract':value=6-s.n;view=tray('سلّة البيع',s.n)+tray('المتبقّي',value);break;
+    case 'multiply':value=(s.a+2)*(s.b+2);view=equalRows(s.a+2,s.b+2,'seat');break;
+    case 'divide':value=6-s.shares.reduce((a,b)=>a+b,0);view=tray('الصينية',value,'juice')+s.shares.map((n,j)=>tray('الصديق '+ar(j+1),n,'juice')).join('');break;
+    case 'fractions':value=s.chosen.length;view=discoveryTools.fractions.map((label,j)=>`<button class="outline" aria-label="${label}" aria-pressed="${s.chosen.includes(j)}" onclick="discoverMove(${j})">${lessonPicture(s.chosen.includes(j)?'choc1':'choc0',1)}</button>`).join('');break;
+    case 'shapes':value=s.chosen.length;d.placed=s.chosen;view=lessonModel();break;
+    case 'solids':view=solidLab({...s,kind:'cube',open:false});break;
+  }
+  $('discoveryView').innerHTML=view;
+  $('discoveryResult').textContent=value==null?'':ar(value);
+  if(d.id==='solids')attachLabDrag(s);
+  document.querySelectorAll('[data-discover]').forEach((b,j)=>{
+    const count=j?s.b:s.a;
+    if(d.id==='shapes')b.setAttribute('aria-pressed',String(s.chosen.includes(j)));
+    b.disabled=({writing:count>=9,add:count>=(j?2:3),subtract:j?s.n===0:s.n===6,multiply:count>=3,divide:value===0})[d.id]||false;
+  });
+}
+function discoveryMarkup(id){
+  return `<div class="lesson-model-preview"><div class="controls" id="discoveryView"></div>
+  <output class="lesson-notation" id="discoveryResult" aria-live="polite"></output>
+  <div class="controls">${id==='fractions'?'':discoveryTools[id].map((label,i)=>`<button class="soft" data-discover onclick="discoverMove(${i})">${label}</button>`).join('')}
+  <button class="outline" onclick="paintDiscovery(true)">إعادة التجربة</button></div></div>`;
+}
+
+const responseLabels=['اكتب إجابتك','لوّن الحصّة المطلوبة','مهمّة أخرى'];
+function responseMode(id,domain,q){
+  if(id==='fractions'&&domain===3){
+    const total=Number(q.answer)*2;
+    q.segments=total;
+    q.marks=[];
+    return 'shade';
+  }
+  if(id==='fractions'&&domain===2)return 'picture';
+  if(id==='shapes'&&domain===2||id==='solids'&&[0,4].includes(domain))return 'picture';
+  if(/^\d+$/.test(q.answer)&&(id==='writing'||domain===2||domain===3||id==='shapes'||id==='solids'))return 'digits';
+  return 'choice';
+}
+function checkPicture(label){
+  if(label.includes('/'))return fractionStrip(1,Number(label.split('/')[1]));
+  if(label==='متساويان')return label;
+  const shape={'مربع':'square','مثلث':'triangle','مستطيل غير مربّع':'rectangle','دائرة':'circle'}[label];
+  if(shape)return img(shape,'choice-art','');
+  const kind=Object.keys(solidFacts).find(k=>solidFacts[k][0]===label);
+  return solidLab({kind,x:-18,y:28,z:0,open:false}).split('<small>')[0]
+    .replace(/ id="[^"]+"| aria-label="[^"]+"/g,'')+'<span>'+label+'</span>';
+}
+function responseMarkup(q){
+  if(q.mode==='digits')return `<div class="keypad"><output id="digitDisplay" dir="ltr">${ar(q.entry||'—')}</output>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9,'clear',0,'back'].map(x=>`<button type="button" onclick="editResponse('${x}')">${x==='back'?'حذف':x==='clear'?'مسح':ar(x)}</button>`).join('')}</div></div>`;
+  if(q.mode==='shade')return `<div class="controls">${Array.from({length:q.segments},(_,i)=>`<button aria-label="قطعة ${ar(i+1)}" aria-pressed="${q.marks.includes(i)}" class="lab-part" onclick="editResponse(${i})">${lessonPicture(q.marks.includes(i)?'choc1':'choc0',1)}</button>`).join('')}</div>`;
+  return `<div class="controls">${q.options.map((o,i)=>`<button data-check="${i}" aria-pressed="${q.selected===i}" class="${q.selected===i?'primary':'outline'}" onclick="selectCheck(${i})" ${q.mode==='picture'?`aria-label="${foundationText(o)}"`:''}>${q.mode==='picture'?checkPicture(o):`<bdi dir="${/^[\d +×÷−/=]+$/.test(o)?'ltr':'rtl'}">${foundationText(o)}</bdi>`}</button>`).join('')}</div>`;
+}
+function responseValue(q){
+  if(q.mode==='digits')return q.entry?String(Number(q.entry)):null;
+  if(q.mode==='shade')return !q.marks.length?null:q.domain===0?q.marks.length+'/'+q.segments:String(q.marks.length);
+  return q.options[q.selected]??null;
+}
+function activeResponse(){
+  const d=lessonFlow,m=foundationState(d.id);
+  return d.stage===2?d.tryQ:m.drill||m.round?.question;
+}
+function editResponse(x){
+  const q=activeResponse();
+  if(!q||q.locked)return;
+  if(q.mode==='digits'){
+    const entry=q.entry||'';
+    q.entry=x==='clear'?'':x==='back'?entry.slice(0,-1):/^\d$/.test(x)?(entry+x).slice(0,3):entry;
+    $('digitDisplay').textContent=ar(q.entry||'—');
+  }else if(q.mode==='shade'&&Number.isInteger(x)&&x>=0&&x<q.segments){
+    q.marks=q.marks.includes(x)?q.marks.filter(i=>i!==x):[...q.marks,x];
+    $('responseArea').innerHTML=responseMarkup(q);
+  }
+  $('submitCheck').disabled=responseValue(q)==null;
+  if(lessonFlow.stage===2)saveGuided();else storeStudent(state);
+}
+function responseInstruction(q){
+  return q.mode==='shade'?responseLabels[1]:q.mode==='digits'?responseLabels[0]:'';
+}
+function responsePanel(q){
+  return `<h3>${foundationText(q.prompt)}</h3>${q.angle?angleModel(q.angle):''}
+    <p>${responseInstruction(q)}</p><div id="responseArea">${responseMarkup(q)}</div>`;
+}
+
+function factPair(level){
+  const cap=[0,4,6,9][level];
+  const pair=[rnd(2,cap),rnd(level===3?7:2,cap)];
+  return level===3&&rnd(0,1)?pair.reverse():pair;
+}
+function beginGuidedTask(){
+  const d=lessonFlow,m=foundationState(d.id);
+  const previous=d.tryQ;
+  const retry=previous&&(previous.errors||previous.helped);
+  const start=Math.min(2,state.skills[d.id].level);
+  const level=previous?Math.max(1,Math.min(3,previous.level+(retry?-1:1))):start;
+  const domain=retry?previous.domain:(m.tryTurn||0)%5;
+  if(!retry)m.tryTurn=domain+1;
+  d.tryQ=newCheck(d.id,domain,true,level);
+  if(!d.tryQ){delete d.tryQ;return false}
+  d.tryStep=(d.tryStep||0)+1;
+  showLessonStage();
+  return true;
+}
+function paintGuidedTask(){
+  const d=lessonFlow,q=d.tryQ;
+  const panel=document.querySelector('.lesson-stage-work');
+  panel.innerHTML=`<p>${ar(d.tryStep)} من ٢</p>${responsePanel(q)}
+    <p id="tryNote" role="status"></p>
+    <div class="controls">
+    <button class="primary" id="submitCheck" onclick="submitTry()" ${responseValue(q)==null?'disabled':''}>تحقّق من إجابتي</button>
+    <button class="outline" onclick="listenTask()">🔊 استمع</button>
+    <button class="soft" onclick="guideTry()">أحتاج تلميحًا</button>
+    <button class="outline" onclick="clearTry()">إعادة التجربة</button>
+    <button class="soft" onclick="foundationLab()">جرّب في المختبر</button></div>`;
+  $('lessonForward').textContent=d.tryStep===1?responseLabels[2]:lessonPhases[3];
+  $('lessonForward').disabled=!q.locked;
+  if(q.locked)finishTryView();
+  else if(q.helped)$('tryNote').textContent=q.hint;
+  saveGuided();
+  if(!q.locked)listenTask();
+}
+function listenTask(){
+  const q=activeResponse();
+  readFoundation([q.speech||q.prompt,responseInstruction(q)],'ui_experiment');
+}
+function clearTry(){
+  const q=lessonFlow.tryQ;
+  if(q.locked)return;
+  delete q.selected;q.marks=[];q.entry='';
+  paintGuidedTask();
+}
+function guideTry(){
+  const q=lessonFlow.tryQ;
+  if(q.locked)return;
+  q.helped=true;
+  $('tryNote').textContent=q.hint;saveGuided();readFoundation(q.hint,'ui_hint');
+}
+function finishTryView(){
+  document.querySelectorAll('.lesson-stage-work button').forEach(b=>b.disabled=true);
+  $('tryNote').textContent='أحسنت ✓';
+  $('lessonForward').disabled=false;
+}
+function submitTry(){
+  const q=lessonFlow.tryQ;
+  if(q.locked||responseValue(q)==null)return;
+  if(responseValue(q)===q.answer){
+    q.locked=true;finishTryView();saveGuided();
+    experienceAudio.feedback(q.errors?'retrySuccess':'correct');
+  }else{
+    q.errors=(q.errors||0)+1;
+    q.helped=true;
+    $('tryNote').textContent=q.hint;saveGuided();
+    readFoundation(q.hint,experienceAudio.fromPool('retry'));
+  }
+}

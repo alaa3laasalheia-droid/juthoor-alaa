@@ -41,15 +41,18 @@ module.exports=async page=>{
      group=skills.findIndex(x=>x[0]===id);
      const title=skills.find(x=>x[0]===id)[1];
      const model=lessonModels[id];
-     add(title+' · أكتشف',model.discover);
+     add(title+' · أكتشف',model.discover,discoveryTools[id],'إعادة التجربة');
      add(title+' · أفهم',model.understand,...spec.examples);
-     add(title+' · أجرّب',model.task,...spec.tips);
+     add(title+' · أجرّب',model.task,...spec.tips,responseLabels[2],'أحتاج تلميحًا','جرّب في المختبر');
      for(let n=0;n<400;n++){
        const l=1+n%3;
        const q=spec.build(n%5,l);
-       add(title+' · أتقن أو التدريب العلاجي',q.speech||q.prompt);
+       q.domain=n%5;
+       q.mode=responseMode(id,q.domain,q);
+       if(responseInstruction(q))add(title+' · طريقة الإجابة',responseInstruction(q));
+       add(title+' · أجرّب أو أتقن أو التدريب العلاجي',q.speech||q.prompt);
        add(title+' · تلميح علاجي',q.hint);
-       add(title+' · لمس الخيار',q.options);
+       add(title+' · خيار أو عبارة تحقّق بديلة',q.options);
        if(n<96){
          const a=modernQ(id,l,n%4);
          add(title+' · أطبّق',applicationSpeech(a));

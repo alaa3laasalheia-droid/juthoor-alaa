@@ -891,6 +891,13 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 .guided-lesson .lab-array .lab-pieces{display:flex;gap:8px}
 .guided-lesson .lesson-key-idea p{margin:0 0 6px}
 .guided-lesson .lesson-key-idea p:last-child{margin:0}
+#responseArea .lab-3d{min-height:156px;width:158px;pointer-events:none;transform:scale(.76)}
+#responseArea .lab-fraction-bar{width:132px;max-width:100%}
+#responseArea .lab-part img{width:30px;height:30px}
+#responseArea .choice-art{max-width:92px}
+#responseArea .keys button,#discoveryView button{min-height:46px}
+#discoveryView .lab-3d{width:100%}
+#discoveryView .lab-array img{max-width:28px}
 </style></head><body><main class="wrap" id="app"></main><script src="./audio/manifest.js"></script><script src="./audio/audio-manager.js"></script><script src="./audio/site-audio.js"></script><script src="./foundations.js"></script><script src="./audio/adaptive-hints.js"></script><script>
 const A={"apple":"./assets/artwork/apple.png","basket":"./assets/artwork/basket.png","circle":"./assets/artwork/circle.png","square":"./assets/artwork/square.png","triangle":"./assets/artwork/triangle.png","rectangle":"./assets/artwork/rectangle.png","cube":"./assets/artwork/cube.png","sphere":"./assets/artwork/sphere.png","cylinder":"./assets/artwork/cylinder.png","cone":"./assets/artwork/cone.png","tree":"./assets/artwork/tree.png","leaf":"./assets/artwork/leaf.png","fruit":"./assets/artwork/fruit.png","f2_0_0":"./assets/artwork/f2_0_0.png","f2_0_1":"./assets/artwork/f2_0_1.png","f2_1_0":"./assets/artwork/f2_1_0.png","f2_1_1":"./assets/artwork/f2_1_1.png","f3_0_0":"./assets/artwork/f3_0_0.png","f3_0_1":"./assets/artwork/f3_0_1.png","f3_1_0":"./assets/artwork/f3_1_0.png","f3_1_1":"./assets/artwork/f3_1_1.png","f3_2_0":"./assets/artwork/f3_2_0.png","f3_2_1":"./assets/artwork/f3_2_1.png","f4_0_0":"./assets/artwork/f4_0_0.png","f4_0_1":"./assets/artwork/f4_0_1.png","f4_1_0":"./assets/artwork/f4_1_0.png","f4_1_1":"./assets/artwork/f4_1_1.png","f4_2_0":"./assets/artwork/f4_2_0.png","f4_2_1":"./assets/artwork/f4_2_1.png","f4_3_0":"./assets/artwork/f4_3_0.png","f4_3_1":"./assets/artwork/f4_3_1.png","f6_0_0":"./assets/artwork/f6_0_0.png","f6_0_1":"./assets/artwork/f6_0_1.png","f6_1_0":"./assets/artwork/f6_1_0.png","f6_1_1":"./assets/artwork/f6_1_1.png","f6_2_0":"./assets/artwork/f6_2_0.png","f6_2_1":"./assets/artwork/f6_2_1.png","f6_3_0":"./assets/artwork/f6_3_0.png","f6_3_1":"./assets/artwork/f6_3_1.png","f6_4_0":"./assets/artwork/f6_4_0.png","f6_4_1":"./assets/artwork/f6_4_1.png","f6_5_0":"./assets/artwork/f6_5_0.png","f6_5_1":"./assets/artwork/f6_5_1.png","f8_0_0":"./assets/artwork/f8_0_0.png","f8_0_1":"./assets/artwork/f8_0_1.png","f8_1_0":"./assets/artwork/f8_1_0.png","f8_1_1":"./assets/artwork/f8_1_1.png","f8_2_0":"./assets/artwork/f8_2_0.png","f8_2_1":"./assets/artwork/f8_2_1.png","f8_3_0":"./assets/artwork/f8_3_0.png","f8_3_1":"./assets/artwork/f8_3_1.png","f8_4_0":"./assets/artwork/f8_4_0.png","f8_4_1":"./assets/artwork/f8_4_1.png","f8_5_0":"./assets/artwork/f8_5_0.png","f8_5_1":"./assets/artwork/f8_5_1.png","f8_6_0":"./assets/artwork/f8_6_0.png","f8_6_1":"./assets/artwork/f8_6_1.png","f8_7_0":"./assets/artwork/f8_7_0.png","f8_7_1":"./assets/artwork/f8_7_1.png"};
 const skills=[['numbers','معرفة الأعداد','عدّ الأشياء وتحديد العدد','apple'],['writing','كتابة الأعداد','تكوين العدد وتتبع كتابته','✎'],['add','الجمع','ضم الكميات','+'],['subtract','الطرح','إزالة الكميات','−'],['multiply','الضرب','مجموعات متساوية','×'],['divide','القسمة','توزيع بالتساوي','÷'],['fractions','الكسور','أجزاء من الكل','f4_0_1'],['shapes','الأشكال الهندسية','تمييز الأشكال المستوية','triangle'],['solids','المجسمات الهندسية','تمييز الأجسام ثلاثية الأبعاد','cube']];
@@ -3096,7 +3103,13 @@ function attachLessonActions(){
 function moveLessonStage(delta){
   const d=lessonFlow;
   if(d.id==='numbers'&&d.stage<2){numberWorkshopClearQueue();if(delta>0)d.numberTransition=d.stage===0?'numbers_discover_end':'numbers_understand_end';else delete d.numberTransition;}
-  if(delta>0&&(d.stage===2)&&d.id!=='numbers'&&!lessonComplete())return;
+  if(d.stage===2&&foundations[d.id]){
+    if(delta>0){
+      if(d.tryQ?!d.tryQ.locked:!lessonComplete())return;
+      if((d.tryStep||0)<2&&beginGuidedTask())return;
+    }
+    delete d.tryQ;delete d.tryStep;
+  }
   if(d.id==='numbers'&&d.stage===2){numberWorkshopClearQueue();experienceAudio.stopVoice();delete d.numberTrainingEntered;}
   if(d.id==='numbers'&&d.stage===2&&delta>0){numberTrainingState().resume=false;numberTrainingSave();if(state.numberMastery?.reviewing){state.numberMastery.reviewing=false;d.stage=4;numberMasterySave();showLessonStage();return}d.numberTransition='numbers_practice_end';}
   d.stage=Math.max(0,d.stage+delta);
@@ -4267,7 +4280,7 @@ function showLessonStage(){
   let content='';
   if(d.stage===0)content=`<div class="lesson-discover">
     <p class="lesson-goal">هدفي اليوم: ${l.goal}</p><h3>${model.discover}</h3>
-    <div class="lesson-model-preview">${lessonModel()}</div></div>`;
+    ${discoveryMarkup(id)}</div>`;
   if(d.stage===1)content=`<div class="lesson-understand"><p class="lesson-key-idea">${model.understand}</p>
     <div class="lesson-model-preview">${lessonModel()}</div>
     <div class="lesson-key-idea" id="foundationExample" aria-live="polite"></div>
@@ -4295,11 +4308,13 @@ function showLessonStage(){
        <button class="primary" id="lessonForward" onclick="moveLessonStage(1)">${lessonPhases[d.stage+1]} ←</button></div>`:''}
     ${curriculumNote(id)}
   </section>`);
+  if(d.stage===2&&d.tryQ){paintGuidedTask();return}
   if(d.stage===2){
+    $('lessonForward').textContent=responseLabels[3];
     attachLessonActions();
     updateLessonActivity();
   }
-  if(d.id==='solids'&&d.stage===0)attachLabDrag({x:-20,y:25,z:0});
+  if(d.stage===0)paintDiscovery();
   if(d.stage===0&&foundationEntries(model.discover).every(e=>experienceAudio.asset(e.id)))readFoundation(model.discover);
   if(d.stage===1)paintFoundation();
   else if(d.stage===2)readFoundation(model.task,'ui_experiment');
@@ -4847,13 +4862,13 @@ function modernQ(id,l,v){let q={id,l,v,modern:true,context:contexts[id][v],forma
  if(v===2)numeric(`دفعت ${ar(a)} شيكلًا، وثمن اللعبة ${ar(b)}. كم يعيد لك البائع؟`,a-b,'المال المعاد هو الفرق بين المبلغ المدفوع والثمن.',{sceneType:'shop',a,b,art:'coin',art2:'ball',labels:['دفعت','الثمن'],pay:true,sub:'كوّن الباقي في صينية النقود، ثم اكتب قيمته.'});
  if(v===3){a=N(5,cap);b=N(1,4);line(`ابدأ من ${ar(a)} وارجع ${ar(b)} خطوات. أين تصل؟`,a-b,a-5,a+b,'تحرّك نحو الأعداد الأصغر، ولا تعدّ علامة البداية.');q.opposite=a+b;}break;
  case'multiply':
- a=N(2,l===1?3:l===2?4:6);b=N(2,l===1?4:l===2?5:6);
+ [a,b]=factPair(l);
  if(v===0)numeric(`في المسرح ${ar(a)} صفوف، في كل صف ${ar(b)} مقاعد. كم مقعدًا؟`,a*b,'احسب عدد المقاعد في صف واحد، وكرّر العدد بعدد الصفوف.',{sceneType:'array',a,b,art:'seat'});
  if(v===1)numeric(`كل رف يحمل ${ar(b)} كتب. لدينا ${ar(a)} رفوف. كم كتابًا؟`,a*b,'تأكد من تساوي عدد الكتب في الرفوف، ثم اجمع الكميات المتكررة.',{sceneType:'shelves',a,b,art:'book'});
  if(v===2)numeric(`سعر علبة الأقلام ${ar(b)} شواكل. كم ثمن ${ar(a)} علب؟`,a*b,'كرّر سعر العلبة الواحدة بعدد العلب المطلوبة.',{sceneType:'priced',a,b,art:'pencil'});
  if(v===3)set(`أي عبارة جمع تصف ${ar(a)} مجموعات، في كل مجموعة ${ar(b)} عناصر؟`,Array(a).fill(b).join('+'),'عدد مرات تكرار الحد يساوي عدد المجموعات، والحد يمثل كمية المجموعة.',{sceneType:'array',a,b,art:'apple',options:shuffle([...new Set([Array(a).fill(b).join('+'),Array(a+1).fill(b).join('+'),Array(a).fill(b+1).join('+'),Array(a-1).fill(b).join('+')])])});break;
  case'divide':
- b=N(2,l===1?3:l===2?4:5);n=N(2,l===1?4:l===2?5:6);a=b*n;
+ [b,n]=factPair(l);a=b*n;
  if(v===0)numeric(`وزّع ${ar(a)} علب عصير بالتساوي على ${ar(b)} أصدقاء. كم نصيب كل صديق؟`,n,'وزّع بالتناوب، ثم تحقّق من أن جميع الحصص متساوية.',{sceneType:'share',a,b,art:'juice',sub:'المس بطاقة الصديق للإضافة، واستعمل زر التراجع لإزالة آخر علبة منه.'});
  if(v===1)numeric(`لدينا ${ar(a)} كتب. في كل رف ${ar(b)} كتب. كم رفًا نحتاج؟`,n,'كوّن مجموعات من الحجم المحدد، ثم احسب عدد المجموعات.',{sceneType:'share',a,b,art:'book',unit:'رف',openShelves:true,sub:'أضف رفًا عند الحاجة، وانقل الكتب إليه واحدًا واحدًا. املأ كل رف بالسعة المحددة ثم اكتب عدد الرفوف الممتلئة.'});
  if(v===2)numeric(`دفع ${ar(b)} أصدقاء ${ar(a)} شيكلًا بالتساوي. كم دفع كل واحد؟`,n,'قسّم المبلغ إلى حصص متساوية، ولا تخلط المجموع مع عدد الأصدقاء.',{sceneType:'share',a,b,art:'coin',sub:'وزّع قطع الشيكل على بطاقات الأصدقاء بالتساوي.'});
