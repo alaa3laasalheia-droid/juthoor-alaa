@@ -197,3 +197,21 @@ function foundationLab(){
   back.onclick=()=>{startSkill(id,true);moveLessonStage(1)};
   document.querySelector('.lab-top').after(back);
 }
+
+foundations.add={
+  lab:'operations',
+  examples:[['ضمّ تفاح سلّتَي جنين.','3 + 2 = 5'],['انقل اثنتين إلى الثماني لتُكمل عشرة.','8 + 5 = 10 + 3'],['جمّع عشرة آحاد في عشرة جديدة.','18 + 5 = 20 + 3']],
+  model:i=>i===0?lessonBins():placeModel(i===1?13:23),
+  tips:['المس تفاحة من كل سلّة.','واصل العدّ من حيث توقّفت في السلّة الأولى.'],
+  build(i,l){
+    const a=rnd(2,5),b=rnd(1,4),x=rnd(6,9)+(l>1?10*rnd(1,l-1):0),y=rnd(5,9);
+    const hint='ابدأ بالآحاد. هل يمكنك تكوين عشرة كاملة؟';
+    switch(i){
+      case 0:return amount('قطفنا في جنين '+a+' سلّات ثم '+b+' سلّات. كم سلّة جمعنا؟',a+b,hint);
+      case 1:return amount('في مشغل بيت لحم '+(10+a)+' خيطًا أحمر و'+b+' خيوط خضراء. كم خيطًا؟',10+a+b,hint);
+      case 2:return amount('اشترت ريم زعترًا بثمن '+x+' وزيتًا بثمن '+y+' شواكل. كم دفعت؟',x+y,hint);
+      case 3:return amount('ما مجموع '+x+' و'+y+'؟',x+y,hint);
+      case 4:return amount('في صندوق '+x+' برتقالة. كم نضيف ليصبح العدد '+(x+y)+'؟',y,'عدّ من الكمية الأولى حتى تصل إلى الكلّ.');
+    }
+  }
+};

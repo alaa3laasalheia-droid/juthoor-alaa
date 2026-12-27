@@ -1741,7 +1741,7 @@ function logShopEvidence(d,skill,correct){
 
 function shopReceipt(d){
   return `<section class="shop-receipt" aria-label="فاتورة سوق الحي">
-    <h3>سوق الحي · فاتورة الشراء</h3>
+    <h3>سوق نابلس · فاتورة الشراء</h3>
     <dl>${d.cart.flatMap((n,i)=>n?[`<div><dt>${missionProducts[i].name} × ${ar(n)}</dt><dd>${ar(n*d.prices[i])} ش</dd></div>`]:[]).join('')}
     <div><dt>الإجمالي</dt><dd>${ar(shopTotal(d))} ش</dd></div>
     <div><dt>المبلغ المدفوع</dt><dd>${ar(d.bill)} ش</dd></div>
@@ -2575,6 +2575,7 @@ function redrawLab(){
     case'operations':
       view=`<div class="lab-tray"><strong>محتويات السلة</strong>${labPieces(d.count,'apple')}</div>`;
       message=d.last?`${ar(d.last.before)} ${d.last.change<0?'−':'+'} ${ar(Math.abs(d.last.change))} = ${ar(d.count)}`:`في السلة ${ar(d.count)} عناصر.`;
+      if(d.last?.change>0&&d.last.before%10+d.last.change>=10)view+=placeModel(d.count);
       break;
     case'balance': {
       const tilt=Math.max(-14,Math.min(14,(d.right-d.left)*3));
