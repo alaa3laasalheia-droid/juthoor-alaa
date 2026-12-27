@@ -339,3 +339,39 @@ foundations.shapes={
     }
   }
 };
+
+const solidFacts={
+  cube:['مكعّب','ستّة أوجه مربّعة، واثنا عشر حرفًا وثمانية رؤوس.'],
+  prism:['متوازي المستطيلات','ستّة أوجه مسطّحة، واثنا عشر حرفًا وثمانية رؤوس.'],
+  sphere:['كرة','سطح منحنٍ بالكامل، بلا رؤوس أو أوجه مسطّحة.'],
+  cylinder:['أسطوانة','قاعدتان دائريّتان وسطح جانبي منحنٍ، بلا رؤوس.'],
+  cone:['مخروط','قاعدة دائريّة وسطح جانبي منحنٍ وقمّة واحدة.']
+};
+foundations.solids={
+  lab:'solids',
+  examples:Object.values(solidFacts).map(([name,fact])=>[name+'. '+fact,'']),
+  model:i=>solidLab({kind:Object.keys(solidFacts)[i],open:false,x:-18,y:30,z:0}),
+  tips:['المس وجهًا جديدًا في كلّ مرة.','تخيّل الوجه المقابل للوجه الذي تراه.'],
+  build(i){
+    const place=pick(['في مشغل الخليل','في سوق القدس','في معرض الحرف','في صفّنا','في ورشة النجّار','في دكّان الحيّ','في متحف رام الله']);
+    const box=pick(['مكعّب','متوازي المستطيلات']);
+    const hint='تخيّل تدوير المجسّم لتلاحظ الجهة المخفيّة.';
+    const labels=Object.values(solidFacts).map(a=>a[0]);
+    switch(i){
+      case 0:{
+        const j=rnd(0,4),object=['حجر نرد','علبة صابون مستطيلة طويلة','كرة قدم','علبة زيت بقاعدتين دائريّتين','قبّعة مدبّبة بقاعدة دائريّة'][j];
+        return foundationItem(place+' نموذج يشبه '+object+'. ما اسم المجسّم؟',labels[j],labels,'تأمّل القاعدة وشكل السطح الجانبي.');
+      }
+      case 1:return amount(place+' نموذج على شكل '+box+'. كم حرفًا له؟',12,'تتبّع حواف القاعدة والوجه المقابل وما يصل بينهما.');
+      case 2:return amount(place+' مجسّم من الخشب على شكل '+box+'. كم رأسًا له؟',8,'ابحث عن الأركان في الأعلى وفي الأسفل.');
+      case 3:{
+        const j=rnd(0,4);
+        return amount(place+' نموذج على شكل '+labels[j]+'. كم وجهًا مسطّحًا له، بما في ذلك القواعد؟',[6,6,0,2,1][j],hint);
+      }
+      case 4:{
+        const j=rnd(2,4);
+        return foundationItem(place+' مجسّم له '+solidFacts[Object.keys(solidFacts)[j]][1]+' ما اسمه؟',labels[j],labels,hint);
+      }
+    }
+  }
+};

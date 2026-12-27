@@ -2026,7 +2026,7 @@ function workshopMission(d,move,i){
   if(move!=='view')return;
   const piece=i=>i===3?`<svg class="workshop-piece face-3" viewBox="-105 0 210 105" aria-hidden="true"><path d="${coneNetSector()}"/></svg>`:
     `<span aria-hidden="true" class="workshop-piece face-${i}"></span>`;
-  const bench=d.folded?solidLab(d.solid):ready?`<div class="fold-view ${d.folding?'folding':''}">
+  const bench=d.folded?solidLab(d.solid)+"<p>"+solidFacts[d.solid.kind][1]+"</p>":ready?`<div class="fold-view ${d.folding?'folding':''}">
     <small>عرض توضيحي لشبكة صالحة بعد اختيار القطع</small>
     ${workshopNet(d)}${d.folding?'':moveButton('اطوِ الشبكة','fold',0)}</div>`:
     `<p>لوح التجميع</p><div class="story-stock">${d.parts.map((n,i)=>Array.from({length:n},()=>moveButton(`أعد ${workshopParts[i]}`,'undo',i,piece(i))).join('')).join('')}</div>`;
@@ -2609,7 +2609,7 @@ function redrawLab(){
       const equivalent=!comparison&&a>0&&a<d.left&&d.left!==d.right;
       view=`<p>اختر الأجزاء لتلوينها، واضغط عليها مرة أخرى لإزالة اللون.</p><div class="lab-pair">${labPartition(0,d.left)}${labPartition(1,d.right)}</div>`;
       message=`الجزء الملوّن من اللوح الأول ${ar(a)}/${ar(d.left)} ${comparison===0?'يساوي':comparison>0?'أكبر من':'أصغر من'} الجزء الملوّن من اللوح الثاني ${ar(b)}/${ar(d.right)}.`;
-      if(equivalent)message+=" الكسران متكافئان."; 
+      if(equivalent)message+=" الكسران متكافئان.";
       break;
     }
     case'geometry':
@@ -2618,6 +2618,7 @@ function redrawLab(){
       break;
     case'solids':
       view=solidLab();
+      view+="<p>"+solidFacts[d.kind][1]+"</p>";
       $('labNet').textContent=d.open?'اطوِ الشبكة':'افرد الشبكة';
       message=d.kind==='cone'?'للمخروط قاعدة دائرية وسطح جانبي ينفتح على هيئة قطاع دائري.':d.kind==='sphere'?'سطح الكرة منحني في كل اتجاه.':d.kind==='cylinder'?'للأسطوانة قاعدتان دائريتان وسطح جانبي ينفتح على هيئة مستطيل.':'تتكوّن شبكة المجسّم من ستة أوجه. لاحظ الأوجه المتقابلة عند الطيّ.';
       break;
