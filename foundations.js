@@ -215,3 +215,25 @@ foundations.add={
     }
   }
 };
+
+foundations.subtract={
+  lab:'operations',
+  examples:[['باع المزارع تفّاحتين من ستّ.','6 − 2 = 4'],['فكّ عشرة إلى آحاد قبل أن تزيل خمسًا.','13 − 5 = 8'],['نحتفظ بعشرة ونفكّ الأخرى.','23 − 5 = 10 + 8']],
+  model:i=>i===0?lessonBins():exchangeView(i===1?13:23),
+  tips:['انقل إلى سلّة البيع ما بيع فقط.','عُدّ التفاحات التي ما زالت في مكانها.'],
+  build(i,l){
+    const a=rnd(6,9),b=rnd(1,5),x=10*rnd(1,l===1?1:3)+rnd(0,4),y=rnd(5,9);
+    const hint='انظر إلى الآحاد. هل تحتاج إلى فكّ عشرة؟';
+    switch(i){
+      case 0:return amount('في مقصف غزة '+a+' فطائر. بيعت '+b+'. كم بقي؟',a-b,'ابدأ بالكمية كاملة ثم أبعد المباع.');
+      case 1:return amount('جمعت هدى '+(a+10)+' صدفة على الشاطئ وجمعت آية '+(b+10)+'. بكم تزيد مجموعة هدى؟',a-b,'طابق كل صدفة بصدفة. ماذا بقي بلا رفيق؟');
+      case 2:return amount('دفعت '+x+' شيكلًا لشراء خبز ثمنه '+y+'. كم تستردّ؟',x-y,hint);
+      case 3:return amount('اطرح '+y+' من '+x+'. كم يتبقّى؟',x-y,hint);
+      case 4:return amount('في بستان أريحا '+x+' نخلة. سقينا منها '+y+'. كم نخلة تنتظر الريّ؟',x-y,hint);
+    }
+  }
+};
+function exchangeView(n){
+  return '<div class="controls">'+('<span class="lesson-rod"></span>').repeat(Math.floor(n/10)-1)+
+    '<div class="lesson-pieces">'+lessonPicture('apple',n%10+10)+'</div></div>';
+}
