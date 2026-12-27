@@ -26,10 +26,10 @@ function newCheck(id,domain,practice=false){
   const level=practice?1:Math.min(3,Math.max(2,state.skills[id].level));
   for(let n=0;n<120;n++){
     const q=spec.build(domain,level);
-    const key=q.prompt;
+    const key=q.angle?q.prompt+'@'+q.angle:q.prompt;
     if(m.seen.includes(key))continue;
     m.seen.push(key);
-    return {...q,domain,level};
+    return {...q,domain,level,key};
   }
   // Finite geometry banks: exhaust distinct prompts before rotating the oldest.
   const pool=Array.from({length:60},()=>spec.build(domain,level));
@@ -95,7 +95,7 @@ function submitCheck(){
     showCheck();return;
   }
   q.locked=true;
-  r.answers.push({domain:q.domain,correct,independent:true,key:q.prompt,level:q.level});
+  r.answers.push({domain:q.domain,correct,independent:true,key:q.key||q.prompt,level:q.level});
   delete r.question;
   if(r.answers.length===r.domains.length){
     const outcome=numberMasteryOutcome(r);
@@ -119,7 +119,7 @@ function showCheck(note=''){
     ${lessonPhaseBar(m.drill?2:4)}
     <h2 id="lessonTitle" tabindex="-1">${skills.find(x=>x[0]===id)[1]} · ${m.drill?'أجرّب':'أتقن'}</h2>
     <p>${status}</p>
-    ${q?`<h3>${foundationText(prompt)}</h3>
+    ${q?`<h3>${foundationText(prompt)}</h3>${q.angle?angleModel(q.angle):''}
     <div class="controls">${q.options.map((o,i)=>`<button data-check="${i}" aria-pressed="${q.selected===i}" class="${q.selected===i?'primary':'outline'}" onclick="selectCheck(${i})"><bdi dir="${/^[\d +×÷−/=]+$/.test(o)?'ltr':'rtl'}">${foundationText(o)}</bdi></button>`).join('')}</div>
     <p role="status">${note}</p>
     <button id="submitCheck" class="primary" ${q.selected==null?'disabled':''} onclick="submitCheck()">تحقّق من إجابتي</button>`:
@@ -298,6 +298,44 @@ foundations.fractions={
         return amount('نريد نصف لوح من '+food+' مقسّم إلى '+2*half+' أجزاء متساوية. كم قطعة نأخذ؟',half,'قسّم القطع بين شخصين بالتساوي.');
       }
       case 4:return amount('شاركنا '+n+' من '+d+' قطع متساوية من '+food+'. ما بسط الكسر؟',n,hint);
+    }
+  }
+};
+
+function angleName(n){
+  return Math.abs(n-90)<.001?'قائمة':n<90?'حادّة':n<180?'منفرجة':'مستقيمة';
+}
+function angleModel(n){
+  return `<div style="position:relative;height:110px;width:200px;margin:auto" aria-hidden="true">
+    <span style="position:absolute;bottom:8px;left:50%;width:90px;border-top:6px solid #356654"></span>
+    <span style="position:absolute;bottom:8px;left:50%;width:90px;border-top:6px solid #b56920;transform-origin:left;transform:rotate(-${n}deg)"></span></div>`;
+}
+foundations.shapes={
+  lab:'geometry',
+  examples:[['زاوية ركن النافذة المربّعة قائمة.',''],['نضيّق الفتحة فتصبح الزاوية حادّة.',''],['نفتحها أكثر من القائمة وأقلّ من خطّ مستقيم فتصبح منفرجة.','']],
+  model:i=>angleModel([90,45,130][i]),
+  tips:['تتبّع كلّ خط مستقيم مرة واحدة.','عند لقاء ضلعين تجد رأسًا.'],
+  build(i){
+    const shape=pick(['مثلث','مربع','مستطيل','دائرة']),count=shape==='دائرة'?0:shape==='مثلث'?3:4;
+    const where=pick(['في شباك من يافا','في بوابة عكّا','في نقش على حجر نابلس','في تطريز ثوب من رام الله','في بلاط بيت المقدس','في لوحة صفّنا','في زخرفة باب الخليل']);
+    const hint='تتبّع الحدود وتوقّف عند كلّ ركن.';
+    switch(i){
+      case 0:return amount(where+' شكلُه '+shape+'. كم ضلعًا مستقيمًا له؟',count,hint);
+      case 1:return amount(where+' رسمنا شكلًا هو '+shape+'. كم رأسًا له؟',count,hint);
+      case 2:{
+        const clue=pick(['ثلاثة أضلاع','أربعة أضلاع متساوية وأربع زوايا قائمة','حدّ دائري بلا رؤوس','أربعة أضلاع وزوايا قائمة وطوله أكبر من عرضه']);
+        const target=clue.startsWith('ثلاثة')?'مثلث':clue.includes('متساوية')?'مربع':clue.includes('دائري')?'دائرة':'مستطيل غير مربّع';
+        return foundationItem(where+' شكل له '+clue+'. ما هو؟',target,['مثلث','مربع','دائرة','مستطيل غير مربّع'],hint);
+      }
+      case 3:case 4:{
+        const index=i===3?rnd(0,1):pick([0,2]);
+        const labels=['حادّة','قائمة','منفرجة'];
+        const desc=['أصغر من ركن المربّع','مثل ركن المربّع','أوسع من ركن المربّع وأصغر من زاوية مستقيمة'][index];
+        const angle=index===0?rnd(30,70):index===1?90:rnd(110,145);
+        const q=foundationItem(where+ (i===3?' زاوية '+desc+'. ما نوعها؟':' ما نوع الزاوية المرسومة؟'),labels[index],labels,'تخيّل ركن ورقة وقارنه بالفتحة.');
+        q.angle=angle;
+        return q;
+      }
     }
   }
 };

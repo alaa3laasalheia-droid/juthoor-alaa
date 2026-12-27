@@ -1971,7 +1971,7 @@ function foodMission(d,move,i){
         return `<div class="house-opening opening-${i}" data-drop="opening" data-slot="${i}">${moveButton(label,'slot',i,shape?(d.done?`<span class="finished-piece finished-${i} piece-${shape}" aria-label="${names[shape]}"></span>`:img(shape,'house-piece',names[shape])):label,`${shape?'data-drag':''} aria-pressed="${d.slot===i}"`)}
           ${shape?moveButton(`أزل قطعة ${label}`,'removePiece',i,'↶'):''}</div>`;
       }).join('')}</div>
-      <div class="house-supply" data-drop="house-supply"><strong>رفّ قطع البناء</strong><div class="story-tools">${buildingShapes.map((shape,i)=>moveButton(`ركّب ${names[shape]}`,'fit',i,img(shape,'story-product',''),'data-drag')).join('')}</div></div></div>`};
+      <div class="house-supply" data-drop="house-supply"><strong>رفّ قطع البناء</strong><p>نركّب الآن: ${["النافذة","الباب","السقف"][d.slot]}</p><div class="story-tools">${buildingShapes.map((shape,i)=>moveButton(`ركّب ${names[shape]}`,'fit',i,img(shape,'story-product',''),'data-drag')).join('')}</div></div></div>`};
 }
 
 function coneNetSector(){
@@ -2497,7 +2497,7 @@ function geometryLab(){
     <small>المسافة بين نقطتين متجاورتين أفقيًا أو عموديًا تساوي وحدة واحدة.</small></div>
     <div class="lab-measures"><h3>الأضلاع</h3>
       <p>${edges.length?edges.map(([a,b],i)=>`<span>الضلع ${ar(i+1)} · ${format(Math.hypot(b[0]-a[0],b[1]-a[1]))} وحدة</span>`).join(''):'أضف نقطتين لقياس المسافة.'}</p>
-      <h3>الزوايا بين الأضلاع</h3><p>${angles.some(n=>n!=null)?angles.map((n,i)=>n==null?'':`<span>الرأس ${ar(i+1)} · ${format(n)}°</span>`).join(''):'أضف ضلعين متصلين لقياس الزاوية.'}</p>
+      <h3>الزوايا بين الأضلاع</h3><p>${angles.some(n=>n!=null)?angles.map((n,i)=>n==null?'':`<span>الرأس ${ar(i+1)} · ${angleName(n)}</span>`).join(''):'أضف ضلعين متصلين لقياس الزاوية.'}</p>
     </div></div>`;
 }
 
