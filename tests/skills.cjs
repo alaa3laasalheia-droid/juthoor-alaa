@@ -19,21 +19,23 @@ module.exports=async(page,which)=>{
       });
       assert(b,'missing action');b.click();
     };
-    step();undoFoundation();assert(!lessonFlow.placed.length,'undo');
+    step();goMap();startSkill(id);assert(lessonFlow.placed.length===1,'guided resume');undoFoundation();assert(!lessonFlow.placed.length,'undo');
     for(let j=0;j<20&&!lessonComplete();j++)step();
     assert(lessonComplete(),'guided');
     moveLessonStage(1);fit();assert(current.id===id,'application');
     hint();assert(assisted,'hint');
     function answer(ok){
       const q=current;
-      if(q.format==='keypad')inputValue=String(q.answer+(ok?0:1));
+      if(q.format==='build')built=new Set(Array.from({length:q.answer},(_,i)=>i));
+      else if(q.format==='keypad')inputValue=String(q.answer+(ok?0:1));
       else selected=q.options.findIndex(x=>(x===q.answer)===ok);
       if(q.sceneType==='remove')tapped=new Set(Array.from({length:q.b},(_,i)=>i));
-      if(q.sceneType==='share')distribution=Array(q.b).fill(q.a/q.b);
+      if(q.sceneType==='share')distribution=q.openShelves?Array(q.a/q.b).fill(q.b):Array(q.b).fill(q.a/q.b);
+      if(q.pay)payment=[q.answer];
       check();
     }
     answer(false);assert(wrong,'retry');answer(true);assert(finished,'application '+current.format);
-    nextQ();fit();startCheck();
+    nextQ();fit();assert(lessonFlow.stage===3,'second application');answer(true);assert(finished,'second answer');nextQ();fit();startCheck();
     const m=foundationState(id);
     const respond=ok=>{
       const q=m.drill||m.round.question;
@@ -41,7 +43,7 @@ module.exports=async(page,which)=>{
       fit();selectCheck(q.options.findIndex(x=>(x===q.answer)===ok));submitCheck();
     };
     for(let j=0;j<5;j++)respond(j>1);
-    assert(m.drill&&!m.initialAt,'support');respond(false);respond(true);respond(true);
+    assert(m.drill&&!m.initialAt,'support');respond(false);respond(false);foundationLab();document.querySelector('.lab-top + button').click();assert(m.drill.errors===2,'drill return');respond(true);respond(true);
     startCheck();for(let j=0;j<5;j++)respond(j>0);
     assert(!m.initialAt&&m.round.domains.length===6,'verify');respond(true);
     assert(m.initialAt&&!k.mastered,'initial');startCheck();assert(!m.round,'too early');

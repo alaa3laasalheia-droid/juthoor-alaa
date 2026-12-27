@@ -881,6 +881,16 @@ button.lab-vertex[aria-pressed="true"]{background:#f5d995;border-color:#936d31}
 
 .number-game-route button{min-height:44px;cursor:pointer}.number-game-route button.current.complete{background:#245b3f;color:#fff;border-color:#245b3f}.number-game-menu h2{text-align:center;margin:1.2rem 0 1rem}.number-game-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 auto 1.5rem;max-width:900px}
 .number-game-menu-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:182px;padding:18px 12px;border:1px solid #cbdabd;border-bottom:4px solid #a5bc8d;border-radius:18px;background:#fffdf4;box-shadow:0 5px 16px #40512e18;text-align:center;color:#294532;transition:transform .18s,box-shadow .18s}.number-game-menu-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px #40512e38}.number-game-menu-card img{width:68px;height:68px;object-fit:contain;pointer-events:none}.number-game-menu-card strong{font-size:1.4rem}.number-game-menu-card span{font-size:.96rem;line-height:1.6}.number-game-menu-card .ng-complete{color:#236443;font-weight:bold;font-size:.9rem}@media(max-width:560px){.number-game-menu-grid{grid-template-columns:1fr;gap:10px}.number-game-menu-card{min-height:120px;display:grid;grid-template-columns:68px 1fr;gap:4px 12px;text-align:right}.number-game-menu-card img{grid-row:span 3}.number-game-menu-card strong,.number-game-menu-card span,.number-game-menu-card small{justify-self:start}}
+/* Isolate Arabic-Indic numerals and operators from the surrounding RTL sentence. */
+#foundationExample strong,[data-check] bdi[dir=ltr],.lab-scene p[dir=ltr],.theater-stage bdi,.post-parcel bdi,.mission-lesson-progress ~ * .modern-choices span[dir=ltr]{direction:ltr;unicode-bidi:isolate-override}
+#foundationExample strong{display:block;text-align:center;font-size:1.3em}
+.guided-lesson [data-check]{min-height:52px;min-width:64px;font-size:1.18rem}
+.guided-lesson .lab-array img{width:34px;height:34px;object-fit:contain}
+.guided-lesson .lab-array{gap:8px}
+.guided-lesson .lesson-model-preview .lab-array>div{justify-content:center}
+.guided-lesson .lab-array .lab-pieces{display:flex;gap:8px}
+.guided-lesson .lesson-key-idea p{margin:0 0 6px}
+.guided-lesson .lesson-key-idea p:last-child{margin:0}
 </style></head><body><main class="wrap" id="app"></main><script src="./audio/manifest.js"></script><script src="./audio/audio-manager.js"></script><script src="./audio/site-audio.js"></script><script src="./foundations.js"></script><script src="./audio/adaptive-hints.js"></script><script>
 const A={"apple":"./assets/artwork/apple.png","basket":"./assets/artwork/basket.png","circle":"./assets/artwork/circle.png","square":"./assets/artwork/square.png","triangle":"./assets/artwork/triangle.png","rectangle":"./assets/artwork/rectangle.png","cube":"./assets/artwork/cube.png","sphere":"./assets/artwork/sphere.png","cylinder":"./assets/artwork/cylinder.png","cone":"./assets/artwork/cone.png","tree":"./assets/artwork/tree.png","leaf":"./assets/artwork/leaf.png","fruit":"./assets/artwork/fruit.png","f2_0_0":"./assets/artwork/f2_0_0.png","f2_0_1":"./assets/artwork/f2_0_1.png","f2_1_0":"./assets/artwork/f2_1_0.png","f2_1_1":"./assets/artwork/f2_1_1.png","f3_0_0":"./assets/artwork/f3_0_0.png","f3_0_1":"./assets/artwork/f3_0_1.png","f3_1_0":"./assets/artwork/f3_1_0.png","f3_1_1":"./assets/artwork/f3_1_1.png","f3_2_0":"./assets/artwork/f3_2_0.png","f3_2_1":"./assets/artwork/f3_2_1.png","f4_0_0":"./assets/artwork/f4_0_0.png","f4_0_1":"./assets/artwork/f4_0_1.png","f4_1_0":"./assets/artwork/f4_1_0.png","f4_1_1":"./assets/artwork/f4_1_1.png","f4_2_0":"./assets/artwork/f4_2_0.png","f4_2_1":"./assets/artwork/f4_2_1.png","f4_3_0":"./assets/artwork/f4_3_0.png","f4_3_1":"./assets/artwork/f4_3_1.png","f6_0_0":"./assets/artwork/f6_0_0.png","f6_0_1":"./assets/artwork/f6_0_1.png","f6_1_0":"./assets/artwork/f6_1_0.png","f6_1_1":"./assets/artwork/f6_1_1.png","f6_2_0":"./assets/artwork/f6_2_0.png","f6_2_1":"./assets/artwork/f6_2_1.png","f6_3_0":"./assets/artwork/f6_3_0.png","f6_3_1":"./assets/artwork/f6_3_1.png","f6_4_0":"./assets/artwork/f6_4_0.png","f6_4_1":"./assets/artwork/f6_4_1.png","f6_5_0":"./assets/artwork/f6_5_0.png","f6_5_1":"./assets/artwork/f6_5_1.png","f8_0_0":"./assets/artwork/f8_0_0.png","f8_0_1":"./assets/artwork/f8_0_1.png","f8_1_0":"./assets/artwork/f8_1_0.png","f8_1_1":"./assets/artwork/f8_1_1.png","f8_2_0":"./assets/artwork/f8_2_0.png","f8_2_1":"./assets/artwork/f8_2_1.png","f8_3_0":"./assets/artwork/f8_3_0.png","f8_3_1":"./assets/artwork/f8_3_1.png","f8_4_0":"./assets/artwork/f8_4_0.png","f8_4_1":"./assets/artwork/f8_4_1.png","f8_5_0":"./assets/artwork/f8_5_0.png","f8_5_1":"./assets/artwork/f8_5_1.png","f8_6_0":"./assets/artwork/f8_6_0.png","f8_6_1":"./assets/artwork/f8_6_1.png","f8_7_0":"./assets/artwork/f8_7_0.png","f8_7_1":"./assets/artwork/f8_7_1.png"};
 const skills=[['numbers','معرفة الأعداد','عدّ الأشياء وتحديد العدد','apple'],['writing','كتابة الأعداد','تكوين العدد وتتبع كتابته','✎'],['add','الجمع','ضم الكميات','+'],['subtract','الطرح','إزالة الكميات','−'],['multiply','الضرب','مجموعات متساوية','×'],['divide','القسمة','توزيع بالتساوي','÷'],['fractions','الكسور','أجزاء من الكل','f4_0_1'],['shapes','الأشكال الهندسية','تمييز الأشكال المستوية','triangle'],['solids','المجسمات الهندسية','تمييز الأجسام ثلاثية الأبعاد','cube']];
@@ -1264,7 +1274,11 @@ function gameQuestion(){
   });
   attachMissionDrag($('missionBoard'),data);
   paintMission();
-  if(type==='numbers'){numberGameBindAudio();numberGameNarrate(false);}else if(!audioIntroduction())speak(missionHandlers[type](data,'view').task);
+  if(type==='numbers'){numberGameBindAudio();numberGameNarrate(false);}
+  else{
+    const task=missionHandlers[type](data,'view').task;
+    if(savedMission||gameRun.missions.filter(Boolean).length>1||foundationEntries(task).every(e=>experienceAudio.asset(e.id)))readFoundation(task,audioIntroduction());
+  }
 }
 
 const missionDropRoutes={
@@ -1471,7 +1485,7 @@ function submitMission(){
     }
     if(d.soundOutcome){experienceAudio.feedback(d.soundOutcome);d.soundOutcome=null}
     else if(d.note)speak(d.note);
-    else speak(shopMission(d,'view').task);
+    else readFoundation(shopMission(d,'view').task);
     return;
   }
   if(d.type==='numbers'){numberGameClearAudio();experienceAudio.stopVoice();}
@@ -2094,6 +2108,7 @@ function openLab(id){
     <div id="labControls" class="lab-controls"></div>
     <div id="labScene" class="lab-scene"></div>
     <output id="labResult" class="lab-result" aria-live="polite"></output>
+    <button class="outline" onclick="readFoundation($('labResult').textContent)">🔊 استمع إلى النتيجة</button>
     <button class="outline" onclick="resetLab()">إعادة التجربة</button>
   </section>`);
   if(!audioIntroduction())speak(labs[id].prompt);
@@ -2792,14 +2807,14 @@ function demoShapes(list){return `<div class="examples-row">${list.map(a=>`<figu
 const lessonPhases=['أكتشف','أفهم','أجرّب','أطبّق','أتقن'];
 const lessonModels={
   numbers:{discover:'في موسم القطف، كيف تعدّ تفاحات البستان دون أن تعدّ واحدة مرتين؟',understand:'طابق كل تفاحة بخانة واحدة. الرقم في آخر خانة ممتلئة يمثّل عدد التفاحات.',task:'انقل كل تفاحة إلى خانة عدّ.',items:[5],apply:()=>({n:7,answer:7,options:shuffle([5,6,7,8])})},
-  writing:{discover:'نعدّ قطع النقود في سوق الحيّ. ماذا يحدث لو وضعنا الآحاد في خانة العشرات؟',understand:'حزمة كاملة فيها عشرة آحاد. نكتب عدد الحزم على اليسار وعدد الوحدات على اليمين.',task:'ضع حزم العشرات والوحدات في خاناتها.',items:[2,3],apply:()=>({n:34,answer:34,prompt:'كوّن عددًا من ٣ عشرات و٤ آحاد.'})},
-  add:{discover:'قطف أهل القرية التفاح في سلتين. كيف تعرف عدد التفاحات معًا؟',understand:'الجمع يعني ضمّ كميتين. عندما نضع محتوى السلتين في سلة واحدة نستطيع عدّ كل التفاحات معًا.',task:'اسحب التفاحات من السلتين إلى سلة المجموع، أو المس كل تفاحة لنقلها.',items:[3,2],apply:()=>({a:4,b:3,answer:7,prompt:'في السلة الأولى ٤ تفاحات، وفي الثانية ٣. كم تفاحة في السلتين معًا؟',art:'apple',groupLabels:['السلة الأولى','السلة الثانية'],sub:'عدّ التفاحات في السلتين ثم اكتب المجموع.'})},
-  subtract:{discover:'في سوق المزارعين، إذا بعنا بعض التفاحات، كيف نعرف كم بقي؟',understand:'في الطرح نبدأ بالمجموعة الكاملة، ثم ننقل العدد المطلوب منها ونعدّ ما بقي.',task:'انقل تفاحتين إلى سلّة البيع؛ ثم انظر إلى ما بقي.',items:[6,2],apply:()=>({a:8,b:3,answer:5,prompt:'كان في المقصف ٨ علب عصير. بِيع منها ٣. كم علبة بقيت؟'})},
+  writing:{discover:'نعدّ قطع النقود في سوق نابلس. ماذا يحدث لو وضعنا الآحاد في خانة العشرات؟',understand:'حزمة كاملة فيها عشرة آحاد. نكتب عدد الحزم على اليسار وعدد الوحدات على اليمين.',task:'ضع حزم العشرات والوحدات في خاناتها.',items:[2,3],apply:()=>({n:34,answer:34,prompt:'كوّن عددًا من ٣ عشرات و٤ آحاد.'})},
+  add:{discover:'قطف أهل جنين التفاح في سلتين. كيف تعرف عدد التفاحات معًا؟',understand:'الجمع يعني ضمّ كميتين. عندما نضع محتوى السلتين في سلة واحدة نستطيع عدّ كل التفاحات معًا.',task:'اسحب التفاحات من السلتين إلى سلة المجموع، أو المس كل تفاحة لنقلها.',items:[3,2],apply:()=>({a:4,b:3,answer:7,prompt:'في السلة الأولى ٤ تفاحات، وفي الثانية ٣. كم تفاحة في السلتين معًا؟',art:'apple',groupLabels:['السلة الأولى','السلة الثانية'],sub:'عدّ التفاحات في السلتين ثم اكتب المجموع.'})},
+  subtract:{discover:'في سوق الخليل، إذا بعنا بعض التفاحات، كيف نعرف كم بقي؟',understand:'في الطرح نبدأ بالمجموعة الكاملة، ثم ننقل العدد المطلوب منها ونعدّ ما بقي.',task:'انقل تفاحتين إلى سلّة البيع؛ ثم انظر إلى ما بقي.',items:[6,2],apply:()=>({a:8,b:3,answer:5,prompt:'كان في المقصف ٨ علب عصير. بِيع منها ٣. كم علبة بقيت؟'})},
   multiply:{discover:'تستعد المدرسة لعرض الدبكة الفلسطينية. كيف تعدّ مقاعد الجمهور بسرعة إذا تساوت الصفوف؟',understand:'إذا كان العدد نفسه في كل صف، يمكن أن نجمعه مرة لكل صف. هذه العملية هي الضرب.',task:'ركّب ثلاثة صفوف من المقاعد، في كل صف مقعدان.',items:[3,2],apply:()=>({a:2,b:4,answer:8,prompt:'في القاعة صفّان، في كل صف ٤ مقاعد. كم مقعدًا في القاعة؟'})},
-  divide:{discover:'استقبلنا ضيوفًا في يوم التراث. كيف تعطي كل صديق الحصّة نفسها من العصير؟',understand:'وزّع قطعة على كل شخص بالدور. إذا كان في كل سلة العدد نفسه، كان التوزيع متساويًا.',task:'ضع علبة في كل سلة بالدور، حتى توزّع العلب بالتساوي.',items:[6,3],apply:()=>({a:8,b:2,answer:4,prompt:'وزّع ٨ علب عصير بالتساوي على صديقين. كم علبة لكل صديق؟'})},
-  fractions:{discover:'على مائدة الضيافة لوح شوكولاتة للأصدقاء. كيف تصف الجزء الذي أخذته؟',understand:'المقام هو عدد أجزاء اللوح كلها. البسط هو عدد الأجزاء التي اخترتها.',task:'لوّن قطعتين من اللوح المقسّم إلى أربع قطع متساوية.',items:[4,2],apply:()=>({d:6,n:3,answer:3,prompt:'اختر ٣ من ٦ قطع متساوية من الشوكولاتة.'})},
+  divide:{discover:'استقبلنا ضيوفًا في يوم التراث الفلسطيني. كيف تعطي كل صديق الحصّة نفسها من العصير؟',understand:'وزّع قطعة على كل شخص بالدور. إذا كان في كل سلة العدد نفسه، كان التوزيع متساويًا.',task:'ضع علبة في كل سلة بالدور، حتى توزّع العلب بالتساوي.',items:[6,3],apply:()=>({a:8,b:2,answer:4,prompt:'وزّع ٨ علب عصير بالتساوي على صديقين. كم علبة لكل صديق؟'})},
+  fractions:{discover:'في رحلة إلى أريحا معنا لوح شوكولاتة للأصدقاء. كيف تصف الجزء الذي أخذته؟',understand:'المقام هو عدد أجزاء اللوح كلها. البسط هو عدد الأجزاء التي اخترتها.',task:'لوّن قطعتين من اللوح المقسّم إلى أربع قطع متساوية.',items:[4,2],apply:()=>({d:6,n:3,answer:3,prompt:'اختر ٣ من ٦ قطع متساوية من الشوكولاتة.'})},
   shapes:{discover:'تزيّن الأشكال الهندسية بعض تصاميم التطريز الفلسطيني. كيف تعرف اسم الشكل من أضلاعه وزواياه؟',understand:'نتتبّع الحدود ونعدّ الأضلاع. الضلع خط من زاوية إلى الزاوية التالية.',task:'تتبّع الأضلاع الثلاثة بالضغط على كل ضلع في الرسم.',items:[3],apply:()=>({art:'square',answer:4,prompt:'كم ضلعًا مستقيمًا لهذا الشكل؟'})},
-  solids:{discover:'نجهّز علبة مكعّبة لمعرض الحرف في المدرسة. هل ترى كل أوجهها من جهة واحدة؟',understand:'للمجسّم أوجه لا تظهر من زاوية واحدة. نغيّر جهة النظر لنرى الأوجه الأخرى.',task:'اعرض أوجه المكعّب، وجهًا بعد وجه.',items:[6],apply:()=>({art:'cylinder',answer:2,prompt:'كم قاعدة مسطّحة للأسطوانة؟'})}
+  solids:{discover:'نجهّز علبة مكعّبة لصابون نابلس. هل ترى كل أوجهها من جهة واحدة؟',understand:'للمجسّم أوجه لا تظهر من زاوية واحدة. نغيّر جهة النظر لنرى الأوجه الأخرى.',task:'اعرض أوجه المكعّب، وجهًا بعد وجه.',items:[6],apply:()=>({art:'cylinder',answer:2,prompt:'كم قاعدة مسطّحة للأسطوانة؟'})}
 };
 const lessonVariants={numbers:0,writing:1,add:0,subtract:0,multiply:0,divide:0,fractions:1,shapes:1,solids:3};
 const lessonFaceNames=['الأمامي','الخلفي','الأيسر','الأيمن','العلوي','السفلي'];
@@ -2818,9 +2833,12 @@ function startSkill(id,fullLesson=false){
     const m=foundationState(id);
     const route=diagnosticRoute(id);
     const stage=fullLesson?0:m.round||m.support||m.initialAt||m.ready||state.skills[id].mastered?4:
-      state.practicePending[id]||state.lessons[id]||route==='challenge'?3:route==='application'?2:0;
+      state.practicePending[id]||state.lessons[id]||route==='challenge'?3:route==='application'?2:m.guided?.stage||0;
     lessonFlow={id,stage,placed:[],counts:[],application:false};
-    if(stage===3)beginLessonApplication();else resetLessonForReview();
+    if(stage===3)beginLessonApplication();
+    else if(!fullLesson&&m.guided?.stage===stage&&stage<3){
+      Object.assign(lessonFlow,structuredClone(m.guided));showLessonStage();
+    }else resetLessonForReview();
     return;
   }
   if(id==='numbers'&&!fullLesson&&state.numberMastery?.reviewing){
@@ -3002,11 +3020,13 @@ function moveLesson(action,index){
   if(d.id==='numbers'&&action==='move'){
     experienceAudio.effect('share');
     experienceAudio.number(d.placed.length);
-  }else if(lessonComplete())speak(d.notice||lessonNarration());
+  }else if(lessonComplete()&&foundations[d.id])experienceAudio.feedback('correct');
+  else if(lessonComplete())speak(d.notice||lessonNarration());
   else experienceAudio.effect(action==='part'?'cut':action==='row'||action==='face'||action==='side'?'build':'move');
 }
 
 function updateLessonActivity(){
+  if(foundations[lessonFlow.id])saveGuided();
   const board=$('lessonActivity');
   const focus=document.activeElement;
   const key=focus?.dataset.action, index=focus?.dataset.index;
@@ -4251,12 +4271,14 @@ function showLessonStage(){
   if(d.stage===1)content=`<div class="lesson-understand"><p class="lesson-key-idea">${model.understand}</p>
     <div class="lesson-model-preview">${lessonModel()}</div>
     <div class="lesson-key-idea" id="foundationExample" aria-live="polite"></div>
-    <div class="controls"><button class="soft" onclick="exploreFoundation()">غيّر المثال</button>
+    <div class="controls"><button class="soft" onclick="exploreFoundation()" id="exampleChange">غيّر المثال</button>
+    ${id==='solids'?'<button class="outline" onclick="turnFoundationSolid()">دوّر المجسّم</button>':''}
     <button class="soft" onclick="foundationLab()">جرّب في المختبر</button><button class="outline" onclick="paintFoundation()">🔊 استمع</button></div>
     <details><summary>شرح وأمثلة إضافية</summary>${l.body.map(text=>`<p>${text}</p>`).join('')}
      <p>${l.example}</p>${l.art()}<p class="lesson-note">${l.note}</p></details></div>`;
   if(d.stage===2)content=`<div class="lesson-stage-work"><p>${model.task}</p>
     <div id="lessonActivity"></div><div id="lessonMath" class="lesson-notation"></div><p id="lessonMessage" role="status"></p>
+    <button class="outline" onclick="readFoundation(lessonModels[lessonFlow.id].task)">🔊 استمع</button>
     <button class="outline" onclick="undoFoundation()">تراجع عن آخر خطوة</button>
     <button class="soft" onclick="foundationHint()">أحتاج تلميحًا</button>
     <button class="outline" type="button" onclick="resetLessonExperiment()">إعادة التجربة</button></div>`;
@@ -4277,8 +4299,10 @@ function showLessonStage(){
     attachLessonActions();
     updateLessonActivity();
   }
+  if(d.id==='solids'&&d.stage===0)attachLabDrag({x:-20,y:25,z:0});
+  if(d.stage===0&&foundationEntries(model.discover).every(e=>experienceAudio.asset(e.id)))readFoundation(model.discover);
   if(d.stage===1)paintFoundation();
-  else if(d.stage===2)readLesson();
+  else if(d.stage===2)readFoundation(model.task,'ui_experiment');
 }
 
 function resetLessonExperiment(){
@@ -4291,6 +4315,7 @@ function resetLessonExperiment(){
 function beginLessonApplication(){
   const d=lessonFlow;
   if(d.id==='numbers'){showNumberApplication();return}
+  if(foundations[d.id])delete foundationState(d.id).guided;
   state.lessons[d.id]=true;
   save();
   mode='practice';
@@ -4298,6 +4323,11 @@ function beginLessonApplication(){
   d.application=true;
   const pending=state.practicePending[d.id];
   current=d.applicationQuestion||pending?.q||(foundations[d.id]?makeQ(d.id,state.skills[d.id].level):{...modernQ(d.id,state.skills[d.id].level,lessonVariants[d.id]),...lessonModels[d.id].apply()});
+  if(!current){
+    d.application=false;
+    foundationState(d.id).more=false;
+    showCheck();return;
+  }
   d.applicationQuestion=current;
   resetQ();
   if(pending&&practiceEvidenceKey(pending.q)===practiceEvidenceKey(current)){assisted=pending.assisted;wrong=pending.wrong;practiceErrors=pending.errors||0;practiceHintLevel=pending.hints||0}
@@ -4310,7 +4340,8 @@ function beginLessonApplication(){
 function reviewLessonExperiment(){
   const d=lessonFlow;
   if(d.application){
-    if(finished){
+    if(finished&&foundations[d.id]&&foundationState(d.id).more){delete d.applicationQuestion;delete d.applicationAttempt}
+    else if(finished){
       d.applicationComplete=true;
       d.applicationIndependent=!assisted&&!wrong;
     }else d.applicationAttempt={assisted,wrong,practiceErrors,practiceHintLevel};
@@ -4334,6 +4365,11 @@ function continueLessonMastery(){
 
 function endLessonApplication(){
   if(!lessonFlow?.application||current.id!==lessonFlow.id)return false;
+  if(foundations[current.id]&&foundationState(current.id).more){
+    delete lessonFlow.applicationQuestion;
+    delete lessonFlow.applicationAttempt;
+    beginLessonApplication();return true;
+  }
   lessonFlow.application=false;
   lessonFlow.applicationComplete=true;
   if(foundations[current.id])foundationState(current.id).ready=true;
@@ -4649,6 +4685,7 @@ function palestinianPracticePrompt(q){
 function narrateQuestion(){
   const q=current;
   if(!q||formalAssessment())return;
+  if(mode==='practice'&&q.modern&&foundations[q.id])return readApplication();
   const equation=q.eq?.replaceAll('+',' زائد ').replaceAll('−',' ناقص ').replaceAll('×',' ضرب ')
     .replaceAll('÷',' قسمة ').replaceAll('=',' يساوي ').replaceAll('□',' العدد الناقص ');
   const description=mode==='practice'?(q.modern?practiceInstruction(q):q.sub):assessmentInstruction(q);
@@ -4686,14 +4723,14 @@ function assessmentResults(){diagnosticReady()?diagnosticResults():startDiag()}
 // Curriculum crosswalk: selected prerequisite and grade-3 outcomes, not full textbook coverage.
 const curriculumAlignment={
   numbers:{term:'الفصل الأول',unit:'الوحدتان الأولى والثالثة: الأعداد ضمن ٩٩٩٩ و٩٩٩٩٩',scope:'تأسيسي: العدّ ومقارنة الأعداد وترتيبها ضمن نطاقات مبسّطة.'},
-  writing:{term:'الفصل الأول',unit:'الوحدتان الأولى والثالثة: الأعداد والقيمة المنزلية',scope:'تأسيسي: كتابة رمز العدد وتمثيل الآحاد والعشرات قبل الانتقال إلى المنازل الأكبر.'},
-  add:{term:'الفصلان الأول والثاني',unit:'الوحدتان الثانية والسادسة: جمع الأعداد وطرحها ضمن ٩٩٩٩ ثم ٩٩٩٩٩',scope:'تأسيسي: ضم الكميات وحساب المجموع في مسائل حياتية بأعداد مبسّطة.'},
-  subtract:{term:'الفصلان الأول والثاني',unit:'الوحدتان الثانية والسادسة: جمع الأعداد وطرحها ضمن ٩٩٩٩ ثم ٩٩٩٩٩',scope:'تأسيسي: الإزالة وإيجاد الفرق والمتبقي بأعداد مبسّطة.'},
+  writing:{term:'الفصل الأول',unit:'الوحدتان الأولى والثالثة: الأعداد والقيمة المنزلية',scope:'تأسيسي: كتابة الرمز، والآحاد والعشرات والمئات، والصورة الموسّعة.'},
+  add:{term:'الفصلان الأول والثاني',unit:'الوحدتان الثانية والسادسة: جمع الأعداد وطرحها ضمن ٩٩٩٩ ثم ٩٩٩٩٩',scope:'تأسيسي: ضم الكميات والجمع دون حمل ومع الحمل في مسائل حياتية مبسّطة.'},
+  subtract:{term:'الفصلان الأول والثاني',unit:'الوحدتان الثانية والسادسة: جمع الأعداد وطرحها ضمن ٩٩٩٩ ثم ٩٩٩٩٩',scope:'تأسيسي: الإزالة وإيجاد الفرق والمتبقي، دون استلاف ومع الاستلاف.'},
   multiply:{term:'الفصل الثاني',unit:'الوحدة السابعة: الضرب',scope:'مباشر وجزئي: المجموعات المتساوية والجمع المتكرر وحقائق الضرب المختارة.'},
   divide:{term:'الفصل الثاني',unit:'الوحدة الثامنة: القسمة',scope:'مباشر وجزئي: التوزيع المتساوي وتكوين المجموعات والعلاقة بين الضرب والقسمة.'},
-  fractions:{term:'الفصل الثاني',unit:'الوحدة التاسعة: الكسور',scope:'مباشر وجزئي: تمثيل الكسر والبسط والمقام ومقارنة بعض الكسور.'},
-  shapes:{term:'الفصل الأول',unit:'الوحدة الرابعة: الهندسة والقياس (١)',scope:'مباشر وجزئي: تمييز الأشكال المستوية وخصائص أضلاعها، ويُراجع التعرف إلى الدائرة كمهارة تأسيسية.'},
-  solids:{term:'الفصل الثاني',unit:'الوحدة العاشرة: الهندسة والقياس (٢) – المجسّمات',scope:'مباشر وجزئي: التعرف إلى المخروط وعناصره، مع مراجعة مجسّمات تأسيسية أخرى؛ الهرم الرباعي خارج التغطية الحالية.'}
+  fractions:{term:'الفصل الثاني',unit:'الوحدة التاسعة: الكسور',scope:'مباشر وجزئي: تمثيل الكسر والبسط والمقام ومقارنة بعض الكسور واكتشاف التكافؤ.'},
+  shapes:{term:'الفصل الأول',unit:'الوحدة الرابعة: الهندسة والقياس (١)',scope:'مباشر وجزئي: تمييز الأشكال المستوية وأضلاعها ورؤوسها وأنواع الزوايا، ويُراجع التعرف إلى الدائرة كمهارة تأسيسية.'},
+  solids:{term:'الفصل الثاني',unit:'الوحدة العاشرة: الهندسة والقياس (٢) – المجسّمات',scope:'مباشر وجزئي: التعرّف إلى المخروط وعناصره ومراجعة المكعّب ومتوازي المستطيلات والكرة والأسطوانة.'}
 };
 function curriculumNote(id){
   const item=curriculumAlignment[id];
@@ -4771,12 +4808,12 @@ const worldLabels=['أكتشف','أفكّر','أطبّق','أتحدّى'];
 function makeQ(id,l,diagnostic=false){
   if(diagnostic)return originalMakeQ(id,l,true);
   const k=state.skills[id];k.turn=k.turn||0;let q;
-  for(let i=0;i<32;i++){
+  for(let i=0;i<(foundations[id]?128:32);i++){
     q=modernQ(id,l,k.turn++%4);
     if(!(k.completedPracticeKeys||[]).includes(practiceEvidenceKey(q))&&
-       !(k.assistedPracticeKeys||[]).includes(practiceEvidenceKey(q)))break;
+       !(k.assistedPracticeKeys||[]).includes(practiceEvidenceKey(q)))return q;
   }
-  return q;
+  return foundations[id]?null:q;
 }
 function numberCardChoices(n){
   const reversed=Number(String(n).split('').reverse().join(''));
@@ -4911,7 +4948,7 @@ function practiceInstruction(q) {
   };
   return q.sub || instructions[q.sceneType] || (q.format.startsWith('visual')?'قارن الرسوم، والمس الرسم الذي يطابق الوصف.':'استخدم البطاقات ولوحة الأرقام للإجابة.');
 }
-function question(){if(!current.modern){originalQuestion();narrateQuestion();return}screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="mission-shell"><div class="mission-top"><button class="outline" onclick="goMap()">↩ شجرتي</button><div class="mission-title"><span>${title}</span><b>${q.context}</b></div>${lessonFlow?.application?'<button class="outline" onclick="reviewLessonExperiment()">→ راجع التجربة</button>':`<button class="outline" onclick="startSkill('${q.id}',true)">راجع الشرح</button>`}</div>${lessonFlow?.id===q.id?`<div class="mission-lesson-progress">${lessonPhaseBar(lessonFlow.stage)}</div>`:''}<div class="mission-progress"><span>${masteryStatus(q.id)}</span><div class="progress"><i style="width:${masteryProgress(q.id)/3*100}%"></i></div><span>${ar(state.points)} نقطة</span></div><div class="mission-body"><article class="mission-task"><div class="eyebrow">${lessonFlow?.application?'تطبيق مستقل · مثال جديد':`تحدّي ${ar(Math.min(3,(state.practiceSessions[q.id]||0)+1))} من ٣`}</div><h2>${mode==='practice'?esc(palestinianPracticePrompt(q)):esc(q.prompt)}</h2><p class="sub">${practiceInstruction(q)}</p><div id="scene" class="live-stage">${newScene(q)}</div>${q.eq?`<div class="equation-display" dir="ltr">${q.eq}</div>`:''}<p id="actionInfo" aria-live="polite" class="muted"></p></article><aside class="mission-answer"><span class="eyebrow">مساحة الإجابة</span><h3>${q.format==='keypad'?'اكتب الناتج':q.format==='order'?'رتّب البطاقات':q.format==='build'?'اختر الأجزاء في المشهد':q.format==='line'?'اختر نقطة على المسار':'اختر الإجابة'}</h3><div id="answers">${answerMarkup(q)}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div>${hintRegion()}<div id="practiceSupport"></div><div class="mission-actions"><button id="check" class="primary" onclick="check()" ${q.format==='build'?'':'disabled'}>تحقّق من إجابتي</button><button id="next" class="primary hidden" onclick="nextQ()">${lessonFlow?.application?'أتقن':'التحدّي التالي'} ←</button></div></aside></div>${mode==='practice'?curriculumNote(q.id):''}</section>`);if(q.sceneType==='trace')initTrace();checkpointPractice();storeStudent(state);narrateQuestion()}
+function question(){if(!current.modern){originalQuestion();narrateQuestion();return}screen='question';let q=current,k=state.skills[q.id],title=skills.find(s=>s[0]===q.id)[1];render(`<section class="mission-shell"><div class="mission-top"><button class="outline" onclick="goMap()">↩ شجرتي</button><div class="mission-title"><span>${title}</span><b>${q.context}</b></div>${lessonFlow?.application?'<button class="outline" onclick="reviewLessonExperiment()">→ راجع التجربة</button>':`<button class="outline" onclick="startSkill('${q.id}',true)">راجع الشرح</button>`}</div>${lessonFlow?.id===q.id?`<div class="mission-lesson-progress">${lessonPhaseBar(lessonFlow.stage)}</div>`:''}<div class="mission-progress"><span>${masteryStatus(q.id)}</span><div class="progress"><i style="width:${masteryProgress(q.id)/3*100}%"></i></div><span>${ar(state.points)} نقطة</span></div><div class="mission-body"><article class="mission-task"><div class="eyebrow">${lessonFlow?.application?'تطبيق مستقل · مثال جديد':`تحدّي ${ar(Math.min(3,(state.practiceSessions[q.id]||0)+1))} من ٣`}</div><h2>${mode==='practice'?esc(palestinianPracticePrompt(q)):esc(q.prompt)}</h2><p class="sub">${practiceInstruction(q)}</p><div id="scene" class="live-stage">${newScene(q)}</div>${q.eq?`<div class="equation-display" dir="ltr">${q.eq}</div>`:''}<p id="actionInfo" aria-live="polite" class="muted"></p></article><aside class="mission-answer"><span class="eyebrow">مساحة الإجابة</span><h3>${q.format==='keypad'?'اكتب الناتج':q.format==='order'?'رتّب البطاقات':q.format==='build'?'اختر الأجزاء في المشهد':q.format==='line'?'اختر نقطة على المسار':'اختر الإجابة'}</h3>${foundations[q.id]&&mode==='practice'?'<button class="outline" onclick="readApplication()">🔊 استمع إلى السؤال</button>':''}<div id="answers">${answerMarkup(q)}</div><div id="feedback" class="feedback" role="status" aria-live="polite"></div>${hintRegion()}<div id="practiceSupport"></div><div class="mission-actions"><button id="check" class="primary" onclick="check()" ${q.format==='build'?'':'disabled'}>تحقّق من إجابتي</button><button id="next" class="primary hidden" onclick="nextQ()">${lessonFlow?.application&&(!foundations[q.id]||foundationState(q.id).more||foundationState(q.id).ready||k.mastered)?'أتقن':'التحدّي التالي'} ←</button></div></aside></div>${mode==='practice'?curriculumNote(q.id):''}</section>`);if(q.sceneType==='trace')initTrace();checkpointPractice();storeStudent(state);narrateQuestion()}
 function choose(i){if(!current.modern){originalChoose(i);return}if(finished)return;selected=i;current.options.forEach((_,j)=>{$('ch'+j)?.classList.toggle('selected',i===j);$('ch'+j)?.classList.remove('wrong')});$('check').disabled=false;tapSound();if(typeof current.options[i]==='number')experienceAudio.number(current.options[i])}
 function tapSound(){experienceAudio.effect('move')}
 function payCoin(n){if(finished||payment.length>=60)return;payment.push(n);refreshPay();experienceAudio.effect('coin');experienceAudio.number(n)}function undoPay(){if(finished)return;payment.pop();refreshPay()}function refreshPay(){
@@ -5455,7 +5492,11 @@ function assessmentSupport(pre,post){
 
 function awardPractice(id,variant,helped,retried=false,context='practice',key=null,level=1){
   const badgesBefore=journeyBadges.filter(b=>b.earned()).length,k=state.skills[id];
-  if(foundations[id]&&key&&k.completedPracticeKeys?.includes(key))return false;
+  if(foundations[id]){
+    if(key&&k.completedPracticeKeys?.includes(key))return false;
+    const subject=hintContext()?.subject;
+    if(subject&&(subject.disclosed||hintSession(subject).disclosed))return false;
+  }
   k.attempts++;k.correct++;
   k.completedPracticeKeys=k.completedPracticeKeys||[];
   k.assistedPracticeKeys=k.assistedPracticeKeys||[];
@@ -5509,6 +5550,11 @@ if(value!==q.answer||!simulationOK){
 $('practiceSupport').innerHTML='';
 if(practiceErrors===0&&!assisted)k.independentAttempts=(k.independentAttempts||0)+1;
 trackAdaptiveResponse(hintContext(),true,value,null,assisted,wrong);
+if(lessonFlow?.application&&foundations[q.id]){
+  const m=foundationState(q.id);
+  m.more=!m.more&&!m.ready&&!k.mastered;
+  if(!m.more)m.ready=true;
+}
 const earned=awardPractice(q.id,q.v,assisted,wrong,'practice:'+q.context,practiceEvidenceKey(q),lessonFlow?.application?1:q.l);finished=true;delete state.practicePending[q.id];state.practiceSessions[q.id]=(state.practiceSessions[q.id]||0)+1;save();document.querySelectorAll('.mission-body button').forEach(b=>b.disabled=true);$('check').classList.add('hidden');$('hint').classList.add('hidden');$('next').classList.remove('hidden');$('next').disabled=false;let msg=earned?'ما شاء الله! نمت ثمرة جديدة على شجرتك!':assisted?'أحسنت الحلّ بمساعدة. جرّب التحدّي التالي باستقلال.':wrong?'أكملت الحلّ بعد إعادة المحاولة.':'أحسنت! حللت التحدّي باستقلال.';feedback(msg,'good');experienceAudio.feedback(earned?'mastery':wrong?'retrySuccess':'correct');if(earned)celebrate();if(!lessonFlow?.application&&(k.mastered||state.practiceSessions[q.id]>=3))$('next').textContent='إنهاء الجولة ←'}
 // New assessment item structure: no hint or interactive manipulation, equivalent templates.
 function assessmentItem(id,variant){if(variant===0){let q=originalMakeQ(id,2,true);if(['add','subtract','multiply','divide'].includes(q.kind)){q.prompt='ما ناتج العملية؟';q.sub=''}return q}let q=originalMakeQ(id,2,true);if(['add','subtract','multiply','divide'].includes(q.kind)){q.prompt='ما ناتج العملية؟';q.sub=''}if(id==='numbers'){q.kind='assessText';q.prompt=`أي عدد يأتي بعد ${ar(q.n)}؟`;q.answer=q.n+1;q.options=numberOptions(q.answer);q.sub=''}if(id==='writing'){q.kind='assessText';q.prompt='أي عدد يتكوّن من عشرتين وثلاثة آحاد؟';let n=rnd(21,29);q.prompt=`أي عدد يتكوّن من عشرتين و${ar(n%10)} آحاد؟`;q.answer=n;q.options=numberOptions(n);q.sub=''}return q}
@@ -5787,7 +5833,7 @@ function checkpointGameAssistance(){
   }else if(d.hintLevel||d.usedSupport||d.mistake)flag(gameRun.skill);
 }
 function masterySatisfied(id){
-  if(foundations[id])return Boolean(state.skills[id].checkpoint?.confirmedAt);
+  if(foundations[id])return Boolean(state.skills[id].mastered||state.skills[id].checkpoint?.confirmedAt);
   if(id==='numbers')return Boolean(state.numberMastery?.confirmedAt);
   const evidence=state.skills[id].masteryEvidence||[];
   return new Set(evidence.map(e=>e.key)).size>=3&&new Set(evidence.map(e=>e.context)).size>=2&&evidence.some(e=>e.level>=2);
@@ -5827,6 +5873,7 @@ function resumeSkillPractice(id,newRound=false){
   state.lessons[id]=true;
   lessonFlow=null;
   current=pending?.q||makeQ(id,state.skills[id].level);
+  if(!current){lessonFlow={id,placed:[],counts:[]};showCheck();return}
   resetQ();
   if(pending){
     assisted=pending.assisted;wrong=pending.wrong;practiceErrors=pending.errors||0;practiceHintLevel=pending.hints||0;
@@ -5909,8 +5956,8 @@ function installSharedUiVoice(){
     if(!common&&(el.closest('.number-workshop')||['games','gameMission','gameResult','labs','lab'].includes(screen)))return;
     const id=el.dataset.uiVoice||recordedUiId(el.textContent||'');
     if(!id||!experienceAudio.asset(id)){
-      if(screen==='lesson'&&foundations[lessonFlow?.id]&&!common){
-        const play=()=>readFoundation(el.getAttribute('aria-label')||el.textContent);
+      if(!common&&((screen==='lesson'&&foundations[lessonFlow?.id])||(screen==='question'&&mode==='practice'&&foundations[current?.id]))){
+        const play=()=>readFoundation(el.getAttribute('aria-label')||el.querySelector('img')?.alt||el.textContent);
         if(event.type==='pointerover')buttonHoverDelay(el,play);else play();
       }
       return;
@@ -5953,12 +6000,23 @@ function installGameLabButtonVoice(){
     if(!['games','gameMission','gameResult','labs','lab'].includes(screen))return;
     if(event.type==='pointerover'&&event.pointerType!=='mouse')return;
     if(event.type==='pointerup'&&event.pointerType==='mouse')return;
+    const field=event.target.closest('.lab-range');
+    if(field&&labId!=='numbers'&&!field.contains(event.relatedTarget)){
+      const control=field.querySelector('[data-field]');
+      const play=()=>readFoundation([field.querySelector('span').firstChild.textContent,control.selectedOptions?.[0]?.textContent||control.value]);
+      if(event.type==='pointerover')buttonHoverDelay(control,play);else play();
+      return;
+    }
     const btn=event.target.closest('button');
     if(!btn||btn.disabled||btn.hidden||btn.closest('[hidden],.top,.audio-toolbar')||btn.contains(event.relatedTarget))return;
     if(event.type==='focusin'&&!btn.matches(':focus-visible'))return;
     if(btn.dataset.fruit!=null||/^(pick|return)-/.test(btn.dataset.labKey||''))return;
     if(btn===lastButton&&performance.now()-lastTime<350)return;
-    const entries=gameLabButtonVoice(btn);if(!entries.length)return;
+    let entries=gameLabButtonVoice(btn);if(!entries.length)return;
+    if(((screen==='gameMission'&&gameRun?.skill!=='numbers')||(screen==='lab'&&labId!=='numbers'))&&entries.length===1&&!entries[0].id&&!entries[0].parts){
+      entries=foundationEntries(entries[0].text);
+      if(entries.some(e=>!e.parts&&!experienceAudio.asset(e.id)))return;
+    }
     const play=()=>{lastButton=btn;lastTime=performance.now();experienceAudio.say(entries,{priority:4,unique:false,onMissing:()=>experienceAudio.notice('القراءة العربية لهذا الزر غير متاحة على هذا الجهاز.')});};
     if(event.type==='pointerover')buttonHoverDelay(btn,play);else play();
   };
